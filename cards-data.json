@@ -1,0 +1,1242 @@
+[
+  {
+    "name": "Automated Production Plant",
+    "color": "White",
+    "effects": [
+      [
+        "Produce",
+        "Choose 1 city, perform produce action 1 time in that city for each city level"
+      ],
+      [
+        "Research",
+        "1 green, 1 red"
+      ]
+    ]
+  },
+  {
+    "name": "Industrial Fabricator",
+    "color": "White",
+    "effects": [
+      [
+        "Manufacture",
+        "Perform 1 manufacture action but create 2 goods while only consuming the regular 2 goods"
+      ],
+      [
+        "Research",
+        "1 yellow, 1 red"
+      ]
+    ]
+  },
+  {
+    "name": "Research Computer",
+    "color": "White",
+    "effects": [
+      [
+        "Research",
+        "3 any"
+      ]
+    ]
+  },
+  {
+    "name": "Construction Printer",
+    "color": "White",
+    "effects": [
+      [
+        "Build",
+        "3 build actions"
+      ],
+      [
+        "Research",
+        "2 yellow"
+      ]
+    ]
+  },
+  {
+    "name": "Cargo Transporter",
+    "color": "White",
+    "effects": [
+      [
+        "Transport",
+        "2 transport actions"
+      ],
+      [
+        "Research",
+        "1 white, 1 red"
+      ]
+    ]
+  },
+  {
+    "name": "Colony Habitat",
+    "color": "White",
+    "effects": [
+      [
+        "Growth",
+        "1 growth action"
+      ],
+      [
+        "Research",
+        "1 red, 1 yellow"
+      ]
+    ]
+  },
+  {
+    "name": "Terraforming Laboratory",
+    "color": "White",
+    "effects": [
+      [
+        "Growth",
+        "1 growth action"
+      ],
+      [
+        "Research",
+        "1 green, 1 blue"
+      ]
+    ]
+  },
+  {
+    "name": "Mobile Refinery",
+    "color": "White",
+    "effects": [
+      [
+        "Produce",
+        "Produce 3 times, only rivers and mountains produce resources"
+      ],
+      [
+        "Manufacture",
+        "Choose 1 city; perform the manufacture action as many times as you want there, provided you have enough goods to consume"
+      ],
+      [
+        "Transport",
+        "1 transport action"
+      ],
+      [
+        "Research",
+        "1 blue"
+      ]
+    ]
+  },
+  {
+    "name": "Construction Robot",
+    "color": "White",
+    "effects": [
+      [
+        "Build",
+        "1 build action"
+      ],
+      [
+        "Research",
+        "1 green"
+      ]
+    ]
+  },
+  {
+    "name": "Cargo Processing Station",
+    "color": "White",
+    "effects": [
+      [
+        "Manufacture",
+        "1 manufacture action"
+      ],
+      [
+        "Transport",
+        "2 transport actions"
+      ],
+      [
+        "Research",
+        "1 white, 1 blue"
+      ]
+    ]
+  },
+  {
+    "name": "Resource Extraction Rig",
+    "color": "White",
+    "effects": [
+      [
+        "Produce",
+        "i production action"
+      ],
+      [
+        "Build",
+        "2 build actions"
+      ],
+      [
+        "Research",
+        "1 white"
+      ]
+    ]
+  },
+  {
+    "name": "River Survey Drone",
+    "color": "White",
+    "effects": [
+      [
+        "Produce",
+        "Select 1 moon; all players' cities adjacent to rivers produce from the river only"
+      ],
+      [
+        "Research",
+        "1 green, 1 blue"
+      ]
+    ]
+  },
+  {
+    "name": "Geological Survey Rover",
+    "color": "White",
+    "effects": [
+      [
+        "Produce",
+        "Select 1 moon; all players' cities adjacent to mountains produce from the mountain only"
+      ],
+      [
+        "Research",
+        "1 green, 1 yellow"
+      ]
+    ]
+  },
+  {
+    "name": "Utility Vehicle",
+    "color": "White",
+    "effects": [
+      [
+        "Build",
+        "1 build action"
+      ],
+      [
+        "Transport",
+        "1 transport action"
+      ],
+      [
+        "Research",
+        "1 green, blue"
+      ]
+    ]
+  },
+  {
+    "name": "Automated Factory",
+    "color": "White",
+    "effects": [
+      [
+        "Produce",
+        "Choose 1 city; perform produce action 1 time there for each city level"
+      ],
+      [
+        "Manufacture",
+        "1 manufacture action"
+      ],
+      [
+        "Research",
+        "1 white"
+      ]
+    ]
+  },
+  {
+    "name": "Research Institute",
+    "color": "White",
+    "effects": [
+      [
+        "Upgrade",
+        "You may use population symbols as ideas symbols when charging"
+      ]
+    ]
+  },
+  {
+    "name": "Technical Training Center",
+    "color": "White",
+    "effects": [
+      [
+        "Upgrade",
+        "You may use ideas symbols as labor symbols when charging"
+      ]
+    ]
+  },
+  {
+    "name": "Employment Center",
+    "color": "White",
+    "effects": [
+      [
+        "Upgrade",
+        "You may use labor symbols as money symbols when charging"
+      ]
+    ]
+  },
+  {
+    "name": "Business School",
+    "color": "White",
+    "effects": [
+      [
+        "Upgrade",
+        "You may use money symbols as leadership symbols when charging"
+      ]
+    ]
+  },
+  {
+    "name": "Immigration Center",
+    "color": "White",
+    "effects": [
+      [
+        "Upgrade",
+        "You may use leadership symbols as population symbols when charging"
+      ]
+    ]
+  },
+  {
+    "name": "Automated Harvester",
+    "color": "Green",
+    "effects": [
+      [
+        "Produce",
+        "Choose 1 city; perform produce action 2 times there for each city level, ignoring all production that is not food"
+      ],
+      [
+        "Research",
+        "1 yellow"
+      ]
+    ]
+  },
+  {
+    "name": "Ultrasonic Purification",
+    "color": "Green",
+    "effects": [
+      [
+        "Produce",
+        "Choose 1 city; perform produce action 2 times there for each city level, ignoring all production that is not water"
+      ],
+      [
+        "Build",
+        "1 build action"
+      ]
+    ]
+  },
+  {
+    "name": "Mining Mech",
+    "color": "Green",
+    "effects": [
+      [
+        "Produce",
+        "Choose 1 city; perform produce action 2 times there for each city level, ignoring all production that is not metal"
+      ],
+      [
+        "Transport",
+        "1 transport action"
+      ]
+    ]
+  },
+  {
+    "name": "Hydrocarbon Extractor",
+    "color": "Green",
+    "effects": [
+      [
+        "Produce",
+        "Choose 1 city; perform produce action 2 times there for each city level, ignoring all production that is not hydrocarbons"
+      ],
+      [
+        "Research",
+        "1 red"
+      ]
+    ]
+  },
+  {
+    "name": "Vertical Farming",
+    "color": "Green",
+    "effects": [
+      [
+        "Produce",
+        "Perform the produce action 4 times, ignoring all production that is not food"
+      ]
+    ]
+  },
+  {
+    "name": "Water Purification Plant",
+    "color": "Green",
+    "effects": [
+      [
+        "Produce",
+        "Perform the produce action 4 times, ignoring all production that is not water"
+      ]
+    ]
+  },
+  {
+    "name": "Heavy Excavator",
+    "color": "Green",
+    "effects": [
+      [
+        "Produce",
+        "Perform the produce action 4 times, ignoring all production that is not metal"
+      ]
+    ]
+  },
+  {
+    "name": "Deep-Bore Extractor",
+    "color": "Green",
+    "effects": [
+      [
+        "Produce",
+        "Perform the produce action 4 times, ignoring all production that is not hydrocarbons"
+      ]
+    ]
+  },
+  {
+    "name": "Automated Mining Rover",
+    "color": "Green",
+    "effects": [
+      [
+        "Produce",
+        "x3 perform the produce action 3 times"
+      ],
+      [
+        "Research",
+        "2 white"
+      ]
+    ]
+  },
+  {
+    "name": "Pontoon Boats",
+    "color": "Green",
+    "effects": [
+      [
+        "Transport",
+        "2 transport actions, but instead of moving goods on a built link, move them along a river. Start on any city adjacent to a river and move goods to any other city adjacent to the same river. A river can consist of multiple river segments whose ends meet. This still triggers scoring if goods were removed from another player's city."
+      ]
+    ]
+  },
+  {
+    "name": "Resource Distribution Network",
+    "color": "Green",
+    "effects": [
+      [
+        "Produce",
+        "Perform the produce action 1 time in each of your cities"
+      ]
+    ]
+  },
+  {
+    "name": "Ice Drill",
+    "color": "Green",
+    "effects": [
+      [
+        "Produce",
+        "Ignore normal production results; choose a city on ice fields or wasteland and produce 2 metal"
+      ],
+      [
+        "Research",
+        "1 red"
+      ]
+    ]
+  },
+  {
+    "name": "Strip Mine",
+    "color": "Green",
+    "effects": [
+      [
+        "Produce",
+        "Ignore normal production results; choose a city on plains or wasteland and produce 2 hydrocarbons"
+      ],
+      [
+        "Research",
+        "1 blue"
+      ]
+    ]
+  },
+  {
+    "name": "Water Condensing Tower",
+    "color": "Green",
+    "effects": [
+      [
+        "Produce",
+        "Ignore normal production results; choose a city on basins or wasteland and produce 2 water"
+      ],
+      [
+        "Research",
+        "1 white"
+      ]
+    ]
+  },
+  {
+    "name": "Highland Greenhouse",
+    "color": "Green",
+    "effects": [
+      [
+        "Produce",
+        "Ignore normal production results; choose a city on highlands or wasteland and produce 2 food"
+      ],
+      [
+        "Research",
+        "1 yellow"
+      ]
+    ]
+  },
+  {
+    "name": "Advanced Agricultural Research",
+    "color": "Green",
+    "effects": [
+      [
+        "Upgrade",
+        "Once per turn, produce 2 extra food in all of your cities that produced food"
+      ]
+    ]
+  },
+  {
+    "name": "Fiber Composite Pipes",
+    "color": "Green",
+    "effects": [
+      [
+        "Upgrade",
+        "Once per turn, produce 2 extra water in all of your cities that produced water"
+      ]
+    ]
+  },
+  {
+    "name": "Advanced Metallurgy",
+    "color": "Green",
+    "effects": [
+      [
+        "Upgrade",
+        "Once per turn, produce 2 extra metal in all of your cities that produced metal"
+      ]
+    ]
+  },
+  {
+    "name": "Advanced Geology",
+    "color": "Green",
+    "effects": [
+      [
+        "Upgrade",
+        "Once per turn, produce 2 extra hydrocarbon in all of your cities that produced hydrocarbon"
+      ]
+    ]
+  },
+  {
+    "name": "Environmental Studies",
+    "color": "Green",
+    "effects": [
+      [
+        "Upgrade",
+        "You may use ideas symbols as nature symbols when charging"
+      ]
+    ]
+  },
+  {
+    "name": "Advanced Fabricator",
+    "color": "Blue",
+    "effects": [
+      [
+        "Manufacture",
+        "Choose 1 city; perform manufacture action 1 time there, creating a number of hightech goods equal to the city level. This can only create hightech goods."
+      ]
+    ]
+  },
+  {
+    "name": "Factory Robots",
+    "color": "Blue",
+    "effects": [
+      [
+        "Manufacture",
+        "Perform the manufacture action 1 time in all of your cities"
+      ],
+      [
+        "Research",
+        "2 any"
+      ]
+    ]
+  },
+  {
+    "name": "Supercomputer",
+    "color": "Blue",
+    "effects": [
+      [
+        "Research",
+        "4 white"
+      ]
+    ]
+  },
+  {
+    "name": "Molecular Assembler",
+    "color": "Blue",
+    "effects": [
+      [
+        "Manufacture",
+        "Perform the manufacture action, but instead of the normal input and output, consume any 3 goods to create 1 hightech good"
+      ],
+      [
+        "Research",
+        "1 red"
+      ]
+    ]
+  },
+  {
+    "name": "Universal Fabricator",
+    "color": "Blue",
+    "effects": [
+      [
+        "Manufacture",
+        "Perform the manufacture action, but instead of the normal input and output, consume any 2 goods of different types to create 1 hightech good"
+      ]
+    ]
+  },
+  {
+    "name": "Hightech Production Line",
+    "color": "Blue",
+    "effects": [
+      [
+        "Manufacture",
+        "Perform 1 manufacture action but create 4 goods while only consuming the regular 2 goods; only for hightech goods"
+      ]
+    ]
+  },
+  {
+    "name": "Industrial Replicator",
+    "color": "Blue",
+    "effects": [
+      [
+        "Manufacture",
+        "Perform 1 manufacture action but create 3 goods while only consuming the regular 2 goods"
+      ]
+    ]
+  },
+  {
+    "name": "Mobile Research Lab",
+    "color": "Blue",
+    "effects": [
+      [
+        "Transport",
+        "1 transport action"
+      ],
+      [
+        "Special",
+        "Increase charge by 1 on any of your action cards or basic actions; this can trigger that action to be fully charged and performed"
+      ],
+      [
+        "Research",
+        "1 white"
+      ]
+    ]
+  },
+  {
+    "name": "Engineering Workstation",
+    "color": "Blue",
+    "effects": [
+      [
+        "Build",
+        "1 build action"
+      ],
+      [
+        "Special",
+        "Increase charge by 1 on any of your action cards or basic actions; this can trigger that action to be fully charged and performed"
+      ],
+      [
+        "Research",
+        "1 any"
+      ]
+    ]
+  },
+  {
+    "name": "Cargo Rocket",
+    "color": "Blue",
+    "effects": [
+      [
+        "Transport",
+        "Transport up to 2 goods from any 1 city to any other 1 city on a different moon; ignore links. This still triggers scoring if goods were removed from another player's city."
+      ]
+    ]
+  },
+  {
+    "name": "Colony Deployment Module",
+    "color": "Blue",
+    "effects": [
+      [
+        "Growth",
+        "1 growth action; if leveling up a city on wasteland, use 1 less good"
+      ]
+    ]
+  },
+  {
+    "name": "Bridge Construction Vehicle",
+    "color": "Blue",
+    "effects": [
+      [
+        "Build",
+        "2 build actions; you may build bridges"
+      ],
+      [
+        "Research",
+        "1 green"
+      ]
+    ]
+  },
+  {
+    "name": "Single Shield Tbm",
+    "color": "Blue",
+    "effects": [
+      [
+        "Build",
+        "2 build actions; you may build tunnels"
+      ],
+      [
+        "Transport",
+        "2 transport actions"
+      ]
+    ]
+  },
+  {
+    "name": "Androids",
+    "color": "Blue",
+    "effects": [
+      [
+        "Upgrade",
+        "You may use population symbols 2 times when charging"
+      ]
+    ]
+  },
+  {
+    "name": "Smart Cargo Scanner",
+    "color": "Blue",
+    "effects": [
+      [
+        "Upgrade",
+        "Score 1 extra point when another player transports a hightech good out of your city or on your link"
+      ]
+    ]
+  },
+  {
+    "name": "Manufacturing Optimizer",
+    "color": "Blue",
+    "effects": [
+      [
+        "Upgrade",
+        "Once per turn consume 1 less good when manufacturing"
+      ]
+    ]
+  },
+  {
+    "name": "Labor Assistants",
+    "color": "Blue",
+    "effects": [
+      [
+        "Upgrade",
+        "You may use labor symbols as science symbols when charging"
+      ]
+    ]
+  },
+  {
+    "name": "Engineering Lab",
+    "color": "Blue",
+    "effects": [
+      [
+        "Upgrade",
+        "Once per turn when drawing a card, choose any color"
+      ]
+    ]
+  },
+  {
+    "name": "Gripper Tbm",
+    "color": "Blue",
+    "effects": [
+      [
+        "Upgrade",
+        "When building a segment, you may always build tunnels"
+      ]
+    ]
+  },
+  {
+    "name": "Bridge Building Drones",
+    "color": "Blue",
+    "effects": [
+      [
+        "Upgrade",
+        "When building a segment, you may always build bridges"
+      ]
+    ]
+  },
+  {
+    "name": "Cargo Copters",
+    "color": "Yellow",
+    "effects": [
+      [
+        "Transport",
+        "Transport up to 3 goods from any 1 city to any other 1 city on the same moon; ignore links. This still triggers scoring if goods were removed from another player's city."
+      ],
+      [
+        "Research",
+        "1 yellow"
+      ]
+    ]
+  },
+  {
+    "name": "Cargo Truck",
+    "color": "Yellow",
+    "effects": [
+      [
+        "Build",
+        "1 build action"
+      ],
+      [
+        "Transport",
+        "3 transport actions"
+      ]
+    ]
+  },
+  {
+    "name": "Cargo Shuttle",
+    "color": "Yellow",
+    "effects": [
+      [
+        "Transport",
+        "2 transport actions"
+      ],
+      [
+        "Growth",
+        "1 growth action"
+      ]
+    ]
+  },
+  {
+    "name": "Maglev Train",
+    "color": "Yellow",
+    "effects": [
+      [
+        "Transport",
+        "4 transport actions"
+      ],
+      [
+        "Research",
+        "1 blue"
+      ]
+    ]
+  },
+  {
+    "name": "Construction Fabricator",
+    "color": "Yellow",
+    "effects": [
+      [
+        "Growth",
+        "1 growth action; if leveling up a city, industrial and hightech goods can be used as any good"
+      ],
+      [
+        "Research",
+        "1 green"
+      ]
+    ]
+  },
+  {
+    "name": "Construction Walker",
+    "color": "Yellow",
+    "effects": [
+      [
+        "Build",
+        "4 build actions"
+      ],
+      [
+        "Research",
+        "1 red"
+      ]
+    ]
+  },
+  {
+    "name": "Mobile Factory",
+    "color": "Yellow",
+    "effects": [
+      [
+        "Manufacture",
+        "1 manufacture action but only for industrial goods"
+      ],
+      [
+        "Build",
+        "3 build actions"
+      ]
+    ]
+  },
+  {
+    "name": "Automated Construction Plant",
+    "color": "Yellow",
+    "effects": [
+      [
+        "Build",
+        "5 build actions"
+      ]
+    ]
+  },
+  {
+    "name": "Industrial Cargo Train",
+    "color": "Yellow",
+    "effects": [
+      [
+        "Manufacture",
+        "Perform 1 manufacture action but create 2 goods while only consuming the regular 2 goods; only for industrial goods"
+      ],
+      [
+        "Transport",
+        "1 transport action"
+      ]
+    ]
+  },
+  {
+    "name": "Biochemical Processing Plant",
+    "color": "Yellow",
+    "effects": [
+      [
+        "Manufacture",
+        "Perform the manufacturing action, but instead of the normal inputs and outputs, you can either do food + metal = industrial or water + metal = industrial"
+      ]
+    ]
+  },
+  {
+    "name": "Industrial Complex",
+    "color": "Yellow",
+    "effects": [
+      [
+        "Manufacture",
+        "Choose 1 city; perform manufacture action 1 time there, creating a number of industrial goods equal to the city level. This can only create industrial goods."
+      ]
+    ]
+  },
+  {
+    "name": "Orbital Manufacturing Platform",
+    "color": "Yellow",
+    "effects": [
+      [
+        "Manufacture",
+        "Select a moon; perform the manufacture action as many times as you want in all of your cities on that moon, provided you have enough goods to consume"
+      ],
+      [
+        "Research",
+        "2 any"
+      ]
+    ]
+  },
+  {
+    "name": "Recycling Facility",
+    "color": "Yellow",
+    "effects": [
+      [
+        "Manufacture",
+        "Perform the manufacturing action, but instead of the normal inputs and outputs, consume any 4 goods and create 4 industrial goods"
+      ]
+    ]
+  },
+  {
+    "name": "Colony Support Vehicle",
+    "color": "Yellow",
+    "effects": [
+      [
+        "Manufacture",
+        "1 manufacture action"
+      ],
+      [
+        "Build",
+        "1 build action"
+      ],
+      [
+        "Transport",
+        "1 transport action"
+      ],
+      [
+        "Growth",
+        "1 growth action"
+      ]
+    ]
+  },
+  {
+    "name": "Wasteland Factory",
+    "color": "Yellow",
+    "effects": [
+      [
+        "Manufacture",
+        "Select a city in the wasteland; perform 1 manufacture action but create 4 goods while only consuming the regular 2 goods"
+      ],
+      [
+        "Research",
+        "1 any"
+      ]
+    ]
+  },
+  {
+    "name": "High-Speed Cargo Vehicle",
+    "color": "Yellow",
+    "effects": [
+      [
+        "Upgrade",
+        "When transporting, transport each good 1 extra link"
+      ]
+    ]
+  },
+  {
+    "name": "Construction Drone",
+    "color": "Yellow",
+    "effects": [
+      [
+        "Upgrade",
+        "When building, build 1 extra segment"
+      ]
+    ]
+  },
+  {
+    "name": "Bridge-Laying Vehicle",
+    "color": "Yellow",
+    "effects": [
+      [
+        "Upgrade",
+        "When building, build one extra bridge"
+      ]
+    ]
+  },
+  {
+    "name": "Hydroshield Tbm",
+    "color": "Yellow",
+    "effects": [
+      [
+        "Upgrade",
+        "When building, build one extra tunnel"
+      ]
+    ]
+  },
+  {
+    "name": "Industrial Control Center",
+    "color": "Yellow",
+    "effects": [
+      [
+        "Upgrade",
+        "You may use leadership symbols as industry symbols when charging"
+      ]
+    ]
+  },
+  {
+    "name": "Military Planning",
+    "color": "Red",
+    "effects": [
+      [
+        "Special",
+        "Score 1 point for each card discarded from the research action on this card"
+      ],
+      [
+        "Research",
+        "4 any"
+      ]
+    ]
+  },
+  {
+    "name": "Artillery",
+    "color": "Red",
+    "effects": [
+      [
+        "Special",
+        "Reduce the level of 1 opponent's city next to a mountain. Score 1 point for each different good type in the city"
+      ],
+      [
+        "Research",
+        "1 green"
+      ]
+    ]
+  },
+  {
+    "name": "Coastal Bombardment",
+    "color": "Red",
+    "effects": [
+      [
+        "Special",
+        "Reduce the level of 1 city next to an opponent's river. Score 1 point for each different good type in the city"
+      ],
+      [
+        "Research",
+        "1 blue"
+      ]
+    ]
+  },
+  {
+    "name": "Military Logistics",
+    "color": "Red",
+    "effects": [
+      [
+        "Transport",
+        "3 transport actions"
+      ],
+      [
+        "Research",
+        "1 any"
+      ]
+    ]
+  },
+  {
+    "name": "Espionage",
+    "color": "Red",
+    "effects": [
+      [
+        "Special",
+        "Take an upgrade from another player and give them one of yours in return; you must have an upgrade to perform this action"
+      ]
+    ]
+  },
+  {
+    "name": "Carpet Bombing",
+    "color": "Red",
+    "effects": [
+      [
+        "Special",
+        "Destroy 1 segment; it cannot be a bridge or tunnel. Score 1 point for each remaining segment in the link"
+      ]
+    ]
+  },
+  {
+    "name": "Attack Boats",
+    "color": "Red",
+    "effects": [
+      [
+        "Special",
+        "Destroy 1 bridge; score 1 point for each remaining segment in the link"
+      ],
+      [
+        "Research",
+        "1 green"
+      ]
+    ]
+  },
+  {
+    "name": "Demolition Team",
+    "color": "Red",
+    "effects": [
+      [
+        "Special",
+        "Destroy 1 tunnel; score 1 point for each remaining segment in the link"
+      ],
+      [
+        "Research",
+        "1 blue"
+      ]
+    ]
+  },
+  {
+    "name": "Drone Swarm",
+    "color": "Red",
+    "effects": [
+      [
+        "Special",
+        "Remove half of all food, rounded down, from 1 plains city; score 1 point per food removed"
+      ]
+    ]
+  },
+  {
+    "name": "Hover Tanks",
+    "color": "Red",
+    "effects": [
+      [
+        "Special",
+        "Remove half of all water, rounded down, from an ice-field city; score 1 point per water removed"
+      ]
+    ]
+  },
+  {
+    "name": "Jetpack Soilders",
+    "color": "Red",
+    "effects": [
+      [
+        "Special",
+        "Remove half of all metal, rounded down, from a highlands city; score 1 point per metal removed"
+      ]
+    ]
+  },
+  {
+    "name": "Combat Mechs",
+    "color": "Red",
+    "effects": [
+      [
+        "Special",
+        "Remove half of all hydrocarbon, rounded down, from a basin city; score 1 point per hydrocarbon removed"
+      ]
+    ]
+  },
+  {
+    "name": "Combat Engineers",
+    "color": "Red",
+    "effects": [
+      [
+        "Build",
+        "2 build actions; can only be used to build bridges or tunnels"
+      ],
+      [
+        "Research",
+        "2 yellow"
+      ]
+    ]
+  },
+  {
+    "name": "Strategic Bombing",
+    "color": "Red",
+    "effects": [
+      [
+        "Special",
+        "All other players decrease the charge by 1 on any of their action cards or basic actions"
+      ],
+      [
+        "Research",
+        "2 white"
+      ]
+    ]
+  },
+  {
+    "name": "Civic Action",
+    "color": "Red",
+    "effects": [
+      [
+        "Manufacture",
+        "1 manufacture action"
+      ],
+      [
+        "Growth",
+        "1 growth action"
+      ],
+      [
+        "Research",
+        "2 green"
+      ]
+    ]
+  },
+  {
+    "name": "Military Patrols",
+    "color": "Red",
+    "effects": [
+      [
+        "Upgrade",
+        "When building, you may build a segment making the same connection as another player"
+      ]
+    ]
+  },
+  {
+    "name": "Defensive Missiles",
+    "color": "Red",
+    "effects": [
+      [
+        "Upgrade",
+        "Other players cannot target you with the special actions of red cards"
+      ]
+    ]
+  },
+  {
+    "name": "Salvage Bots",
+    "color": "Red",
+    "effects": [
+      [
+        "Upgrade",
+        "Produce 1 metal in any of your wasteland cities for every point scored with red cards. If you have no wasteland cities, ignore this."
+      ]
+    ]
+  },
+  {
+    "name": "Military Academy",
+    "color": "Red",
+    "effects": [
+      [
+        "Upgrade",
+        "You may use ideas symbols as command symbols when charging"
+      ]
+    ]
+  },
+  {
+    "name": "Mercenaries",
+    "color": "Red",
+    "effects": [
+      [
+        "Upgrade",
+        "You may use money symbols as equipment or weapons symbols when charging"
+      ]
+    ]
+  }
+]
