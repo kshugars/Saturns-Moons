@@ -1599,7 +1599,7 @@
           },
           {
             "orientation": "horizontal",
-            "row": 6,
+            "row": 5,
             "column": 4,
             "between": [
               "r6c4",
