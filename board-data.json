@@ -1109,6 +1109,16 @@
               "r4c8"
             ],
             "type": "mountain"
+          },
+          {
+            "orientation": "vertical",
+            "row": 3,
+            "column": 10,
+            "between": [
+              "r3c10",
+              "r4c10"
+            ],
+            "type": "ice_ridge"
           }
         ]
       },
