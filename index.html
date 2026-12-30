@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saturn's Moons — Board Inspector</title>
+<style>
+:root{font-family:Inter,Segoe UI,Arial,sans-serif;color:#202632;background:#f2f4f7}
+*{box-sizing:border-box}body{margin:0;padding:24px}.wrap{max-width:1100px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#64748b;font-weight:700}
+h1{font-size:clamp(25px,4vw,38px);margin:5px 0 8px}.sub{color:#64748b;margin:0 0 20px}
+.controls{display:flex;gap:10px;align-items:center;margin:18px 0}
+select{font:inherit;padding:10px 14px;border:1px solid #cbd5e1;border-radius:9px;background:white}
+.panel{background:white;border:1px solid #dce2e9;border-radius:14px;padding:18px;box-shadow:0 3px 12px #1720330a}
+.board-scroll{overflow:auto;padding:8px}.board{display:grid;width:max-content;margin:8px auto 18px;border-top:1px solid #7b8491;border-left:1px solid #7b8491}
+.cell{width:62px;height:58px;display:flex;align-items:center;justify-content:center;position:relative;border-right:1px solid #7b8491;border-bottom:1px solid #7b8491;font-size:17px;font-weight:750;color:#26313f}
+.cell small{position:absolute;left:4px;top:3px;font-size:9px;font-weight:500;color:#536171}
+.wasteland{background:#aeb3ba}.plains{background:#37e34c}.ice_fields{background:#2520e8;color:white}
+.highlands{background:#f1e900}.basin{background:#ed171d;color:white}.crater{background:#f39a22}.geyser{background:#63c7c9}
+.cell.geothermal:after{content:"";position:absolute;inset:4px;border:3px solid #e000aa;pointer-events:none}
+.edge{position:absolute;z-index:2;pointer-events:none;border-radius:2px}
+.edge.horizontal{height:5px;left:-1px;right:-1px;top:-3px}.edge.vertical{width:5px;top:-1px;bottom:-1px;left:-3px}
+.river{background:#49dce8}.mountain{background:#111}.chasm{background:#e000aa}.methane_river{background:#e000aa}.ice_ridge{background:#e000aa}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px}.item{display:flex;align-items:center;gap:6px;font-size:13px;color:#465366}
+.swatch{width:16px;height:16px;border:1px solid #64748b;border-radius:3px}.line{width:22px;height:5px;border-radius:2px}
+.stats{color:#64748b;font-size:13px;margin:6px 0}.note{font-size:13px;color:#64748b;line-height:1.5;margin-top:16px}
+@media(max-width:600px){body{padding:12px}.panel{padding:12px}.cell{width:48px;height:48px;font-size:15px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header><div><div class="eyebrow">Saturn's Moons · Development preview</div><h1>Board Inspector</h1><p class="sub">Terrain and barrier coordinates rendered from structured board data.</p></div>
+<div class="controls"><label for="moon">Moon</label><select id="moon"></select></div></header>
+<section class="panel"><div id="summary" class="stats"></div><div class="board-scroll"><div id="board" class="board"></div></div><div class="legend" id="legend"></div>
+<p class="note">Cell coordinates are shown in each space. Pink outlines mark Enceladus geothermal spaces. Pink edge lines mark chasms, methane rivers, and ice ridges. This is a verification preview; compare the rendered positions with the original diagrams before treating the board data as final.</p></section>
+</main>
+<script>
+(async()=>{
+ const data=await fetch("./board-data.json").then(r=>{if(!r.ok)throw Error("Could not load board-data.json");return r.json()});
+ const select=document.getElementById("moon"),boardEl=document.getElementById("board"),summary=document.getElementById("summary"),legend=document.getElementById("legend");
+ const labels={wasteland:"Wasteland",plains:"Plains",ice_fields:"Ice fields",highlands:"Highlands",basin:"Basins",crater:"Crater",geyser:"Geyser"};
+ const initials={wasteland:"W",plains:"P",ice_fields:"I",highlands:"H",basin:"B",crater:"C",geyser:"G"};
+ const colors={wasteland:"#aeb3ba",plains:"#37e34c",ice_fields:"#2520e8",highlands:"#f1e900",basin:"#ed171d",crater:"#f39a22",geyser:"#63c7c9"};
+ const edgeColors={river:"#49dce8",mountain:"#111",chasm:"#e000aa",methane_river:"#e000aa",ice_ridge:"#e000aa"};
+ Object.keys(data.boards).forEach(n=>{let o=document.createElement("option");o.value=n;o.textContent=n;select.append(o)});
+ function render(name){
+  const b=data.boards[name];boardEl.innerHTML="";boardEl.style.gridTemplateColumns=`repeat(${b.columns},62px)`;
+  const edgeMap=new Map();
+  for(const e of [...b.barriers.horizontal_edges,...b.barriers.vertical_edges])edgeMap.set(`${e.orientation}:${e.row}:${e.column}`,e);
+  const geo=new Set((b.special_spaces||[]).flatMap(s=>s.cells||[]).map(p=>p.join(":")));
+  for(let r=1;r<=b.rows;r++)for(let c=1;c<=b.columns;c++){
+   const cell=document.createElement("div"),t=b.terrain[r-1][c-1];cell.className=`cell ${t}${geo.has(`${r}:${c}`)?" geothermal":""}`;
+   cell.innerHTML=`<small>${r},${c}</small>${initials[t]}`;
+   const candidates=[
+    [edgeMap.get(`vertical:${r-1}:${c}`),"top"],
+    [edgeMap.get(`vertical:${r}:${c}`),"bottom"],
+    [edgeMap.get(`horizontal:${r}:${c-1}`),"left"],
+    [edgeMap.get(`horizontal:${r}:${c}`),"right"]
+   ];
+   for(const [e,side] of candidates)if(e){
+    const line=document.createElement("i");line.className="edge "+(side==="top"||side==="bottom"?"horizontal":"vertical");
+    line.style.background=edgeColors[e.type]||"#111";
+    if(side==="bottom"){line.style.top="auto";line.style.bottom="-3px"}
+    if(side==="right"){line.style.left="auto";line.style.right="-3px"}
+    cell.append(line);
+   }
+   boardEl.append(cell);
+  }
+  summary.textContent=`${b.rows} rows × ${b.columns} columns · ${b.barriers.horizontal_edges.length} horizontal edges · ${b.barriers.vertical_edges.length} vertical edges`+(geo.size?` · ${geo.size} geothermal spaces`:"");
+  legend.innerHTML="";
+  for(const [k,v] of Object.entries(labels)){const x=document.createElement("span");x.className="item";x.innerHTML=`<i class="swatch" style="background:${colors[k]}"></i>${v}`;legend.append(x)}
+  for(const [k,v] of [["river","River"],["mountain","Mountain"],["chasm","Chasm"],["methane_river","Methane river"],["ice_ridge","Ice ridge"]]){const x=document.createElement("span");x.className="item";x.innerHTML=`<i class="line" style="background:${edgeColors[k]}"></i>${v}`;legend.append(x)}
+ }
+ select.addEventListener("change",()=>render(select.value));select.value="Titan";render("Titan");
+})().catch(e=>{document.body.insertAdjacentHTML("beforeend",`<p style="color:#b42318">${e.message}</p>`)});
+</script>
+</body></html>
