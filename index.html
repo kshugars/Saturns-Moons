@@ -37,6 +37,20 @@ select{font:inherit;padding:10px 14px;border:1px solid #cbd5e1;border-radius:9px
 <section class="details"><div class="detail-panel"><h2>Terrain distribution</h2><div id="terrain-counts" class="terrain-counts"></div></div><div class="detail-panel"><h2>Special terrain and edge rules</h2><div id="rules" class="rules"></div></div></section>
 <section class="detail-panel actions-section"><h2>Six basic actions</h2><div class="actions-grid" id="actions"></div><p class="action-note">For basic actions, every charge step can use any symbol permitted for that action; no charge step requires a particular symbol. Charge is the total needed to activate the action.</p></section>
 <section class="detail-panel actions-section"><h2>Dice symbol distribution</h2><div class="actions-grid" id="dice"></div><p class="action-note">Each die has six faces. The number beside a symbol indicates how many faces show that symbol.</p></section>
+<section class="detail-panel actions-section"><h2>Resource production rules</h2>
+<div class="actions-grid">
+<article class="action-card"><h3>Ice fields</h3><p>Produce 2 water.</p></article>
+<article class="action-card"><h3>Plains</h3><p>Produce 2 food.</p></article>
+<article class="action-card"><h3>Highlands</h3><p>Produce 2 metal.</p></article>
+<article class="action-card"><h3>Basins</h3><p>Produce 2 hydrocarbons.</p></article>
+<article class="action-card"><h3>Adjacent river</h3><p>Add 1 water to production.</p></article>
+<article class="action-card"><h3>Adjacent mountain</h3><p>Add 1 metal to production.</p></article>
+<article class="action-card"><h3>Methane river</h3><p>Counts as a river, but adds 1 hydrocarbon instead of water.</p></article>
+<article class="action-card"><h3>Ice ridge</h3><p>Counts as a mountain, but adds 1 water instead of metal.</p></article>
+<article class="action-card"><h3>Crater</h3><p>Can count as Highlands or Basin, but not both in the same action. Reduce total production by 1.</p></article>
+<article class="action-card"><h3>Geyser</h3><p>Can count as Plains or Ice fields, but not both in the same action. Reduce total production by 1.</p></article>
+<article class="action-card"><h3>Enceladus geothermal zone</h3><p>Manufacturing in a city within the zone increases that city's total manufactured goods by 1 for the turn.</p></article>
+</div><p class="action-note">Terrain yields are the base amount from the selected city. Apply adjacent-feature bonuses and the crater/geyser production reduction as applicable.</p></section>
 </main>
 <script>
 (async()=>{
