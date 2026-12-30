@@ -32,6 +32,19 @@ select{font:inherit;padding:10px 14px;border:1px solid #cbd5e1;border-radius:9px
 <main class="wrap">
 <header><div><div class="eyebrow">Saturn's Moons · Development preview</div><h1>Board Inspector</h1><p class="sub">Terrain and barrier coordinates rendered from structured board data.</p></div>
 <div class="controls"><label for="moon">Moon</label><select id="moon"></select></div></header>
+<section class="detail-panel actions-section"><h2>Game setup and opening sequence</h2>
+<div class="actions-grid">
+<article class="action-card"><h3>Player count and boards</h3><p>Saturn's Moons supports 2–6 players. Use 1 board for 2 players, 2 boards for 3–4 players, and all 3 boards for 5–6 players.</p></article>
+<article class="action-card"><h3>Each player's components</h3><p>Each player receives an action board, 10 charge cubes, 7 city tokens, and 15 link segments.</p></article>
+<article class="action-card"><h3>City tokens</h3><p>Each player has 3 level-1 tokens, 3 level-2 tokens, 2 level-3 tokens, 2 level-4 tokens, 2 level-5 tokens, and 2 level-6 tokens.</p></article>
+<article class="action-card"><h3>Starting cards</h3><p>Each player starts with 2 white cards and 1 green card.</p></article>
+<article class="action-card"><h3>Initial city placement</h3><p>Players place their first cities in turn order. They place their second cities in reverse turn order.</p></article>
+<article class="action-card"><h3>Dice pool</h3><p>The game uses 6 dice: 2 white dice and 1 each of the green, blue, yellow, and red dice.</p></article>
+<article class="action-card"><h3>Choose and roll</h3><p>The first player selects 2 dice from the pool and rolls them.</p></article>
+<article class="action-card"><h3>Charge actions</h3><p>All players simultaneously use the rolled symbols to charge their actions. Each symbol can be used only once by each player.</p></article>
+<article class="action-card"><h3>Resolve actions</h3><p>Players activate fully charged actions in turn order. A player may reconfigure their actions after earlier players resolve, but before their own actions resolve.</p></article>
+</div>
+<p class="action-note">This is the setup and opening-turn reference. The board selector above shows the individual moon maps; Mimas and Enceladus share one physical board.</p></section>
 <section class="panel"><div id="summary" class="stats"></div><div class="board-scroll"><div id="board" class="board"></div></div><div class="legend" id="legend"></div>
 <p class="note">Cell coordinates are shown in each space. Pink outlines mark Enceladus geothermal spaces. Pink edge lines mark chasms, methane rivers, and ice ridges. This is a verification preview; compare the rendered positions with the original diagrams before treating the board data as final.</p></section>
 <section class="details"><div class="detail-panel"><h2>Terrain distribution</h2><div id="terrain-counts" class="terrain-counts"></div></div><div class="detail-panel"><h2>Special terrain and edge rules</h2><div id="rules" class="rules"></div></div></section>
