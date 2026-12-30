@@ -24,7 +24,7 @@ select{font:inherit;padding:10px 14px;border:1px solid #cbd5e1;border-radius:9px
 .river{background:#49dce8}.mountain{background:#111}.chasm{background:#e000aa}.methane_river{background:#e000aa}.ice_ridge{background:#e000aa}
 .legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px}.item{display:flex;align-items:center;gap:6px;font-size:13px;color:#465366}
 .swatch{width:16px;height:16px;border:1px solid #64748b;border-radius:3px}.line{width:22px;height:5px;border-radius:2px}
-.stats{color:#64748b;font-size:13px;margin:6px 0}.note{font-size:13px;color:#64748b;line-height:1.5;margin-top:16px}
+.stats{color:#64748b;font-size:13px;margin:6px 0}.note{font-size:13px;color:#64748b;line-height:1.5;margin-top:16px}.details{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}.detail-panel{background:white;border:1px solid #dce2e9;border-radius:14px;padding:18px}.detail-panel h2{font-size:17px;margin:0 0 12px}.terrain-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.count{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px}.count strong{font-variant-numeric:tabular-nums}.rules{display:grid;gap:10px}.rule{font-size:13px;line-height:1.45}.rule strong{display:block;margin-bottom:2px;color:#273449}@media(max-width:700px){.details{grid-template-columns:1fr}}
 @media(max-width:600px){body{padding:12px}.panel{padding:12px}.cell{width:48px;height:48px;font-size:15px}}
 </style>
 </head>
@@ -34,11 +34,12 @@ select{font:inherit;padding:10px 14px;border:1px solid #cbd5e1;border-radius:9px
 <div class="controls"><label for="moon">Moon</label><select id="moon"></select></div></header>
 <section class="panel"><div id="summary" class="stats"></div><div class="board-scroll"><div id="board" class="board"></div></div><div class="legend" id="legend"></div>
 <p class="note">Cell coordinates are shown in each space. Pink outlines mark Enceladus geothermal spaces. Pink edge lines mark chasms, methane rivers, and ice ridges. This is a verification preview; compare the rendered positions with the original diagrams before treating the board data as final.</p></section>
+<section class="details"><div class="detail-panel"><h2>Terrain distribution</h2><div id="terrain-counts" class="terrain-counts"></div></div><div class="detail-panel"><h2>Special terrain and edge rules</h2><div id="rules" class="rules"></div></div></section>
 </main>
 <script>
 (async()=>{
  const data=await fetch("./board-data.json").then(r=>{if(!r.ok)throw Error("Could not load board-data.json");return r.json()});
- const select=document.getElementById("moon"),boardEl=document.getElementById("board"),summary=document.getElementById("summary"),legend=document.getElementById("legend");
+ const select=document.getElementById("moon"),boardEl=document.getElementById("board"),summary=document.getElementById("summary"),legend=document.getElementById("legend"),countsEl=document.getElementById("terrain-counts"),rulesEl=document.getElementById("rules");
  const labels={wasteland:"Wasteland",plains:"Plains",ice_fields:"Ice fields",highlands:"Highlands",basin:"Basins",crater:"Crater",geyser:"Geyser"};
  const initials={wasteland:"W",plains:"P",ice_fields:"I",highlands:"H",basin:"B",crater:"C",geyser:"G"};
  const colors={wasteland:"#aeb3ba",plains:"#37e34c",ice_fields:"#2520e8",highlands:"#f1e900",basin:"#ed171d",crater:"#f39a22",geyser:"#63c7c9"};
@@ -69,8 +70,11 @@ select{font:inherit;padding:10px 14px;border:1px solid #cbd5e1;border-radius:9px
   }
   summary.textContent=`${b.rows} rows × ${b.columns} columns · ${b.barriers.horizontal_edges.length} horizontal edges · ${b.barriers.vertical_edges.length} vertical edges`+(geo.size?` · ${geo.size} geothermal spaces`:"");
   legend.innerHTML="";
-  for(const [k,v] of Object.entries(labels)){const x=document.createElement("span");x.className="item";x.innerHTML=`<i class="swatch" style="background:${colors[k]}"></i>${v}`;legend.append(x)}
+  const counts={};for(const row of b.terrain)for(const t of row)counts[t]=(counts[t]||0)+1;
+  countsEl.innerHTML="";
+  for(const [k,v] of Object.entries(labels)){const x=document.createElement("span");x.className="item";x.innerHTML=`<i class="swatch" style="background:${colors[k]}"></i>${v}`;legend.append(x);const c=document.createElement("div");c.className="count";c.innerHTML=`<span>${v}</span><strong>${counts[k]||0}</strong>`;countsEl.append(c)}
   for(const [k,v] of [["river","River"],["mountain","Mountain"],["chasm","Chasm"],["methane_river","Methane river"],["ice_ridge","Ice ridge"]]){const x=document.createElement("span");x.className="item";x.innerHTML=`<i class="line" style="background:${edgeColors[k]}"></i>${v}`;legend.append(x)}
+  rulesEl.innerHTML="";for(const [key,description] of Object.entries(data.special_rules||{})){const item=document.createElement("div");item.className="rule";const title=key.replaceAll("_"," ").replace(/\b\w/g,ch=>ch.toUpperCase());item.innerHTML=`<strong>${title}</strong>${description}`;rulesEl.append(item)}
  }
  select.addEventListener("change",()=>render(select.value));select.value="Titan";render("Titan");
 })().catch(e=>{document.body.insertAdjacentHTML("beforeend",`<p style="color:#b42318">${e.message}</p>`)});
