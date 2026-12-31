@@ -1,6 +1,7 @@
 import {readFileSync} from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
+import {growthPriority,orderAIActions} from "./game-ai.js";
 import {ACTIONS,productionAt,cityAt,produce,manufacture,grow,nextRound,buildSegment,transport,findLinkPath,finishCharging,initializeDecks,research,assignCardSymbol,assignSymbol,discardCard,downgradeCity,destroySegment,raidGoods,exchangeUpgrade,adjustCharge,chargeSymbols,awardRedCardPoints,manufactureCardEffect,produceCardEffect,transportViaRiver,transportDirect,produceMoonFeature,manufactureRepeated,createGame,transportAcrossMoons,manufactureOnMoon,placementPlayer,placeCity} from "./game-engine.js";
 
 const board={rows:2,columns:3,terrain:[["plains","crater","geyser"],["highlands","basin","ice_fields"]],barriers:{horizontal_edges:[{between:["r1c2","r1c3"],type:"river"}],vertical_edges:[{between:["r1c1","r2c1"],type:"mountain"}]},special_spaces:[]};
@@ -355,3 +356,6 @@ test("city token limits remain player-wide across all selected moons",()=>{
  assert.equal(g.players[0].cities[2].level,2);
  assert.equal(g.players[0].cities[2].goods.food,1);
 });
+
+test("AI resolves resource-producing and transport actions before growth",()=>{assert.deepEqual(orderAIActions(["Grow","Build","Manufacture","Produce","Transport"]),["Produce","Transport","Manufacture","Build","Grow"])});
+test("AI prioritizes the city with the largest point gain when growing",()=>{assert.equal(growthPriority(5),8);assert.equal(growthPriority(4),5);assert.equal(growthPriority(2),3);assert.equal(growthPriority(1),1);assert.equal(growthPriority(6),0)});
