@@ -93,7 +93,7 @@ for(const e of edgesAt(board,row,col)){if(e.type==="river")add("water",1);if(e.t
 if(terrain==="crater"){const k=craterChoice==="basin"?"hydrocarbons":"metal";out[k]=Math.max(0,out[k]-1)}if(terrain==="geyser"){const k=geyserChoice==="ice_fields"?"water":"food";out[k]=Math.max(0,out[k]-1)}
 return out}
 export function produce(g,pi,at,options={}){const c=getCity(g,pi,at),made=productionAt(g.board,at.row,at.col,options.craterChoice,options.geyserChoice,options.filter);for(const[k,n]of Object.entries(made))if(n)c.goods[k]=(c.goods[k]||0)+n;g.log.push(`${g.players[pi].name} produces at r${at.row}c${at.col}: ${Object.entries(made).filter(([,n])=>n).map(([k,n])=>`${n} ${k}`).join(", ")||"nothing"}.`);return made}
-export function manufacture(g,pi,at,recipe="industrial"){const c=getCity(g,pi,at),cost=recipe==="industrial"?["metal","hydrocarbons"]:recipe==="hightech"?["industrial","hydrocarbons"]:null;if(!cost)throw Error("Choose industrial or hightech.");if(cost.some(k=>(c.goods[k]||0)<1))throw Error(`Not enough goods in this city to manufacture ${recipe}.`);for(const k of cost)c.goods[k]--;const bonus=g.moon==="Enceladus"&&(g.board.special_spaces||[]).some(s=>s.feature==="geothermal_zone"&&s.cells.some(([r,col])=>r===at.row&&col===at.col))?1:0;const output=1+bonus;c.goods[recipe]=(c.goods[recipe]||0)+output;g.log.push(`${g.players[pi].name} manufactures ${output} ${recipe} good(s) at r${at.row}c${at.col}.`);return output}
+export function manufacture(g,pi,at,recipe="industrial",options={}){const p=g.players[pi],c=getCity(g,pi,at),cost=recipe==="industrial"?["metal","hydrocarbons"]:recipe==="hightech"?["industrial","hydrocarbons"]:null;if(!cost)throw Error("Choose industrial or hightech.");const useOptimizer=(p.upgrades||[]).includes("Manufacturing Optimizer")&&p.upgradeUseState?.ManufacturingOptimizer!==g.round;let waived=useOptimizer?(options.waiveResource||cost.find(k=>(c.goods[k]||0)<1)||cost[0]):null;if(waived&&!cost.includes(waived))throw Error("The waived good must be one of this recipe's ingredients.");const required=cost.filter(k=>k!==waived);if(required.some(k=>(c.goods[k]||0)<1))throw Error(`Not enough goods in this city to manufacture ${recipe}.`);for(const k of required)c.goods[k]--;if(useOptimizer){p.upgradeUseState=p.upgradeUseState||{};p.upgradeUseState.ManufacturingOptimizer=g.round;g.log.push(`${p.name} uses Manufacturing Optimizer to consume one fewer good.`)}const bonus=g.moon==="Enceladus"&&(g.board.special_spaces||[]).some(s=>s.feature==="geothermal_zone"&&s.cells.some(([r,col])=>r===at.row&&col===at.col))?1:0;const output=1+bonus;c.goods[recipe]=(c.goods[recipe]||0)+output;g.log.push(`${p.name} manufactures ${output} ${recipe} good(s) at r${at.row}c${at.col}.`);return output}
 export function grow(g,pi,at,goods){const p=g.players[pi],c=getCity(g,pi,at);if(c.level>=6)throw Error("This city is already level 6.");const cost=goods||[];if(cost.length!==c.level+1||new Set(cost).size!==cost.length||cost.some(k=>!["food","water","metal","hydrocarbons","industrial","hightech"].includes(k)))throw Error(`Upgrade to level ${c.level+1} requires ${c.level+1} different goods.`);if(cost.some(k=>(c.goods[k]||0)<1))throw Error("The city does not contain all required goods.");if(c.level===2||c.level===4){const pairLevels=c.level===2?[3,4]:[5,6],cap=2,held=p.cities.filter(x=>pairLevels.includes(x.level)).length;if(held>=cap)throw Error("No physical city token is available for that level pair.")}for(const k of cost)c.goods[k]--;c.level++;const gained=SCORE[c.level]-SCORE[c.level-1];p.score+=gained;g.log.push(`${p.name} upgrades r${at.row}c${at.col} to level ${c.level}, gaining ${gained} points.`);return gained}
 
 
@@ -213,11 +213,19 @@ function syncGoodLots(g){
  }
  g.nextGoodId=id;
 }
+function findTransportRoute(g,from,to,maxLinks){
+ const cities=g.players.flatMap(p=>p.cities),key=pt=>nodeKey(pt),adj=new Map();
+ for(const a of cities)for(const b of cities){if(key(a)===key(b))continue;try{const path=findLinkPath(g,null,a,b);const ak=key(a),bk=key(b);if(!adj.has(ak))adj.set(ak,[]);adj.get(ak).push({to:b,path});}catch{}}
+ const queue=[{at:from,paths:[],visited:new Set([key(from)])}];
+ while(queue.length){const cur=queue.shift();if(key(cur.at)===key(to))return cur.paths.flat();if(cur.paths.length>=maxLinks)continue;for(const edge of adj.get(key(cur.at))||[]){const k=key(edge.to);if(cur.visited.has(k))continue;const visited=new Set(cur.visited);visited.add(k);queue.push({at:edge.to,paths:[...cur.paths,edge.path],visited})}}
+ throw Error("There is no complete link route within your transport range.");
+}
 export function transport(g,pi,from,to,resource,options={}){
  const start=cityAt(g,from.row,from.col),end=cityAt(g,to.row,to.col);
  if(!start||!end)throw Error("Transport endpoints must both contain cities.");
  if(!RESOURCES.includes(resource))throw Error("Choose a valid good.");
- const path=findLinkPath(g,null,from,to);
+ const maxLinks=(g.players[pi].upgrades||[]).includes("High-Speed Cargo Vehicle")?2:1;
+ const path=findTransportRoute(g,from,to,maxLinks);
  syncGoodLots(g);
  const resolutionKey=options.resolutionKey??`basic-${g.round||0}-${pi}`;
  if(g.transportResolutionKey!==resolutionKey){g.transportResolutionKey=resolutionKey;g.goodLots.forEach(x=>x.visited=[])}
@@ -225,7 +233,7 @@ export function transport(g,pi,from,to,resource,options={}){
  if(!lot)throw Error("No eligible good of that type is available at the starting city, or it has already visited that destination this card resolution.");
  const originWasPresent=lot.visited.length===0;
  start.city.goods[resource]--;end.city.goods[resource]=(end.city.goods[resource]||0)+1;
- lot.player=end.player;lot.row=to.row;lot.col=to.col;lot.visited.push(nodeKey(from),nodeKey(to));
+ lot.player=end.player;lot.row=to.row;lot.col=to.col;lot.visited.push(nodeKey(from),...path.flatMap(seg=>[nodeKey(seg.a),nodeKey(seg.b)]),nodeKey(to));
  const linkOwners=[...new Set(path.map(s=>s.owner))];
  for(const owner of linkOwners)if(owner!==pi)g.players[owner].score++;
  if(originWasPresent)g.players[start.player].score++;
