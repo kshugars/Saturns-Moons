@@ -144,7 +144,7 @@ export function downgradeCity(g,attackerIndex,ownerIndex,at,moon=g.moon){
  g.log.push(`${owner.name}'s city at r${at.row}c${at.col} is downgraded to level ${next}; previously earned points are retained.`);
  return city;
 }
-export function awardRedCardPoints(g,playerIndex,points){const p=g.players[playerIndex],n=Math.max(0,Math.floor(points||0));if(!p||!n)return 0;p.score+=n;if((p.upgrades||[]).includes("Salvage Bots")){const cities=p.cities.filter(c=>g.board?.terrain?.[c.row-1]?.[c.col-1]==="wasteland");for(let i=0;i<n&&cities.length;i++){const c=cities[i%cities.length];c.goods=c.goods||{};c.goods.metal=(c.goods.metal||0)+1}if(cities.length)g.log.push(`${p.name} produces ${Math.min(n,n)} metal in wasteland cities from Salvage Bots.`)}return n}
+export function awardRedCardPoints(g,playerIndex,points){const p=g.players[playerIndex],n=Math.max(0,Math.floor(points||0));if(!p||!n)return 0;p.score+=n;if((p.upgrades||[]).includes("Salvage Bots")){const cities=p.cities.filter(c=>(g.boards?.[c.moon||g.moon]||g.board)?.terrain?.[c.row-1]?.[c.col-1]==="wasteland");for(let i=0;i<n&&cities.length;i++){const c=cities[i%cities.length];c.goods=c.goods||{};c.goods.metal=(c.goods.metal||0)+1}if(cities.length)g.log.push(`${p.name} produces ${Math.min(n,n)} metal in wasteland cities from Salvage Bots.`)}return n}
 export function destroySegment(g,attackerIndex,segmentIndex,kind=null){
  const target=g.links?.[segmentIndex];if(!target)throw Error("Choose an existing link segment.");
  if(target.owner===attackerIndex)throw Error("This effect can only destroy an opponent's segment.");
