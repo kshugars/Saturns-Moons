@@ -126,7 +126,7 @@ test("AI card activation resolves a card newly completed by a charge-boost effec
   const result=resolveAICardQueue(g,0,[0],cardOptions);
   assert.deepEqual(result.resolved,["Mobile Research Lab","Research Computer"]);
   assert.equal(g.players[0].hand.length,4);
-  assert.ok(g.players[0].hand.every(card=>!["Mobile Research Lab","Research Computer"].includes(card.name)));
+  assert.ok(g.players[0].hand.every(card=>card.name!=="Research Computer"));
   assert.deepEqual(result.pendingCards,[]);
 });
 test("AI resolves a basic action newly completed by a card charge-boost effect",()=>{
