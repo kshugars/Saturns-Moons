@@ -13,13 +13,15 @@ export function initializeDecks(g,cardData){
  g.log.push("Color decks shuffled; each player receives two white cards and one green card.");
  return g;
 }
-export function research(g,pi,color){
+export function research(g,pi,color,options={}){
+ const p=g.players[pi];if(!p)throw Error("Choose a valid player.");
+ if(options.useEngineeringLab){if(!(p.upgrades||[]).includes("Engineering Lab"))throw Error("Engineering Lab is not owned.");p.upgradeUseState=p.upgradeUseState||{};if(p.upgradeUseState.EngineeringLab===g.round)throw Error("Engineering Lab has already been used this turn.");p.upgradeUseState.EngineeringLab=g.round;g.log.push(`${p.name} uses Engineering Lab to choose a Research deck.`)}
  if(!g.decks||!g.decks[color])throw Error("Choose a valid card color.");
  const card=g.decks[color].pop();
  if(!card)throw Error(`The ${color} deck is empty; no card can be drawn.`);
  const drawn={...card,charge:0,chargeSteps:[],faceUp:false,activated:false};
- g.players[pi].hand.push(drawn);
- g.log.push(`${g.players[pi].name} researches and draws a ${color} card.`);
+ p.hand.push(drawn);
+ g.log.push(`${p.name} researches and draws a ${color} card.`);
  return drawn;
 }
 export function placementPlayer(g){const order=[g.firstPlayer,1-g.firstPlayer,1-g.firstPlayer,g.firstPlayer];return order[g.placementIndex]}
