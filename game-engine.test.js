@@ -128,10 +128,12 @@ test("card charging enforces the exact symbol for each step and reveals the card
  assert.equal(g.players[0].hand[0].faceUp,true);
  assert.equal(assignCardSymbol(g,0,1,0,defs),2);
 });
-test("card charging shares the player's ten-cube limit with basic actions",()=>{
- const g={phase:"charge",rolled:[{symbol:"Ideas"}],players:[{name:"P",charge:{Produce:6,Manufacture:0,Build:4,Transport:0,Grow:0,Research:0},hand:[{name:"Step Card",chargeSteps:[]}]}],log:[]};
+test("one cube is allocated per charged track, not per charge step",()=>{
+ const g={phase:"charge",rolled:[{symbol:"Ideas"}],players:[{name:"P",charge:{Produce:1,Manufacture:1,Build:1,Transport:1,Grow:1,Research:1},hand:[
+  {name:"Card A",chargeSteps:["Ideas"]},{name:"Card B",chargeSteps:["Ideas"]},{name:"Card C",chargeSteps:["Ideas"]},{name:"Card D",chargeSteps:["Ideas"]},{name:"Step Card",chargeSteps:[]}
+ ]}],log:[]};
  const defs={codes:{I:"Ideas"},cards:[["Step Card",1,"I",["I"]]]};
- assert.throws(()=>assignCardSymbol(g,0,0,0,defs),/All 10 charge cubes/);
+ assert.throws(()=>assignCardSymbol(g,0,0,4,defs),/All 10 charge cubes/);
 });
 
 test("all 100 cards have a matching complete per-step charge definition",()=>{
@@ -141,9 +143,11 @@ test("all 100 cards have a matching complete per-step charge definition",()=>{
  for(const card of cards){const def=charges.cards.find(row=>row[0]===card.name);assert.ok(def,`Missing charge data for ${card.name}`);assert.equal(def[3].length,def[1],`Wrong step count for ${card.name}`);for(const step of def[3])assert.ok(step.length>0,`Empty charge step for ${card.name}`)}
 });
 
-test("basic action charging also counts cubes already assigned to cards",()=>{
- const g={phase:"charge",rolled:[{symbol:"Population"}],players:[{name:"P",charge:{Produce:5,Manufacture:0,Build:0,Transport:0,Grow:0,Research:0},hand:[{name:"Step Card",chargeSteps:["Ideas","Ideas","Ideas","Ideas","Ideas"]}]}],log:[]};
- assert.throws(()=>assignSymbol(g,0,0,"Produce"),/All 10 charge cubes/);
+test("basic action can continue charging when all ten cubes are already assigned",()=>{
+ const g={phase:"charge",rolled:[{symbol:"Population"}],players:[{name:"P",charge:{Produce:1,Manufacture:1,Build:1,Transport:1,Grow:1,Research:1},hand:[
+  {name:"Card A",chargeSteps:["Ideas"]},{name:"Card B",chargeSteps:["Ideas"]},{name:"Card C",chargeSteps:["Ideas"]},{name:"Card D",chargeSteps:["Ideas"]}
+ ]}],log:[]};
+ assert.equal(assignSymbol(g,0,0,"Produce").players[0].charge.Produce,2);
 });
 
 test("discarded cards return to the bottom of their matching deck",()=>{
