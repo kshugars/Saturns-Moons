@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {orderAIActions,orderAICardEffects} from "./game-ai.js";
 import {finishCharging,nextRound,produce,manufacture,grow,ACTIONS} from "./game-engine.js";
-import {chooseAIProductionCity,chooseAIManufacturingOption} from "./game-ai-resolver.js";
+import {chooseAIProductionCity,chooseAIManufacturingOption,resolveAICardQueue,resolveAIBasicActions} from "./game-ai-resolver.js";
 
 const board={rows:1,columns:2,terrain:[["plains","highlands"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
 function makeSimulation(){
@@ -95,4 +95,44 @@ test("AI manufacturing chooses a legal high-tech recipe over an industrial recip
   const choice=chooseAIManufacturingOption(g,0);
   assert.equal(choice.recipe,"hightech");
   assert.equal(choice.city.col,2);
+});
+
+
+const chargeFixture={
+  codes:{P:"Population",I:"Ideas",L:"Labor",M:"Money",D:"Leadership",N:"Nature",S:"Science",E:"Engineering",Y:"Industry",C:"Command",Q:"Equipment",W:"Weapons"},
+  cards:[
+    ["Mobile Research Lab",5,"PLM",["PLM","PLM","M","PLM","PLM"]],
+    ["Research Computer",4,"ID",["ID","D","ID","ID"]]
+  ]
+};
+function makeChargeGame(target="card"){
+  const lab={name:"Mobile Research Lab",color:"Blue",effects:[["Transport","1 transport action"],["Special","Increase charge by 1 on any of your action cards or basic actions; this can trigger that action to be fully charged and performed"],["Research","1 white"]],chargeSteps:["Population","Labor","Money","Population","Labor"]};
+  const hand=[lab];
+  const charge={Produce:target==="action"?5:0,Manufacture:0,Build:0,Transport:0,Grow:0,Research:0};
+  if(target==="card")hand.push({name:"Research Computer",color:"White",effects:[["Research","3 any"]],chargeSteps:["Ideas","Leadership","Ideas"]});
+  const cardChargeData=JSON.parse(JSON.stringify(chargeFixture));
+  const deckCard={name:"Test draw",color:"White",effects:[]};
+  return{moon:"Titan",board:{rows:1,columns:1,terrain:[["plains"]],barriers:{horizontal_edges:[],vertical_edges:[]},special_spaces:[]},boards:{Titan:{rows:1,columns:1,terrain:[["plains"]],barriers:{horizontal_edges:[],vertical_edges:[]},special_spaces:[]}},moons:["Titan"],round:1,phase:"ready",cardChargeData,decks:{White:[deckCard,deckCard,deckCard,deckCard],Green:[deckCard,deckCard,deckCard,deckCard],Blue:[deckCard,deckCard,deckCard,deckCard],Yellow:[deckCard,deckCard,deckCard,deckCard],Red:[deckCard,deckCard,deckCard,deckCard]},players:[{name:"AI",score:0,upgrades:[],upgradeUseState:{},cities:[{moon:"Titan",row:1,col:1,level:1,goods:{}}],charge,completedActions:[],resolvedActions:[],completedCards:[0],hand},{name:"Opponent",score:0,upgrades:[],cities:[],charge:{},completedActions:[],resolvedActions:[],hand:[]}],links:[],log:[]};
+}
+const cardOptions={
+  cardChargeData:chargeFixture,
+  researchDraws:description=>description==="3 any"?["any","any","any"]:["white"],
+  cardActionCount:()=>1,
+  withMoon:(moon,fn)=>fn(),
+  aiBuildAction:()=>false
+};
+test("AI card activation resolves a card newly completed by a charge-boost effect",()=>{
+  const g=makeChargeGame("card");
+  const result=resolveAICardQueue(g,0,[0],cardOptions);
+  assert.deepEqual(result.resolved,["Mobile Research Lab","Research Computer"]);
+  assert.equal(g.players[0].hand.length,0);
+  assert.deepEqual(result.pendingCards,[]);
+});
+test("AI resolves a basic action newly completed by a card charge-boost effect",()=>{
+  const g=makeChargeGame("action");
+  const result=resolveAICardQueue(g,0,[0],cardOptions);
+  assert.deepEqual(result.pendingActions,["Produce"]);
+  resolveAIBasicActions(g,0,result.pendingActions,{withMoon:(moon,fn)=>fn(),aiBuildAction:()=>false,completeAction:(p,action)=>p.resolvedActions.push(action)});
+  assert.equal(g.players[0].cities[0].goods.food,2);
+  assert.deepEqual(g.players[0].resolvedActions,["Produce"]);
 });
