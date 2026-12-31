@@ -679,6 +679,19 @@ test("AI specialized card manufacturing uses Manufacturing Optimizer when one in
  assert.equal(p.upgradeUseState.ManufacturingOptimizer,g.round);
 });
 
+test("AI Carpet Bombing selects a normal segment instead of a bridge or tunnel",()=>{
+ const p=aiPlayer([], [{name:"Carpet Bombing",color:"Red",effects:[["Special","Destroy 1 segment; it cannot be a bridge or tunnel. Score 1 point for each remaining segment in the link"]]}]);
+ const {g,run}=aiResolverFixture({players:[p]});
+ g.links=[
+  {owner:1,moon:"Titan",a:{row:1,col:1},b:{row:1,col:2},bridge:true},
+  {owner:1,moon:"Titan",a:{row:1,col:2},b:{row:1,col:3}}
+ ];
+ assert.equal(run(),true);
+ assert.equal(g.links.length,1);
+ assert.equal(g.links[0].bridge,true);
+ assert.equal(g.players[0].score,1);
+});
+
 test("AI resolver Cargo Copters moves multiple goods through its real card effect",()=>{
  const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{food:1,water:1,metal:1}},{moon:"Titan",row:1,col:2,level:1,goods:{}}],[{name:"Cargo Copters",color:"White",effects:[["Transport","Transport up to 3 goods from any 1 city to any other 1 city on the same moon; ignore links."]]}]);
  const {g,run}=aiResolverFixture({players:[p]});run();
