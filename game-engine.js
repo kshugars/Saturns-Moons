@@ -151,13 +151,13 @@ export function destroySegment(g,attackerIndex,segmentIndex,kind=null){
  if((g.players[target.owner].upgrades||[]).includes("Defensive Missiles"))throw Error("Defensive Missiles prevents red-card special effects from targeting this player.");
  if(kind==="bridge"&&!target.bridge)throw Error("Choose a bridge segment.");
  if(kind==="tunnel"&&!target.tunnel)throw Error("Choose a tunnel segment.");
- const owner=target.owner,all=g.links.filter(s=>s.owner===owner),key=p=>`r${p.row}c${p.col}`;
+ const owner=target.owner,moon=target.moon||g.moon,all=g.links.filter(s=>s.owner===owner&&(s.moon||moon)===moon),key=p=>`r${p.row}c${p.col}`;
  const adj=new Map();for(const s of all){for(const [a,b] of [[s.a,s.b],[s.b,s.a]]){const k=key(a);if(!adj.has(k))adj.set(k,[]);adj.get(k).push(key(b));}}
- const component=new Set([target]),seenNodes=new Set(),stack=[key(target.a),key(target.b)];while(stack.length){const k=stack.pop();if(seenNodes.has(k))continue;seenNodes.add(k);const pt={row:Number(k.slice(1).split("c")[0]),col:Number(k.split("c")[1])};if(cityAt(g,pt.row,pt.col))continue;for(const seg of all){if(seg===target)continue;const a=key(seg.a),b=key(seg.b);if(a===k||b===k){component.add(seg);stack.push(a===k?b:a)}}}
+ const component=new Set([target]),seenNodes=new Set(),stack=[key(target.a),key(target.b)];while(stack.length){const k=stack.pop();if(seenNodes.has(k))continue;seenNodes.add(k);const pt={row:Number(k.slice(1).split("c")[0]),col:Number(k.split("c")[1])};if(cityAt(g,pt.row,pt.col,moon))continue;for(const seg of all){if(seg===target)continue;const a=key(seg.a),b=key(seg.b);if(a===k||b===k){component.add(seg);stack.push(a===k?b:a)}}}
  const linkSegments=[...component];
  g.links.splice(g.links.indexOf(target),1);
  const score=Math.max(0,linkSegments.length-1);awardRedCardPoints(g,attackerIndex,score);
- g.log.push(`${g.players[attackerIndex].name} destroys an opponent's ${target.bridge?"bridge":target.tunnel?"tunnel":"link"} segment and scores ${score} point(s).`);
+ g.log.push(`${g.players[attackerIndex].name} destroys an opponent's ${target.bridge?"bridge":target.tunnel?"tunnel":"link"} segment on ${moon} and scores ${score} point(s).`);
  return {destroyed:target,remainingSegments:score};
 }
 export function raidGoods(g,attackerIndex,ownerIndex,at,resource){
