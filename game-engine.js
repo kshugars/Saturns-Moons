@@ -73,8 +73,9 @@ export function downgradeCity(g,attackerIndex,ownerIndex,at){
  if(ownerIndex===attackerIndex)throw Error("This effect can only target an opponent's city.");
  if(city.level<=1)throw Error("A level-1 city cannot be downgraded.");
  const next=city.level-1;
- const pair=next<=2?[1,2]:next<=4?[3,4]:[5,6];
- if(!owner.cities.some(c=>pair.includes(c.level)))throw Error("No physical city token is available to represent the lower level.");
+ const pair=next<=2?[1,2]:next<=4?[3,4]:[5,6],capacity=next<=2?3:2;
+ const currentPair=city.level<=2?[1,2]:city.level<=4?[3,4]:[5,6];
+ if(currentPair[0]!==pair[0]&&owner.cities.filter(c=>pair.includes(c.level)).length>=capacity)throw Error("No physical city token is available to represent the lower level.");
  city.level=next;
  g.log.push(`${owner.name}'s city at r${at.row}c${at.col} is downgraded to level ${next}; previously earned points are retained.`);
  return city;
