@@ -290,3 +290,19 @@ test("moon-wide manufacturing restores the previous board and moon even after an
  assert.equal(g.moon,"Titan");
  assert.equal(g.board,titan);
 });
+
+
+test("city lookup and ordinary production remain isolated when moons share coordinates",()=>{
+ const titan={rows:1,columns:1,terrain:[["plains"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
+ const rhea={rows:1,columns:1,terrain:[["ice_fields"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
+ const g={moon:"Titan",moons:["Titan","Rhea"],boards:{Titan:titan,Rhea:rhea},board:titan,round:1,players:[{name:"P",score:0,upgrades:[],cities:[{moon:"Titan",row:1,col:1,level:1,goods:{}},{moon:"Rhea",row:1,col:1,level:1,goods:{}}]}],log:[]};
+ assert.equal(cityAt(g,1,1,"Titan").city.moon,"Titan");
+ assert.equal(cityAt(g,1,1,"Rhea").city.moon,"Rhea");
+ produce(g,0,{row:1,col:1});
+ assert.equal(g.players[0].cities[0].goods.food,2);
+ assert.equal(g.players[0].cities[1].goods.water||0,0);
+ g.moon="Rhea";g.board=rhea;
+ produce(g,0,{row:1,col:1});
+ assert.equal(g.players[0].cities[1].goods.water,2);
+ assert.equal(g.players[0].cities[0].goods.food,2);
+});
