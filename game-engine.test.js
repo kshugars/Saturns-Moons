@@ -306,3 +306,24 @@ test("city lookup and ordinary production remain isolated when moons share coord
  assert.equal(g.players[0].cities[1].goods.water,2);
  assert.equal(g.players[0].cities[0].goods.food,2);
 });
+
+test("Enceladus geothermal manufacturing bonus applies only to Enceladus cities and restores the selected moon",()=>{
+ const titan={rows:1,columns:1,terrain:[["plains"]],special_spaces:[]};
+ const enceladus={rows:1,columns:1,terrain:[["plains"]],special_spaces:[{feature:"geothermal_zone",cells:[[1,1]]}]};
+ const g={moon:"Titan",board:titan,moons:["Titan","Enceladus"],boards:{Titan:titan,Enceladus:enceladus},round:2,players:[{name:"P",upgrades:[],cities:[{moon:"Titan",row:1,col:1,goods:{metal:1,hydrocarbons:1}},{moon:"Enceladus",row:1,col:1,goods:{metal:1,hydrocarbons:1}}]}],log:[]};
+ const result=manufactureOnMoon(g,0,"Enceladus",{recipes:["industrial"],maxTimes:1});
+ assert.equal(result.length,1);
+ assert.equal(g.players[0].cities[1].goods.industrial,2);
+ assert.equal(g.players[0].cities[0].goods.industrial||0,0);
+ assert.equal(g.moon,"Titan");
+ assert.equal(g.board,titan);
+});
+
+test("moon-scoped manufacturing restores the prior board and moon when its operation throws",()=>{
+ const titan={rows:1,columns:1,terrain:[["plains"]],special_spaces:[]};
+ const enceladus={rows:1,columns:1,terrain:[["plains"]],special_spaces:[{feature:"geothermal_zone",cells:[[1,1]]}]};
+ const g={moon:"Titan",board:titan,moons:["Titan","Enceladus"],boards:{Titan:titan,Enceladus:enceladus},round:2,players:[{name:"P",upgrades:[],cities:[{moon:"Enceladus",row:1,col:1,goods:{metal:1,hydrocarbons:1}}]}],log:[]};
+ assert.throws(()=>manufactureOnMoon(g,0,"Enceladus",{recipes:["invalid"]}),/Choose industrial or hightech/);
+ assert.equal(g.moon,"Titan");
+ assert.equal(g.board,titan);
+});
