@@ -67,6 +67,19 @@ test("the same transported good cannot revisit a city during one resolution",()=
  assert.throws(()=>transport(g,0,{row:1,col:2},{row:1,col:1},"food"),/already visited/);
 });
 
+
+test("transport visit history resets for a new card resolution",()=>{
+ const b={rows:1,columns:3,terrain:[["plains","plains","plains"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
+ const g={moon:"Titan",round:1,players:[
+  {name:"A",score:0,cities:[{row:1,col:1,level:1,goods:{food:1}},{row:1,col:3,level:1,goods:{}}]},
+  {name:"B",score:0,cities:[{row:1,col:2,level:1,goods:{}}]}
+ ],links:[{owner:0,a:{row:1,col:1},b:{row:1,col:2}},{owner:0,a:{row:1,col:2},b:{row:1,col:3}}],log:[]};
+ transport(g,0,{row:1,col:1},{row:1,col:2},"food",{resolutionKey:"card-one"});
+ assert.throws(()=>transport(g,1,{row:1,col:2},{row:1,col:1},"food",{resolutionKey:"card-one"}),/already visited/);
+ transport(g,1,{row:1,col:2},{row:1,col:3},"food",{resolutionKey:"card-two"});
+ assert.equal(g.players[0].score,2);
+ assert.equal(g.players[1].score,1);
+});
 test("charging starts a fresh action-resolution state each round",()=>{
  const g={phase:"charge",rolled:[],log:[],players:[{name:"P",charge:{Produce:0,Manufacture:0,Build:0,Transport:0,Grow:0,Research:0},completedActions:[],resolvedActions:["Produce"],turnFinished:true}]};
  finishCharging(g);
