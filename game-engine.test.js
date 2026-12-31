@@ -269,3 +269,24 @@ test("red-card city targeting distinguishes identical coordinates on different m
  assert.equal(g.players[1].cities[0].goods.food,1);
  assert.equal(g.players[1].cities[1].goods.food,2);
 });
+
+
+test("multi-moon all-city production uses each selected moon's own terrain and features",()=>{
+ const titan={rows:1,columns:2,terrain:[["plains","basin"]],barriers:{horizontal_edges:[{between:["r1c1","r1c2"],type:"river"}],vertical_edges:[]}};
+ const rhea={rows:1,columns:2,terrain:[["ice_fields","highlands"]],barriers:{horizontal_edges:[{between:["r1c1","r1c2"],type:"mountain"}],vertical_edges:[]}};
+ const g={moon:"Titan",moons:["Titan","Rhea"],boards:{Titan:titan,Rhea:rhea},board:titan,round:1,players:[{name:"P",score:0,upgrades:[],cities:[{moon:"Titan",row:1,col:1,level:1,goods:{}},{moon:"Rhea",row:1,col:1,level:1,goods:{}},{moon:"Rhea",row:1,col:2,level:1,goods:{}}]}],log:[]};
+ for(const moon of g.moons){g.moon=moon;g.board=g.boards[moon];produceCardEffect(g,0,null,{allCities:true});}
+ assert.equal(g.players[0].cities[0].goods.food,2);
+ assert.equal(g.players[0].cities[0].goods.water,1);
+ assert.equal(g.players[0].cities[1].goods.water,2);
+ assert.equal(g.players[0].cities[2].goods.metal,3);
+ assert.equal(g.moon,"Rhea");
+});
+
+test("moon-wide manufacturing restores the previous board and moon even after an error",()=>{
+ const titan={rows:1,columns:1,terrain:[["plains"]]},rhea={rows:1,columns:1,terrain:[["ice_fields"]]};
+ const g={moon:"Titan",moons:["Titan","Rhea"],boards:{Titan:titan,Rhea:rhea},board:titan,round:1,players:[{name:"P",upgrades:[],cities:[{moon:"Rhea",row:1,col:1,goods:{}}]}],log:[]};
+ assert.throws(()=>manufactureOnMoon(g,0,"Rhea",{recipes:["invalid"]}),/Choose industrial or hightech/);
+ assert.equal(g.moon,"Titan");
+ assert.equal(g.board,titan);
+});
