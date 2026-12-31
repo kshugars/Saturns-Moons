@@ -127,7 +127,20 @@ for(const k of required)c.goods[k]--;
 if(useOptimizer){p.upgradeUseState=p.upgradeUseState||{};p.upgradeUseState.ManufacturingOptimizer=g.round;g.log.push(p.name+" uses Manufacturing Optimizer to consume one fewer good.")}
 const bonus=g.moon==="Enceladus"&&(g.board?.special_spaces||[]).some(s=>s.feature==="geothermal_zone"&&s.cells.some(([r,col])=>r===at.row&&col===at.col))?1:0;
 const total=outputCount+bonus;c.goods[outputResource]=(c.goods[outputResource]||0)+total;g.log.push(p.name+" manufactures "+total+" "+outputResource+" good(s) at r"+at.row+"c"+at.col+" using "+mode+".");return total}
-export function grow(g,pi,at,goods){const p=g.players[pi],c=getCity(g,pi,at);if(c.level>=6)throw Error("This city is already level 6.");const cost=goods||[];if(cost.length!==c.level+1||new Set(cost).size!==cost.length||cost.some(k=>!["food","water","metal","hydrocarbons","industrial","hightech"].includes(k)))throw Error(`Upgrade to level ${c.level+1} requires ${c.level+1} different goods.`);if(cost.some(k=>(c.goods[k]||0)<1))throw Error("The city does not contain all required goods.");if(c.level===2||c.level===4){const pairLevels=c.level===2?[3,4]:[5,6],cap=2,held=p.cities.filter(x=>pairLevels.includes(x.level)).length;if(held>=cap)throw Error("No physical city token is available for that level pair.")}for(const k of cost)c.goods[k]--;c.level++;const gained=SCORE[c.level]-SCORE[c.level-1];p.score+=gained;g.log.push(`${p.name} upgrades r${at.row}c${at.col} to level ${c.level}, gaining ${gained} points.`);return gained}
+export function grow(g,pi,at,goods,options={}){
+ const p=g.players[pi],c=getCity(g,pi,at);
+ if(c.level>=6)throw Error("This city is already level 6.");
+ const discount=Math.max(0,Math.min(c.level+1,Number(options.discount)||0));
+ const requiredCount=c.level+1-discount,cost=goods||[],wildcards=new Set(options.wildcards||[]);
+ if(cost.length!==requiredCount||cost.some(k=>!RESOURCES.includes(k)))throw Error("Upgrade to level "+(c.level+1)+" requires "+requiredCount+" goods for this effect.");
+ const counts={};for(const k of cost)counts[k]=(counts[k]||0)+1;
+ if(Object.entries(counts).some(([k,n])=>(n>1&&!wildcards.has(k))||(c.goods[k]||0)<n))throw Error("The city does not contain the selected goods or a required distinct good.");
+ if(c.level===2||c.level===4){const pairLevels=c.level===2?[3,4]:[5,6],cap=2,held=p.cities.filter(x=>pairLevels.includes(x.level)).length;if(held>=cap)throw Error("No physical city token is available for that level pair.")}
+ for(const [k,n] of Object.entries(counts))c.goods[k]-=n;
+ c.level++;const gained=SCORE[c.level]-SCORE[c.level-1];p.score+=gained;
+ g.log.push(p.name+" upgrades r"+at.row+"c"+at.col+" to level "+c.level+", gaining "+gained+" points.");
+ return gained
+}
 
 
 export function downgradeCity(g,attackerIndex,ownerIndex,at,moon=g.moon){
