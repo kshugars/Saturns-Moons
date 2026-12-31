@@ -44,6 +44,21 @@ test("a player cannot branch at a non-city space or exceed 15 segments",()=>{
  assert.throws(()=>buildSegment(g,0,{row:2,col:1},{row:3,col:1}),/branch/);
 });
 
+
+test("bridge and tunnel permissions are explicit and Military Patrols permits an overlapping segment",()=>{
+ const b={rows:2,columns:2,terrain:[["plains","plains"],["plains","plains"]],barriers:{horizontal_edges:[{between:["r1c1","r1c2"],type:"river"}],vertical_edges:[{between:["r1c1","r2c1"],type:"mountain"}]}};
+ const g={moon:"Titan",board:b,players:[
+  {name:"A",score:0,cities:[{row:1,col:1,level:1,goods:{}}]},
+  {name:"B",score:0,cities:[{row:1,col:1,level:1,goods:{}}]}
+ ],links:[],log:[]};
+ assert.throws(()=>buildSegment(g,0,{row:1,col:1},{row:1,col:2}),/bridge/);
+ buildSegment(g,0,{row:1,col:1},{row:1,col:2},{bridge:true});
+ assert.throws(()=>buildSegment(g,1,{row:1,col:1},{row:1,col:2},{bridge:true}),/another player/);
+ const overlay=buildSegment(g,1,{row:1,col:1},{row:1,col:2},{bridge:true,militaryPatrols:true});
+ assert.equal(overlay.owner,1);
+ assert.throws(()=>buildSegment(g,0,{row:1,col:1},{row:2,col:1}),/tunnel/);
+ buildSegment(g,0,{row:1,col:1},{row:2,col:1},{tunnel:true});
+});
 test("transport follows a complete link and awards only opponent link owners",()=>{
  const b={rows:1,columns:3,terrain:[["plains","plains","plains"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
  const g={moon:"Titan",board:b,round:1,players:[
