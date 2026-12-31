@@ -2,7 +2,7 @@ import {readFileSync} from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {growthPriority,orderAIActions,orderAICardEffects} from "./game-ai.js";
-import {resolveAICard,resolveAICardQueue,resolveAIBasicActions} from "./game-ai-resolver.js";
+import {resolveAICard,resolveAICardQueue,resolveAIBasicActions,resolveAIHandLimit} from "./game-ai-resolver.js";
 import {ACTIONS,productionAt,cityAt,produce,manufacture,grow,nextRound,buildSegment,transport,findLinkPath,finishCharging,initializeDecks,research,assignCardSymbol,assignSymbol,discardCard,downgradeCity,destroySegment,raidGoods,exchangeUpgrade,adjustCharge,chargeSymbols,awardRedCardPoints,manufactureCardEffect,produceCardEffect,transportViaRiver,transportDirect,produceMoonFeature,manufactureRepeated,createGame,transportAcrossMoons,manufactureOnMoon,placementPlayer,placeCity} from "./game-engine.js";
 
 const board={rows:2,columns:3,terrain:[["plains","crater","geyser"],["highlands","basin","ice_fields"]],barriers:{horizontal_edges:[{between:["r1c2","r1c3"],type:"river"}],vertical_edges:[{between:["r1c1","r2c1"],type:"mountain"}]},special_spaces:[]};
@@ -597,7 +597,7 @@ test("AI card queue resolves multiple cards in descending hand-index order",()=>
  assert.deepEqual(result.blocked,[]);assert.deepEqual(result.pendingActions,[]);assert.equal(p.hand.length,0);assert.equal(p.cities[0].goods.food,4);assert.equal(result.resolved.length,2);
 });
 
-test("AI research discards preserve other fully charged cards for activation",()=>{
+test("AI hand limit is applied after activations and excludes fully charged cards",()=>{const p=aiPlayer([],Array.from({length:8},(_,i)=>({name:"Card "+i,color:"White",effects:[],chargeSteps:i<2?["P"]:[]})));p.hand[0].chargeSteps=["P","I"];p.hand[1].chargeSteps=["P","I"];p.completedCards=[0,1];const {g}=aiResolverFixture({players:[p]});g.cardChargeData={cards:Array.from({length:8},(_,i)=>["Card "+i,2,"PI",[]]),codes:{P:"Population",I:"Ideas"}};const n=resolveAIHandLimit(g,0,g.cardChargeData);assert.equal(n,2);assert.equal(p.hand.length,6);assert.equal(p.hand.filter(c=>c.chargeSteps.length<2).length,4);assert.ok(p.hand.some(c=>c.name==="Card 0"));assert.ok(p.hand.some(c=>c.name==="Card 1"));});\n\ntest("AI research discards preserve other fully charged cards for activation",()=>{
  const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{}}],[
   {name:"Research card",color:"White",effects:[["Research","1 any"]]},
   {name:"Fully charged card",color:"Green",effects:[["Produce","1 production action"]]},
