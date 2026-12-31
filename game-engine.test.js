@@ -681,7 +681,8 @@ test("AI specialized card manufacturing uses Manufacturing Optimizer when one in
 
 test("AI Carpet Bombing selects a normal segment instead of a bridge or tunnel",()=>{
  const p=aiPlayer([], [{name:"Carpet Bombing",color:"Red",effects:[["Special","Destroy 1 segment; it cannot be a bridge or tunnel. Score 1 point for each remaining segment in the link"]]}]);
- const {g,run}=aiResolverFixture({players:[p]});
+ const opponent=aiPlayer([{moon:"Titan",row:1,col:4,level:1,goods:{}}],[]);
+ const {g,run}=aiResolverFixture({players:[p,opponent]});
  g.links=[
   {owner:1,moon:"Titan",a:{row:1,col:1},b:{row:1,col:2},bridge:true},
   {owner:1,moon:"Titan",a:{row:1,col:2},b:{row:1,col:3}}
