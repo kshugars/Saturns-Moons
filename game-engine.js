@@ -137,7 +137,7 @@ export function transport(g,pi,from,to,resource,options={}){
  if(!RESOURCES.includes(resource))throw Error("Choose a valid good.");
  const path=findLinkPath(g,null,from,to);
  syncGoodLots(g);
- const resolutionKey=options.resolutionKey??`basic-${g.round||0}-${pi}-${g.transportSequence=(g.transportSequence||0)+1}`;
+ const resolutionKey=options.resolutionKey??`basic-${g.round||0}-${pi}`;
  if(g.transportResolutionKey!==resolutionKey){g.transportResolutionKey=resolutionKey;g.goodLots.forEach(x=>x.visited=[])}
  const lot=g.goodLots.find(x=>x.player===start.player&&x.row===from.row&&x.col===from.col&&x.resource===resource&&(!options.goodId||x.id===options.goodId)&&!x.visited.includes(nodeKey(to)));
  if(!lot)throw Error("No eligible good of that type is available at the starting city, or it has already visited that destination this card resolution.");
