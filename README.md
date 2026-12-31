@@ -1,37 +1,40 @@
-# Saturn's Moons — Board Inspector
+# Saturn's Moons
 
-A static browser-based reference and verification tool for the Saturn's Moons board game.
+Browser-based board-game reference and playable prototype.
 
-## What's included
+## Current pages
 
-- Interactive layouts for all seven moons, including the shared physical board used by Mimas and Enceladus.
-- Terrain counts, board dimensions, barriers, and special terrain.
-- Basic actions, dice symbols, action charging, and card activation rules.
-- A searchable, filterable reference for all 100 cards, including card effects and charge-step requirements.
-- City placement, growth, scoring, resource production, storage, manufacturing, transportation, and link rules.
-- Research, card draws, discards, upgrades, and game-end scoring rules.
+- `index.html` — Board Inspector and rules reference for all seven moons, basic actions, dice, and the 100-card catalog.
+- `game.html` — early JavaScript playable prototype.
+
+## Prototype status
+
+The prototype currently implements:
+- Random selection of one moon board for a two-player game.
+- Random first player and the correct forward/reverse starting-city placement sequence.
+- Separate Mimas and Enceladus boards, each with its own 7 × 5 layout.
+- AI starting-city placement.
+- The six-die pool and two-die selection/rolling.
+- Simultaneous per-player use of the rolled symbols.
+- Basic-action charge thresholds and symbol eligibility.
+- Persistent partial charge and the ten-charge-cube limit.
+- An initial AI charge-allocation policy with Easy, Medium, and Hard difficulty settings reserved for refinement.
+
+**Not yet implemented:** resolution of basic actions, card charging and effects, link geometry and transport, upgrades, full scoring, multiplayer beyond two seats, and complete AI strategy. The current prototype is an engine/UI foundation, not yet a complete playable game. These rules will be implemented and tested in stages rather than approximated silently.
 
 ## Run locally
 
-Open a terminal in this folder and run:
+Serve the repository folder with any static HTTP server, then open `game.html` or `index.html`. For example:
 
 ```bash
 python -m http.server 8000
 ```
 
-Then open http://localhost:8000.
+Then visit `http://localhost:8000`.
 
-The browser fetches the JSON data files, so use a local web server rather than opening `index.html` directly.
+## Render
 
-## Deploy on Render
-
-Create a **Static Site** connected to this GitHub repository:
+Use a Render Static Site with:
 - Root Directory: blank
 - Build Command: blank
 - Publish Directory: `.`
-
-The site is static and uses the files in this repository:
-- `index.html`
-- `board-data.json`
-- `cards-data.json`
-- `card-charge-data.json`
