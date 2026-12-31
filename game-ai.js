@@ -1,4 +1,4 @@
-import{ACTIONS,DICE,chargeSymbols,productionAt,placementPlayer,assignCardSymbol,assignSymbol,reconfigureCharge}from"./game-engine.js";
+import{ACTIONS,DICE,chargeSymbols,productionAt,placementPlayer,findTransportRoute,assignCardSymbol,assignSymbol,reconfigureCharge}from"./game-engine.js";
 const SYMBOL_WEIGHT={Population:3,Labor:2,Ideas:2,Money:2,Leadership:2,Nature:2,Science:2,Engineering:2,Industry:2,Command:1,Equipment:1,Weapons:1};
 export function choosePlacement(g,board){
  const pi=placementPlayer(g),existing=g.players[pi].cities||[],existingTypes=new Set();
@@ -20,12 +20,18 @@ export function chargeAI(g,playerIndex=1){const p=g.players[playerIndex],data=g.
 
 export function reconfigureAICharges(g,playerIndex,cardChargeData=g.cardChargeData){
  const p=g.players[playerIndex];if(!p||g.phase!=="ready"||p.turnStarted||p.turnFinished)return 0;
- const actionPriority={Grow:7,Produce:6,Manufacture:5,Transport:4,Build:3,Research:2};
+ const canGrow=p.cities.some(city=>{if(city.level>=6)return false;const distinct=Object.values(city.goods||{}).filter(n=>n>0).length;if(distinct<city.level+1)return false;if(city.level===2&&p.cities.filter(c=>c.level===3||c.level===4).length>=2)return false;if(city.level===4&&p.cities.filter(c=>c.level===5||c.level===6).length>=2)return false;return true});
+ const canProduce=p.cities.some(city=>{try{return Object.values(productionAt(g.boards?.[city.moon||g.moon]||g.board,city.row,city.col)).some(n=>n>0)}catch{return false}});
+ const canManufacture=p.cities.some(city=>{const missing=(recipe)=>recipe.reduce((n,k)=>n+Math.max(0,1-(city.goods?.[k]||0)),0);const optimizer=(p.upgrades||[]).includes("Manufacturing Optimizer")&&p.upgradeUseState?.ManufacturingOptimizer!==g.round;return missing(["metal","hydrocarbons"])===0||missing(["industrial","hydrocarbons"])===0||optimizer&&(missing(["metal","hydrocarbons"])<=1||missing(["industrial","hydrocarbons"])<=1)});
+ const canBuild=(p.cities.some(a=>p.cities.some(b=>a!==b&&(a.moon||g.moon)===(b.moon||g.moon)))&&(g.links||[]).filter(s=>s.owner===playerIndex).length<15);
+ const canTransport=(g.players.some(op=>op.cities.some(source=>Object.values(source.goods||{}).some(n=>n>0)&&g.players.some(destOwner=>destOwner.cities.some(dest=>dest!==source&&(dest.moon||g.moon)===(source.moon||g.moon)&&(()=>{try{return !!findTransportRoute(g,{row:source.row,col:source.col},{row:dest.row,col:dest.col},(p.upgrades||[]).includes("High-Speed Cargo Vehicle")?2:1,source.moon||g.moon)}catch{return false}})())))));
+ const hasResearch=Object.values(g.decks||{}).some(deck=>deck?.length);
+ const actionPriority={Grow:canGrow?8:0,Produce:canProduce?7:0,Build:canBuild?6:0,Transport:canTransport?5:0,Manufacture:canManufacture?4:0,Research:hasResearch?3:0};
  const cardPriority=card=>{const types=(card.effects||[]).map(x=>x[0]);return Math.max(0,...types.map(t=>({Growth:7,Produce:6,Manufacture:5,Transport:4,Build:3,Special:5,Research:2,Upgrade:1}[t]||0)))};
  const targets=[
   ...Object.entries(ACTIONS).map(([name,def])=>({type:"action",index:name,priority:actionPriority[name]||0,capacity:def.charge})),
   ...p.hand.map((card,index)=>({type:"card",index,priority:cardPriority(card),capacity:cardChargeData?.cards?.find(row=>row[0]===card.name)?.[1]||0,card}))
- ].filter(t=>t.capacity>0).sort((a,b)=>b.priority-a.priority);
+ ].filter(t=>t.capacity>0&&t.priority>0).sort((a,b)=>b.priority-a.priority);
  let moved=0;
  for(const target of targets){
   const current=()=>target.type==="action"?(p.charge[target.index]||0):(p.hand[target.index]?.chargeSteps?.length||0);
