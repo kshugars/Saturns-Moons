@@ -23,10 +23,10 @@ export function reconfigureAICharges(g,playerIndex,cardChargeData=g.cardChargeDa
  const canGrow=cities.some(city=>{if(city.level>=6)return false;const distinct=Object.values(city.goods||{}).filter(n=>n>0).length;if(distinct<city.level+1)return false;if(city.level===2&&cities.filter(c=>c.level===3||c.level===4).length>=2)return false;if(city.level===4&&cities.filter(c=>c.level===5||c.level===6).length>=2)return false;return true});
  const canProduce=cities.some(city=>{try{return Object.values(productionAt(g.boards?.[city.moon||g.moon]||g.board,city.row,city.col)).some(n=>n>0)}catch{return false}});
  const canManufacture=cities.some(city=>{const missing=(recipe)=>recipe.reduce((n,k)=>n+Math.max(0,1-(city.goods?.[k]||0)),0);const optimizer=(p.upgrades||[]).includes("Manufacturing Optimizer")&&p.upgradeUseState?.ManufacturingOptimizer!==g.round;return missing(["metal","hydrocarbons"])===0||missing(["industrial","hydrocarbons"])===0||optimizer&&(missing(["metal","hydrocarbons"])<=1||missing(["industrial","hydrocarbons"])<=1)});
- const canBuild=(cities.some(a=>cities.some(b=>a!==b&&(a.moon||g.moon)===(b.moon||g.moon)))&&(g.links||[]).filter(s=>s.owner===playerIndex).length<15);
+ const hasCityPair=cities.some(source=>g.players.some(op=>(op.cities||[]).some(dest=>dest!==source&&(dest.moon||g.moon)===(source.moon||g.moon))));const hasRoute=cities.some(source=>g.players.some(op=>(op.cities||[]).some(dest=>dest!==source&&(dest.moon||g.moon)===(source.moon||g.moon)&&(()=>{try{return !!findTransportRoute(g,{row:source.row,col:source.col},{row:dest.row,col:dest.col},(p.upgrades||[]).includes("High-Speed Cargo Vehicle")?2:1,source.moon||g.moon)}catch{return false}})())));const canBuild=hasCityPair&&!hasRoute&&(g.links||[]).filter(s=>s.owner===playerIndex).length<15;
  const canTransport=cities.some(source=>Object.values(source.goods||{}).some(n=>n>0)&&cities.some(dest=>dest!==source&&(dest.moon||g.moon)===(source.moon||g.moon)&&(()=>{try{return !!findTransportRoute(g,{row:source.row,col:source.col},{row:dest.row,col:dest.col},(p.upgrades||[]).includes("High-Speed Cargo Vehicle")?2:1,source.moon||g.moon)}catch{return false}})()));
  const hasResearch=Object.values(g.decks||{}).some(deck=>deck?.length);
- const actionPriority={Grow:canGrow?8:0,Produce:canProduce?7:0,Build:canBuild?6:0,Transport:canTransport?5:0,Manufacture:canManufacture?4:0,Research:hasResearch?3:0};
+ const actionPriority={Grow:canGrow?9:0,Build:canBuild?8:0,Transport:canTransport?7:0,Produce:canProduce?6:0,Manufacture:canManufacture?5:0,Research:hasResearch?3:0};
  const cardPriority=card=>{const types=(card.effects||[]).map(x=>x[0]);return Math.max(0,...types.map(t=>({Growth:7,Produce:6,Manufacture:5,Transport:4,Build:3,Special:5,Research:2,Upgrade:1}[t]||0)))};
  const targets=[
   ...Object.entries(ACTIONS).map(([name,def])=>({type:"action",index:name,priority:actionPriority[name]||0,capacity:def.charge})),
@@ -40,12 +40,12 @@ export function reconfigureAICharges(g,playerIndex,cardChargeData=g.cardChargeDa
    for(const[name,def]of Object.entries(ACTIONS)){
     if(target.type==="action"&&target.index===name)continue;
     if((p.charge[name]||0)>=def.charge)continue;
-    for(let symbolIndex=0;symbolIndex<(p.chargeSymbols?.[name]?.length||0);symbolIndex++)sources.push({type:"action",index:name,symbolIndex,priority:actionPriority[name]||0});
+    if((actionPriority[name]||0)>target.priority)continue;for(let symbolIndex=0;symbolIndex<(p.chargeSymbols?.[name]?.length||0);symbolIndex++)sources.push({type:"action",index:name,symbolIndex,priority:actionPriority[name]||0});
    }
    for(let index=0;index<p.hand.length;index++){
     if(target.type==="card"&&target.index===index)continue;
     const card=p.hand[index],def=cardChargeData?.cards?.find(row=>row[0]===card.name);
-    if(def&&(card.chargeSteps?.length||0)>0&&(card.chargeSteps.length<def[1]))sources.push({type:"card",index,priority:cardPriority(card)});
+    if(def&&(card.chargeSteps?.length||0)>0&&(card.chargeSteps.length<def[1])&&cardPriority(card)<=target.priority)sources.push({type:"card",index,priority:cardPriority(card)});
    }
    sources.sort((a,b)=>a.priority-b.priority);
    let transferred=false;
