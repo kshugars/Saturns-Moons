@@ -68,7 +68,7 @@ export function adjustCharge(g,playerIndex,targetType,targetIndex,delta){
   const def=g.cardChargeData?.cards?.find(row=>row[0]===card.name);if(!def)throw Error("No charge definition exists for this card.");
   const before=card.chargeSteps?.length||0,next=Math.max(0,Math.min(def[1],before+delta));
   if(next===before)throw Error("That card has no charge to remove or room to add.");
-  card.chargeSteps=card.chargeSteps||[];if(delta>0){card.chargeSteps.push("Special");card.faceUp=true}else card.chargeSteps.pop();
+  card.chargeSteps=card.chargeSteps||[];if(delta>0){const allowed=def[3][before]||"",symbol=Object.entries(g.cardChargeData.codes).find(([code])=>allowed.includes(code))?.[1];if(!symbol)throw Error("No legal symbol is defined for the next card charge step.");card.chargeSteps.push(symbol);card.faceUp=true}else card.chargeSteps.pop();
   if(g.phase==="ready"){p.completedCards=p.completedCards||[];if(next>=def[1]&&!p.completedCards.includes(targetIndex))p.completedCards.push(targetIndex);if(next<def[1])p.completedCards=p.completedCards.filter(x=>x!==targetIndex)}
   g.log.push(`${p.name}'s ${card.name} charge changes from ${before} to ${next}.`);
   return next;
