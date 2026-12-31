@@ -1,9 +1,40 @@
-import{ACTIONS,DICE,chargeSymbols,assignCardSymbol,assignSymbol}from"./game-engine.js";
+import{ACTIONS,DICE,chargeSymbols,assignCardSymbol,assignSymbol,reconfigureCharge}from"./game-engine.js";
 const SYMBOL_WEIGHT={Population:3,Labor:2,Ideas:2,Money:2,Leadership:2,Nature:2,Science:2,Engineering:2,Industry:2,Command:1,Equipment:1,Weapons:1};
 export function choosePlacement(g,board){let best=null;for(let r=0;r<board.rows;r++)for(let c=0;c<board.columns;c++){if(g.players.some(p=>p.cities.some(x=>(x.moon||g.moon)===g.moon&&x.row===r+1&&x.col===c+1)))continue;const terrain=board.terrain[r][c];let score=terrain==="plains"||terrain==="ice_fields"||terrain==="highlands"||terrain==="basin"?4:terrain==="crater"||terrain==="geyser"?2:0;for(const e of [...(board.barriers.horizontal_edges||[]),...(board.barriers.vertical_edges||[])]){if(e.between.some(s=>s===`r${r+1}c${c+1}`))score+=({river:1,mountain:1,methane_river:1,ice_ridge:1}[e.type]||0)}score+=Math.random()*.4;if(!best||score>best.score)best={row:r+1,col:c+1,score}}return best}
 export function chooseDice(g,playerIndex=1){let best=null;const pool=g.dicePool;for(let i=0;i<pool.length;i++)for(let j=i+1;j<pool.length;j++){const a=DICE[pool[i]],b=DICE[pool[j]],counts={};[...a,...b].forEach(s=>counts[s]=(counts[s]||0)+1);let score=0;for(const [action,d]of Object.entries(ACTIONS)){const need=d.charge-g.players[playerIndex].charge[action];if(need>0){const n=d.symbols.reduce((v,s)=>v+(counts[s]||0),0);score+=Math.min(need,n)*({Produce:2.8,Grow:2.7,Build:1.9,Transport:1.7,Manufacture:2.1,Research:1.4}[action])}}if(!best||score>best.score)best={dice:[pool[i],pool[j]],score}}return best?.dice||[pool[0],pool[1]]}
 export function chargeAI(g,playerIndex=1){const p=g.players[playerIndex],data=g.cardChargeData,rolls=g.rolled.flatMap((x,i)=>{const used=x.usesBy?.[playerIndex]??((x.usedBy||[]).includes(playerIndex)?1:0),limit=(p.upgrades||[]).includes("Androids")&&x.symbol==="Population"?2:1;return Array.from({length:Math.max(0,limit-used)},()=>({...x,index:i}))});const priorities={Grow:6,Produce:5,Manufacture:4,Build:3,Transport:2,Research:1};rolls.sort((a,b)=>Math.max(...Object.entries(ACTIONS).filter(([k,v])=>chargeSymbols(p,b.symbol).some(s=>v.symbols.includes(s))&&p.charge[k]<v.charge).map(([k])=>priorities[k]),0)-Math.max(...Object.entries(ACTIONS).filter(([k,v])=>chargeSymbols(p,a.symbol).some(s=>v.symbols.includes(s))&&p.charge[k]<v.charge).map(([k])=>priorities[k]),0));for(const roll of rolls){const used=Object.values(p.charge).reduce((x,y)=>x+y,0)+p.hand.reduce((n,card)=>n+(card.chargeSteps?.length||0),0);if(used>=10)break;let assigned=false;if(data)for(let hi=0;hi<p.hand.length&&!assigned;hi++){const card=p.hand[hi],def=data.cards.find(row=>row[0]===card.name),step=card.chargeSteps?.length||0;if(!def||step>=def[1])continue;const effective=chargeSymbols(p,roll.symbol);const code=Object.entries(data.codes).find(([c,symbol])=>effective.includes(symbol)&&(def[3][step]||"").includes(c))?.[0];if(code&&(def[3][step]||"").includes(code)){try{assignCardSymbol(g,playerIndex,roll.index,hi,data);assigned=true}catch{}}}if(assigned)continue;const choices=Object.entries(ACTIONS).filter(([k,v])=>chargeSymbols(p,roll.symbol).some(s=>v.symbols.includes(s))&&p.charge[k]<v.charge).sort((a,b)=>priorities[b[0]]-priorities[a[0]]);if(choices.length){try{assignSymbol(g,playerIndex,roll.index,choices[0][0])}catch{}}}}
 
+export function reconfigureAICharges(g,playerIndex,cardChargeData=g.cardChargeData){
+ const p=g.players[playerIndex];if(!p||g.phase!=="ready"||p.turnStarted||p.turnFinished)return 0;
+ const actionPriority={Grow:7,Produce:6,Manufacture:5,Transport:4,Build:3,Research:2};
+ const cardPriority=card=>{const types=(card.effects||[]).map(x=>x[0]);return Math.max(0,...types.map(t=>({Growth:7,Produce:6,Manufacture:5,Transport:4,Build:3,Special:5,Research:2,Upgrade:1}[t]||0)))};
+ const targets=[
+  ...Object.entries(ACTIONS).map(([name,def])=>({type:"action",index:name,priority:actionPriority[name]||0,capacity:def.charge})),
+  ...p.hand.map((card,index)=>({type:"card",index,priority:cardPriority(card),capacity:cardChargeData?.cards?.find(row=>row[0]===card.name)?.[1]||0,card}))
+ ].filter(t=>t.capacity>0).sort((a,b)=>b.priority-a.priority);
+ let moved=0;
+ for(const target of targets){
+  const current=()=>target.type==="action"?(p.charge[target.index]||0):(p.hand[target.index]?.chargeSteps?.length||0);
+  while(current()<target.capacity){
+   const sources=[];
+   for(const[name,def]of Object.entries(ACTIONS)){
+    if(target.type==="action"&&target.index===name)continue;
+    if((p.charge[name]||0)>=def.charge)continue;
+    for(let symbolIndex=0;symbolIndex<(p.chargeSymbols?.[name]?.length||0);symbolIndex++)sources.push({type:"action",index:name,symbolIndex,priority:actionPriority[name]||0});
+   }
+   for(let index=0;index<p.hand.length;index++){
+    if(target.type==="card"&&target.index===index)continue;
+    const card=p.hand[index],def=cardChargeData?.cards?.find(row=>row[0]===card.name);
+    if(def&&(card.chargeSteps?.length||0)>0&&(card.chargeSteps.length<def[1]))sources.push({type:"card",index,priority:cardPriority(card)});
+   }
+   sources.sort((a,b)=>a.priority-b.priority);
+   let transferred=false;
+   for(const source of sources){try{reconfigureCharge(g,playerIndex,source,target);moved++;transferred=true;break}catch{}}
+   if(!transferred)break;
+  }
+ }
+ return moved;
+}
 export function growthPriority(level){const points=[0,1,2,5,8,13,21];return points[level+1]-points[level]||0}
 export function orderAIActions(actions){const priority={Produce:0,Manufacture:1,Transport:2,Research:3,Build:4,Grow:5};return [...actions].sort((a,b)=>(priority[a]??6)-(priority[b]??6))}
 
