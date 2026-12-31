@@ -551,6 +551,20 @@ test("AI resolver manufactures, transports, then grows using delivered goods",()
  assert.equal(p.cities[1].goods.industrial||0,1);assert.equal(p.cities[1].goods.food||0,0);
 });
 
+test("AI red-card raids prioritize the largest legal resource haul",()=>{
+ const attacker=aiPlayer([],[{name:"Hover Tanks",color:"Red",effects:[["Special","Remove half of all water, rounded down, from an ice-field city; score 1 point per water removed"]]}]);
+ const opponent=aiPlayer([
+  {moon:"Titan",row:1,col:1,level:6,goods:{water:2}},
+  {moon:"Titan",row:1,col:2,level:1,goods:{water:8}}
+ ],[]);
+ const {g,run}=aiResolverFixture({players:[attacker,opponent]});
+ g.boards.Titan.terrain=[["ice_fields","ice_fields","ice_fields","ice_fields"]];
+ run();
+ assert.equal(opponent.cities[0].goods.water,2,"the smaller raid should be left untouched");
+ assert.equal(opponent.cities[1].goods.water,4,"AI should raid the city with the larger removable amount");
+ assert.equal(attacker.score,4);
+});
+ 
 test("AI Strategic Bombing ignores basic actions an opponent already resolved",()=>{
  const bomber=aiPlayer([],[{name:"Strategic Bombing",color:"Red",effects:[["Special","All other players decrease the charge by 1 on any of their action cards or basic actions"]]}]);
  const opponent=aiPlayer([],[{name:"Unresolved card",color:"Blue",chargeSteps:["Population","Ideas"]}]);
