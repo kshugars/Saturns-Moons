@@ -164,7 +164,7 @@ function runFullAIOnlyGame(playerCount,moons,roundLimit=5){
   initializeDecks(game,cardsData);game.cardChargeData=cardChargeData;
   game.players.forEach(p=>p.human=false);
   while(game.phase==="placement"){
-    const pi=placementPlayer(game),moon=game.moons[(game.placementIndex+pi)%game.moons.length];
+    const pi=placementPlayer(game),moon=game.moons[game.placementIndex%game.moons.length];
     game.moon=moon;game.board=game.boards[moon];
     const pos=choosePlacement(game,game.board);placeCity(game,pi,pos.row,pos.col);
   }
