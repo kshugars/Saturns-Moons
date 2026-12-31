@@ -102,7 +102,7 @@ export function transport(g,pi,from,to,resource,options={}){
  start.city.goods[resource]--;end.city.goods[resource]=(end.city.goods[resource]||0)+1;
  lot.player=end.player;lot.row=to.row;lot.col=to.col;lot.visited.push(nodeKey(from),nodeKey(to));
  const linkOwners=[...new Set(path.map(s=>s.owner))];
- for(const owner of linkOwners)g.players[owner].score++;
+ for(const owner of linkOwners)if(owner!==pi)g.players[owner].score++;
  if(originWasPresent)g.players[start.player].score++;
  g.log.push(`${g.players[pi].name} transports 1 ${resource} from r${from.row}c${from.col} to r${to.row}c${to.col}; link owner(s) score, and the starting city owner scores when eligible.`);
  return {resource,path,linkOwners,startCityOwner:start.player,goodId:lot.id};
