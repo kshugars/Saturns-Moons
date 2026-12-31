@@ -5,29 +5,30 @@ Browser-based board-game reference and playable prototype.
 ## Current pages
 
 - `index.html` — Board Inspector and rules reference for all seven moons, basic actions, dice, and the 100-card catalog.
-- `game.html` — JavaScript playable prototype.
+- `game.html` — JavaScript playable prototype for 2–6 players (one human player and one to five AI opponents).
 
 ## Prototype status
 
 Implemented in the current prototype:
-- Random two-player game setup, separate Mimas and Enceladus boards, starting-city placement, dice selection and rolling, simultaneous charging, and the shared ten-cube limit.
-- Produce, Manufacture, Grow, Build, Transport, and Research for basic actions.
-- City-local goods, city growth costs, and physical city-token limits.
+
+- Random board selection based on player count: one board for 2 players, two for 3–4, and three for 5–6.
+- Seven distinct moon boards, including separate 7×5 Mimas and Enceladus boards; Enceladus has eight geothermal-zone spaces.
+- Starting-city placement, dice selection and rolling, simultaneous charging, and the shared ten-cube limit.
+- Produce, Manufacture, Grow, Build, Transport, and Research basic actions.
+- City-local goods, city growth costs, scoring, and physical city-token limits.
 - Link geometry checks, chasm blocking, bridge/tunnel permissions, and Military Patrols same-edge overlap.
-- Card charging from the exact per-step definitions for all 100 cards.
-- Research draws, upgrade acquisition/storage, and supported card effects.
-- Passive upgrades including symbol conversions, Engineering Lab, production bonuses, Manufacturing Optimizer, High-Speed Cargo Vehicle, construction bonuses, Androids, Salvage Bots, Smart Cargo Scanner, and Defensive Missiles.
-- Several special effects, including charge changes, city downgrades, segment destruction, goods raids, Espionage, Defensive Missiles, Smart Cargo Scanner, and Military Planning.
+- Card charging from the per-step definitions for the 100-card catalog.
+- Research draws, upgrade acquisition/storage, and AI resolution for a broad set of card effects.
+- Passive upgrades including symbol conversions, production bonuses, Manufacturing Optimizer, High-Speed Cargo Vehicle, construction bonuses, Androids, Salvage Bots, Smart Cargo Scanner, and Defensive Missiles.
 - Transport visit tracking within each card resolution, with the restriction resetting between cards.
-- Basic AI charging and simplified AI execution for supported effects.
+- AI charging and action resolution, including resource-aware production/manufacturing, growth prioritization, route-based link building, transport selection, and special-card targeting.
 
 Known limitations:
-- The prototype is currently two-player; multiplayer for three to six players is not implemented.
-- AI strategy and card selection/resolution are simplified. Some complex card effects and edge cases remain unsupported.
-- Human-facing action resolution is not yet fully validated through browser play. Passing engine tests does not establish that every UI flow is correct.
-- This remains a prototype, not a complete digital implementation of the rules.
 
-Run the automated engine tests with `npm test`. Check the latest GitHub Actions run for the current branch before treating a commit as verified.
+- AI strategy is still simplified and is not yet balanced through extensive match testing.
+- Some complex card interactions and unusual edge cases may still need refinement.
+- Human-facing action resolution has not yet been fully validated through complete browser playthroughs. Passing engine tests does not establish that every UI flow is correct.
+- This remains a prototype, not a finished digital implementation of the full tabletop rules.
 
 ## Run locally
 
@@ -42,10 +43,17 @@ Then visit `http://localhost:8000`.
 ## Render
 
 For a Render Static Site:
+
 - Root Directory: blank
 - Build Command: blank
 - Publish Directory: `.`
 
-## Engine tests
+## Tests
 
-With Node.js installed, run `npm test`.
+With Node.js installed, run:
+
+```bash
+npm test
+```
+
+GitHub Actions also checks JavaScript syntax and runs the test suite on pushes and pull requests to `playable-game-prototype`. Check the latest run before treating a commit as verified.
