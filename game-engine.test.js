@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {ACTIONS,productionAt,produce,manufacture,grow,nextRound,buildSegment,transport,findLinkPath} from "./game-engine.js";
+import {ACTIONS,productionAt,produce,manufacture,grow,nextRound,buildSegment,transport,findLinkPath,finishCharging} from "./game-engine.js";
 
 const board={rows:2,columns:3,terrain:[["plains","crater","geyser"],["highlands","basin","ice_fields"]],barriers:{horizontal_edges:[{between:["r1c2","r1c3"],type:"river"}],vertical_edges:[{between:["r1c1","r2c1"],type:"mountain"}]},special_spaces:[]};
 const game=(moon="Titan",b=board)=>({moon,board:b,players:[{name:"Player",score:0,cities:[],upgrades:[],hand:[]}],log:[]});
@@ -64,4 +64,11 @@ test("the same transported good cannot revisit a city during one resolution",()=
  const g={moon:"Titan",round:2,players:[{name:"P",score:0,cities:[{row:1,col:1,level:1,goods:{food:1}},{row:1,col:2,level:1,goods:{}}]}],links:[{owner:0,a:{row:1,col:1},b:{row:1,col:2}}],log:[]};
  transport(g,0,{row:1,col:1},{row:1,col:2},"food");
  assert.throws(()=>transport(g,0,{row:1,col:2},{row:1,col:1},"food"),/already visited/);
+});
+
+test("charging starts a fresh action-resolution state each round",()=>{
+ const g={phase:"charge",rolled:[],players:[{name:"P",charge:{Produce:0,Manufacture:0,Build:0,Transport:0,Grow:0,Research:0},completedActions:[],resolvedActions:["Produce"],turnFinished:true}]};
+ finishCharging(g);
+ assert.deepEqual(g.players[0].resolvedActions,[]);
+ assert.equal(g.players[0].turnFinished,false);
 });
