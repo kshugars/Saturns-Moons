@@ -42,6 +42,15 @@ export function assignCardSymbol(g,playerIndex,rollIndex,handIndex,chargeData){
  g.log.push(`${p.name} assigns ${roll.symbol} to ${card.name} (${card.chargeSteps.length}/${def[1]}).`);
  return card.chargeSteps.length;
 }
+export function discardCard(g,playerIndex,handIndex){
+ const p=g.players[playerIndex],card=p.hand[handIndex];
+ if(!card)throw Error("Card is not in this hand.");
+ p.hand.splice(handIndex,1);
+ const deck=g.decks?.[card.color];
+ if(deck)deck.unshift({...card,charge:0,chargeSteps:[],faceUp:false,activated:false});
+ g.log.push(`${p.name} discards ${card.name} to the bottom of the ${card.color} deck.`);
+ return card;
+}
 export function finishCharging(g){if(g.phase!=="charge")return g;g.players.forEach(p=>{p.resolvedActions=[];p.turnFinished=false;p.completedActions=Object.entries(p.charge).filter(([a,n])=>n>=ACTIONS[a].charge).map(([a])=>a);p.completedCards=(p.hand||[]).map((card,index)=>({card,index})).filter(({card})=>{const def=g.cardChargeData?.cards?.find(row=>row[0]===card.name);return def&&(card.chargeSteps?.length||0)>=def[1]}).map(({index})=>index);for(const a of p.completedActions)g.log.push(`${p.name} fully charged ${a}; its cubes remain allocated until the action-resolution phase.`)});g.phase="ready";g.log.push("Charging complete.");return g}
 export function nextRound(g){if(g.phase!=="ready")throw Error("Finish the current charge phase first.");const contenders=g.players.map((p,i)=>({i,score:p.score,levels:[6,5,4,3,2,1].map(level=>p.cities.filter(c=>c.level===level).length)})).filter(p=>p.score>=50);if(contenders.length){const compare=(a,b)=>{if(a.score!==b.score)return b.score-a.score;for(let i=0;i<a.levels.length;i++){if(a.levels[i]!==b.levels[i])return b.levels[i]-a.levels[i]}return 0};contenders.sort(compare);g.phase="gameover";g.winner=contenders.length>1&&compare(contenders[0],contenders[1])===0?null:contenders[0].i;g.log.push(g.winner===null?"Game ends in a shared victory.":`${g.players[g.winner].name} wins with ${g.players[g.winner].score} points.`);return g}g.dicePool=["white","white","green","blue","yellow","red"];g.firstPlayer=1-g.firstPlayer;g.activePlayer=g.firstPlayer;g.round++;g.phase="roll";g.rolled=[];g.players.forEach(p=>{for(const a of p.completedActions||[])p.charge[a]=0;p.completedActions=[]});g.log.push(`Round ${g.round} begins. First player rotates.`);return g}
 export function cityAt(g,row,col){for(let i=0;i<g.players.length;i++){const c=g.players[i].cities.find(x=>x.row===row&&x.col===col);if(c)return{player:i,city:c}}return null}
