@@ -42,3 +42,21 @@ test("a player cannot branch at a non-city space or exceed 15 segments",()=>{
  buildSegment(g,0,{row:2,col:1},{row:1,col:1});
  assert.throws(()=>buildSegment(g,0,{row:2,col:1},{row:3,col:1}),/branch/);
 });
+
+test("transport follows a complete link and awards only opponent link owners",()=>{
+ const b={rows:1,columns:3,terrain:[["plains","plains","plains"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
+ const g={moon:"Titan",board:b,round:1,players:[
+  {name:"Carrier",score:0,cities:[{row:1,col:1,level:1,goods:{food:1}},{row:1,col:3,level:1,goods:{}}]},
+  {name:"Builder",score:0,cities:[],}
+ ],links:[{owner:1,a:{row:1,col:1},b:{row:1,col:2}},{owner:1,a:{row:1,col:2},b:{row:1,col:3}}],log:[]};
+ const {transport}=await import("./game-engine.js");
+ const moved=transport(g,0,{row:1,col:1},{row:1,col:3},"food");
+ assert.equal(moved.path.length,2);assert.equal(g.players[1].score,1);assert.equal(g.players[0].score,1);
+ assert.equal(g.players[0].cities[0].goods.food,0);assert.equal(g.players[0].cities[1].goods.food,1);
+});
+test("transport cannot pass through an intermediate city",()=>{
+ const b={rows:1,columns:4,terrain:[["plains","plains","plains","plains"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
+ const g={moon:"Titan",board:b,players:[{name:"P",score:0,cities:[{row:1,col:1,level:1,goods:{food:1}},{row:1,col:3,level:1,goods:{}},{row:1,col:4,level:1,goods:{}}]}],links:[{owner:0,a:{row:1,col:1},b:{row:1,col:2}},{owner:0,a:{row:1,col:2},b:{row:1,col:3}},{owner:0,a:{row:1,col:3},b:{row:1,col:4}}],log:[]};
+ const {findLinkPath}=await import("./game-engine.js");
+ assert.throws(()=>findLinkPath(g,0,{row:1,col:1},{row:1,col:4}),/no complete link/);
+});
