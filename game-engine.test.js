@@ -53,7 +53,7 @@ test("bridge and tunnel permissions are explicit and Military Patrols permits an
  ],links:[],log:[]};
  assert.throws(()=>buildSegment(g,0,{row:1,col:1},{row:1,col:2}),/bridge/);
  buildSegment(g,0,{row:1,col:1},{row:1,col:2},{bridge:true});
- assert.throws(()=>buildSegment(g,1,{row:1,col:1},{row:1,col:2},{bridge:true}),/another player/);
+ assert.throws(()=>buildSegment(g,1,{row:1,col:1},{row:1,col:2},{bridge:true}),/[Aa]nother player/);
  const overlay=buildSegment(g,1,{row:1,col:1},{row:1,col:2},{bridge:true,militaryPatrols:true});
  assert.equal(overlay.owner,1);
  assert.throws(()=>buildSegment(g,0,{row:1,col:1},{row:2,col:1}),/tunnel/);
