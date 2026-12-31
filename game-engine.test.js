@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {ACTIONS,productionAt,produce,manufacture,grow,nextRound} from "./game-engine.js";
+import {ACTIONS,productionAt,produce,manufacture,grow,nextRound,buildSegment} from "./game-engine.js";
 
 const board={rows:2,columns:3,terrain:[["plains","crater","geyser"],["highlands","basin","ice_fields"]],barriers:{horizontal_edges:[{between:["r1c2","r1c3"],type:"river"}],vertical_edges:[{between:["r1c1","r2c1"],type:"mountain"}]},special_spaces:[]};
 const game=(moon="Titan",b=board)=>({moon,board:b,players:[{name:"Player",score:0,cities:[],upgrades:[],hand:[]}],log:[]});
@@ -21,3 +21,24 @@ test("game ends after the round when a player reaches 50 points",()=>{const g={p
 test("score ties use highest city levels, then allow a shared victory",()=>{const base={phase:"ready",log:[],players:[{name:"A",score:50,cities:[{level:6}],completedActions:[],charge:{}},{name:"B",score:50,cities:[{level:5}],completedActions:[],charge:{}}]};nextRound(base);assert.equal(base.winner,0);const tied={phase:"ready",log:[],players:[{name:"A",score:50,cities:[{level:5}],completedActions:[],charge:{}},{name:"B",score:50,cities:[{level:5}],completedActions:[],charge:{}}]};nextRound(tied);assert.equal(tied.winner,null)});
 
 test("basic Build requires five Labor or Money charge cubes",()=>{assert.equal(ACTIONS.Build.charge,5);assert.deepEqual(ACTIONS.Build.symbols,["Labor","Money"])});
+
+test("link segment must be orthogonally adjacent and connect to own city",()=>{
+ const g={moon:"Titan",board,players:[{name:"A",score:0,cities:[{row:1,col:1,level:1,goods:{}}]}],links:[],log:[]};
+ assert.throws(()=>buildSegment(g,0,{row:1,col:1},{row:2,col:2}),/orthogonally adjacent/);
+ const s=buildSegment(g,0,{row:1,col:1},{row:1,col:2});
+ assert.equal(s.owner,0);assert.equal(g.links.length,1);
+});
+test("barriers require bridge or tunnel permission and chasms are impassable",()=>{
+ const g={moon:"Titan",board,players:[{name:"A",cities:[{row:1,col:1,level:1,goods:{}}]}],links:[],log:[]};
+ assert.throws(()=>buildSegment(g,0,{row:1,col:2},{row:1,col:3}),/bridge/);
+ assert.throws(()=>buildSegment(g,0,{row:1,col:1},{row:2,col:1}),/tunnel/);
+ const chasmBoard={...board,barriers:{horizontal_edges:[{between:["r1c1","r1c2"],type:"chasm"}],vertical_edges:[]}};
+ g.board=chasmBoard;assert.throws(()=>buildSegment(g,0,{row:1,col:1},{row:1,col:2},{bridge:true,tunnel:true}),/chasm/);
+});
+test("a player cannot branch at a non-city space or exceed 15 segments",()=>{
+ const b={rows:3,columns:3,terrain:Array.from({length:3},()=>Array(3).fill("plains")),barriers:{horizontal_edges:[],vertical_edges:[]}};
+ const g={moon:"Titan",board:b,players:[{name:"A",cities:[{row:2,col:2,level:1,goods:{}}]}],links:[],log:[]};
+ buildSegment(g,0,{row:2,col:2},{row:2,col:1});
+ buildSegment(g,0,{row:2,col:1},{row:1,col:1});
+ assert.throws(()=>buildSegment(g,0,{row:2,col:1},{row:3,col:1}),/branch/);
+});
