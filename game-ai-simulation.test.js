@@ -185,7 +185,7 @@ function runFullAIOnlyGame(playerCount,moons,roundLimit=5){
       resolveAIHandLimit(game,pi,cardChargeData);
       p.turnFinished=true;
     }
-    if(round<roundLimit-1&&game.phase!=="gameover")nextRound(game);
+    if(game.phase!=="gameover")nextRound(game);
   }
   return game;
 }
