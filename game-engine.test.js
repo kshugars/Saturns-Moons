@@ -535,7 +535,7 @@ test("AI basic action resolver uses engine effects in dependency order",()=>{
 test("AI basic action resolver skips impossible actions but continues later actions",()=>{
  const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{}}],[]);const g=aiResolverFixture({players:[p]}).g;const completed=[];
  resolveAIBasicActions(g,0,["Manufacture","Produce","Grow"],{withMoon:(moon,fn)=>fn(),aiBuildAction:()=>false,completeAction:(player,action)=>{player.resolvedActions.push(action);completed.push(action)}});
- assert.deepEqual(completed,["Manufacture","Produce","Grow"]);assert.equal(p.cities[0].goods.food,2);assert.equal(p.cities[0].level,1);assert.ok(g.log.some(x=>x.includes("could not manufacture")));
+ assert.deepEqual(completed,["Produce","Manufacture","Grow"]);assert.equal(p.cities[0].goods.food,2);assert.equal(p.cities[0].level,1);assert.ok(g.log.some(x=>x.includes("could not manufacture")));
 });
 
 test("AI resolver orders production before manufacturing and uses the produced goods",()=>{
