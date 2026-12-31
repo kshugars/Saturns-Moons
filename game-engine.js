@@ -118,6 +118,7 @@ export function downgradeCity(g,attackerIndex,ownerIndex,at){
  g.log.push(`${owner.name}'s city at r${at.row}c${at.col} is downgraded to level ${next}; previously earned points are retained.`);
  return city;
 }
+export function awardRedCardPoints(g,playerIndex,points){const p=g.players[playerIndex],n=Math.max(0,Math.floor(points||0));if(!p||!n)return 0;p.score+=n;if((p.upgrades||[]).includes("Salvage Bots")){const cities=p.cities.filter(c=>g.board?.terrain?.[c.row-1]?.[c.col-1]==="wasteland");for(let i=0;i<n&&cities.length;i++){const c=cities[i%cities.length];c.goods=c.goods||{};c.goods.metal=(c.goods.metal||0)+1}if(cities.length)g.log.push(`${p.name} produces ${Math.min(n,n)} metal in wasteland cities from Salvage Bots.`)}return n}
 export function destroySegment(g,attackerIndex,segmentIndex,kind=null){
  const target=g.links?.[segmentIndex];if(!target)throw Error("Choose an existing link segment.");
  if(target.owner===attackerIndex)throw Error("This effect can only destroy an opponent's segment.");
@@ -129,7 +130,7 @@ export function destroySegment(g,attackerIndex,segmentIndex,kind=null){
  const component=new Set([target]),seenNodes=new Set(),stack=[key(target.a),key(target.b)];while(stack.length){const k=stack.pop();if(seenNodes.has(k))continue;seenNodes.add(k);const pt={row:Number(k.slice(1).split("c")[0]),col:Number(k.split("c")[1])};if(cityAt(g,pt.row,pt.col))continue;for(const seg of all){if(seg===target)continue;const a=key(seg.a),b=key(seg.b);if(a===k||b===k){component.add(seg);stack.push(a===k?b:a)}}}
  const linkSegments=[...component];
  g.links.splice(g.links.indexOf(target),1);
- const score=Math.max(0,linkSegments.length-1);g.players[attackerIndex].score+=score;
+ const score=Math.max(0,linkSegments.length-1);awardRedCardPoints(g,attackerIndex,score);
  g.log.push(`${g.players[attackerIndex].name} destroys an opponent's ${target.bridge?"bridge":target.tunnel?"tunnel":"link"} segment and scores ${score} point(s).`);
  return {destroyed:target,remainingSegments:score};
 }
@@ -140,7 +141,7 @@ export function raidGoods(g,attackerIndex,ownerIndex,at,resource){
  if((g.players[ownerIndex].upgrades||[]).includes("Defensive Missiles"))throw Error("Defensive Missiles prevents red-card special effects from targeting this player.");
  const removed=Math.floor((city.goods?.[resource]||0)/2);
  if(!removed)throw Error("There are not enough goods of that type to remove any.");
- city.goods[resource]-=removed;g.players[attackerIndex].score+=removed;
+ city.goods[resource]-=removed;awardRedCardPoints(g,attackerIndex,removed);
  g.log.push(`${g.players[attackerIndex].name} removes ${removed} ${resource} from ${g.players[ownerIndex].name}'s city and scores ${removed} point(s).`);
  return removed;
 }
