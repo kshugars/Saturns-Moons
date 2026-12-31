@@ -87,7 +87,7 @@ export function destroySegment(g,attackerIndex,segmentIndex,kind=null){
  if(kind==="tunnel"&&!target.tunnel)throw Error("Choose a tunnel segment.");
  const owner=target.owner,all=g.links.filter(s=>s.owner===owner),key=p=>`r${p.row}c${p.col}`;
  const adj=new Map();for(const s of all){for(const [a,b] of [[s.a,s.b],[s.b,s.a]]){const k=key(a);if(!adj.has(k))adj.set(k,[]);adj.get(k).push(key(b));}}
- const component=new Set([target]),seenNodes=new Set(),stack=[key(target.a),key(target.b)];while(stack.length){const k=stack.pop();if(seenNodes.has(k))continue;seenNodes.add(k);const pt={row:Number(k.match(/r(\\d+)c/)[1]),col:Number(k.match(/c(\\d+)/)[1])};if(cityAt(g,pt.row,pt.col))continue;for(const seg of all){if(seg===target)continue;const a=key(seg.a),b=key(seg.b);if(a===k||b===k){component.add(seg);stack.push(a===k?b:a)}}}
+ const component=new Set([target]),seenNodes=new Set(),stack=[key(target.a),key(target.b)];while(stack.length){const k=stack.pop();if(seenNodes.has(k))continue;seenNodes.add(k);const pt={row:Number(k.slice(1).split("c")[0]),col:Number(k.split("c")[1])};if(cityAt(g,pt.row,pt.col))continue;for(const seg of all){if(seg===target)continue;const a=key(seg.a),b=key(seg.b);if(a===k||b===k){component.add(seg);stack.push(a===k?b:a)}}}
  const linkSegments=[...component];
  g.links.splice(g.links.indexOf(target),1);
  const score=Math.max(0,linkSegments.length-1);g.players[attackerIndex].score+=score;
