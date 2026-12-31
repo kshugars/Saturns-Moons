@@ -177,7 +177,7 @@ function runFullAIOnlyGame(playerCount,moons,roundLimit=5){
     for(let pi=0;pi<playerCount;pi++)chargeAI(game,pi);
     finishCharging(game);
     for(let step=0;step<playerCount;step++){
-      const pi=(game.firstPlayer+step)%playerCount,p=game.players[pi];game.activePlayer=pi;p.turnStarted=true;
+      const pi=(game.firstPlayer+step)%playerCount,p=game.players[pi];game.activePlayer=pi;
       const pending=p.completedActions.filter(a=>!(p.resolvedActions||[]).includes(a));
       resolveAIBasicActions(game,pi,pending,{withMoon,aiBuildAction,completeAction:(player,action)=>{player.resolvedActions=player.resolvedActions||[];player.resolvedActions.push(action)}});
       const cardResult=resolveAICardQueue(game,pi,[...(p.completedCards||[])],{cardChargeData,researchDraws,cardActionCount,withMoon,aiBuildAction});
