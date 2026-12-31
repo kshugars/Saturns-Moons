@@ -23,4 +23,43 @@ return out}
 export function produce(g,pi,at,options={}){const c=getCity(g,pi,at),made=productionAt(g.board,at.row,at.col,options.craterChoice,options.geyserChoice,options.filter);for(const[k,n]of Object.entries(made))if(n)c.goods[k]=(c.goods[k]||0)+n;g.log.push(`${g.players[pi].name} produces at r${at.row}c${at.col}: ${Object.entries(made).filter(([,n])=>n).map(([k,n])=>`${n} ${k}`).join(", ")||"nothing"}.`);return made}
 export function manufacture(g,pi,at,recipe="industrial"){const c=getCity(g,pi,at),cost=recipe==="industrial"?["metal","hydrocarbons"]:recipe==="hightech"?["industrial","hydrocarbons"]:null;if(!cost)throw Error("Choose industrial or hightech.");if(cost.some(k=>(c.goods[k]||0)<1))throw Error(`Not enough goods in this city to manufacture ${recipe}.`);for(const k of cost)c.goods[k]--;const bonus=g.moon==="Enceladus"&&(g.board.special_spaces||[]).some(s=>s.feature==="geothermal_zone"&&s.cells.some(([r,col])=>r===at.row&&col===at.col))?1:0;const output=1+bonus;c.goods[recipe]=(c.goods[recipe]||0)+output;g.log.push(`${g.players[pi].name} manufactures ${output} ${recipe} good(s) at r${at.row}c${at.col}.`);return output}
 export function grow(g,pi,at,goods){const p=g.players[pi],c=getCity(g,pi,at);if(c.level>=6)throw Error("This city is already level 6.");const cost=goods||[];if(cost.length!==c.level+1||new Set(cost).size!==cost.length||cost.some(k=>!["food","water","metal","hydrocarbons","industrial","hightech"].includes(k)))throw Error(`Upgrade to level ${c.level+1} requires ${c.level+1} different goods.`);if(cost.some(k=>(c.goods[k]||0)<1))throw Error("The city does not contain all required goods.");if(c.level===2||c.level===4){const pairLevels=c.level===2?[3,4]:[5,6],cap=2,held=p.cities.filter(x=>pairLevels.includes(x.level)).length;if(held>=cap)throw Error("No physical city token is available for that level pair.")}for(const k of cost)c.goods[k]--;c.level++;const gained=SCORE[c.level]-SCORE[c.level-1];p.score+=gained;g.log.push(`${p.name} upgrades r${at.row}c${at.col} to level ${c.level}, gaining ${gained} points.`);return gained}
+
+function edgeBetween(board,a,b){
+ const dr=b.row-a.row,dc=b.col-a.col;
+ if(Math.abs(dr)+Math.abs(dc)!==1)throw Error("A link segment must connect orthogonally adjacent spaces.");
+ const horizontal=dr===0, list=horizontal?(board.barriers?.horizontal_edges||[]):(board.barriers?.vertical_edges||[]);
+ const edge=list.find(e=>e.between.includes(`r${a.row}c${a.col}`)&&e.between.includes(`r${b.row}c${b.col}`));
+ return edge||null;
+}
+const nodeKey=p=>`r${p.row}c${p.col}`;
+const sameEdge=(s,a,b)=>[nodeKey(s.a),nodeKey(s.b)].sort().join("|")===[nodeKey(a),nodeKey(b)].sort().join("|");
+export function buildSegment(g,pi,a,b,options={}){
+ const p=g.players[pi];if(!p)throw Error("Invalid player.");
+ if(!g.links)g.links=[];
+ if(!a||!b||a.row<1||a.col<1||b.row<1||b.col<1||a.row>g.board.rows||b.row>g.board.rows||a.col>g.board.columns||b.col>g.board.columns)throw Error("Both segment ends must be on the board.");
+ const edge=edgeBetween(g.board,a,b);
+ const barrier=edge?.type;
+ if(barrier==="chasm")throw Error("A link cannot cross a chasm.");
+ if(["river","methane_river"].includes(barrier)&&!options.bridge)throw Error("Crossing a river requires permission to build a bridge.");
+ if(["mountain","ice_ridge"].includes(barrier)&&!options.tunnel)throw Error("Crossing a mountain requires permission to build a tunnel.");
+ const own=g.links.filter(s=>s.owner===pi);
+ if(own.length>=15)throw Error("You have used all 15 link segments.");
+ const same=g.links.filter(s=>sameEdge(s,a,b));
+ if(same.some(s=>s.owner===pi))throw Error("You already have a segment on this edge.");
+ if(same.length&&!options.militaryPatrols)throw Error("Another player already has a segment on this edge.");
+ const cityA=!!cityAt(g,a.row,a.col),cityB=!!cityAt(g,b.row,b.col);
+ const degreeAt=pt=>own.filter(s=>nodeKey(s.a)===nodeKey(pt)||nodeKey(s.b)===nodeKey(pt)).length;
+ if(!cityA&&degreeAt(a)>=2)throw Error("This would create a branch at the first space.");
+ if(!cityB&&degreeAt(b)>=2)throw Error("This would create a branch at the second space.");
+ const touchesOwnCity=pt=>p.cities.some(c=>c.row===pt.row&&c.col===pt.col);
+ const touchesOwnSegment=pt=>own.some(s=>nodeKey(s.a)===nodeKey(pt)||nodeKey(s.b)===nodeKey(pt));
+ if(!touchesOwnCity(a)&&!touchesOwnSegment(a)&&!touchesOwnCity(b)&&!touchesOwnSegment(b))throw Error("A new segment must connect to your city or an existing segment you own.");
+ // Do not join two ends of the same existing chain to create a city-free loop.
+ const adjacency=new Map();
+ for(const s of own){for(const [u,v] of [[s.a,s.b],[s.b,s.a]]){const k=nodeKey(u);if(!adjacency.has(k))adjacency.set(k,[]);adjacency.get(k).push(nodeKey(v));}}
+ const start=nodeKey(a),target=nodeKey(b),stack=[start],seen=new Set();
+ while(stack.length){const k=stack.pop();if(k===target){if(!cityA&&!cityB)throw Error("A link cannot form a closed loop without a city.");break;}if(seen.has(k))continue;seen.add(k);for(const n of adjacency.get(k)||[])stack.push(n);}
+ const seg={owner:pi,a:{row:a.row,col:a.col},b:{row:b.row,col:b.col},barrier:barrier||null,bridge:!!options.bridge&&["river","methane_river"].includes(barrier),tunnel:!!options.tunnel&&["mountain","ice_ridge"].includes(barrier)};
+ g.links.push(seg);g.log.push(`${p.name} builds a link segment from ${nodeKey(a)} to ${nodeKey(b)}.`);return seg;
+}
 export function executeBasicAction(g,pi,action,choice={}){if(!ACTIONS[action])throw Error("Unknown action.");if(action==="Produce")return produce(g,pi,choice.city,choice);if(action==="Manufacture")return manufacture(g,pi,choice.city,choice.recipe);if(action==="Grow")return grow(g,pi,choice.city,choice.goods);if(action==="Build")throw Error("Build resolution requires the link-path placement interface; it is not enabled yet.");if(action==="Transport")throw Error("Transport resolution requires completed links and a good-selection interface; it is not enabled yet.");if(action==="Research")throw Error("Research resolution requires the card decks and draw interface; it is not enabled yet.")}
