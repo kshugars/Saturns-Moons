@@ -1,7 +1,7 @@
 import {readFileSync} from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import {ACTIONS,productionAt,produce,manufacture,grow,nextRound,buildSegment,transport,findLinkPath,finishCharging,initializeDecks,research,assignCardSymbol,assignSymbol,discardCard} from "./game-engine.js";
+import {ACTIONS,productionAt,produce,manufacture,grow,nextRound,buildSegment,transport,findLinkPath,finishCharging,initializeDecks,research,assignCardSymbol,assignSymbol,discardCard,downgradeCity,destroySegment,raidGoods,exchangeUpgrade} from "./game-engine.js";
 
 const board={rows:2,columns:3,terrain:[["plains","crater","geyser"],["highlands","basin","ice_fields"]],barriers:{horizontal_edges:[{between:["r1c2","r1c3"],type:"river"}],vertical_edges:[{between:["r1c1","r2c1"],type:"mountain"}]},special_spaces:[]};
 const game=(moon="Titan",b=board)=>({moon,board:b,players:[{name:"Player",score:0,cities:[],upgrades:[],hand:[]}],log:[]});
@@ -148,4 +148,19 @@ test("discarded cards return to the bottom of their matching deck",()=>{
  assert.equal(g.players[0].hand.length,0);
  assert.equal(g.decks.Green[0].name,"next card");
  assert.equal(g.decks.Green[1].name,"Test card");
+});
+
+test("special effects downgrade cities, destroy segments, raid goods, and exchange upgrades",()=>{
+ const g={players:[{name:"A",score:0,cities:[],upgrades:["Research Institute"]},{name:"B",score:0,cities:[],upgrades:["Gripper Tbm"]}],links:[],log:[]};
+ const low=city(g,1,1,1),target={row:2,col:2,level:3,goods:{food:5,water:2}};g.players[1].cities.push(target);
+ assert.equal(downgradeCity(g,0,1,{row:2,col:2}).level,2);
+ assert.equal(target.level,2);
+ g.links=[{owner:1,a:{row:2,col:2},b:{row:2,col:3},bridge:false,tunnel:false},{owner:1,a:{row:2,col:3},b:{row:2,col:4},bridge:false,tunnel:false}];
+ assert.equal(destroySegment(g,0,0).remainingSegments,1);
+ assert.equal(g.links.length,1);assert.equal(g.players[0].score,1);
+ assert.equal(raidGoods(g,0,1,{row:2,col:2},"food"),2);
+ assert.equal(target.goods.food,3);assert.equal(g.players[0].score,3);
+ exchangeUpgrade(g,0,1,"Research Institute","Gripper Tbm");
+ assert.deepEqual(g.players[0].upgrades,["Gripper Tbm"]);assert.deepEqual(g.players[1].upgrades,["Research Institute"]);
+ assert.equal(low.level,1);
 });
