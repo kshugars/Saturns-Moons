@@ -13,7 +13,7 @@ Implemented in the current prototype:
 
 - Random board selection based on player count: one board for 2 players, two for 3–4, and three for 5–6.
 - Seven distinct moon boards, including separate 7×5 Mimas and Enceladus boards; Enceladus has eight geothermal-zone spaces.
-- Starting-city placement, dice selection and rolling, simultaneous charging, and the shared ten-cube limit.
+- Starting-city placement, dice selection and rolling, and simultaneous charging with one cube per action/card track. A cube advances along its track as charge accumulates; the ten-cube limit counts occupied tracks, not charge steps. Cubes are not reconfigured between tracks.
 - Produce, Manufacture, Grow, Build, Transport, and Research basic actions.
 - City-local goods, city growth costs, scoring, and physical city-token limits.
 - Link geometry checks, chasm blocking, bridge/tunnel permissions, and Military Patrols same-edge overlap.
