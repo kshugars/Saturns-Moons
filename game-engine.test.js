@@ -655,6 +655,30 @@ test("AI hand-limit cleanup changes only the player whose turn has ended",()=>{
  assert.equal(second.hand.length,6);
 });
 
+test("AI basic Manufacture uses Manufacturing Optimizer when one ingredient is missing",()=>{
+ const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{metal:1,hydrocarbons:0}}],[]);
+ p.upgrades.push("Manufacturing Optimizer");
+ const {g}=aiResolverFixture({players:[p]});
+ const completed=[];
+ resolveAIBasicActions(g,0,["Manufacture"],{withMoon:(moon,fn)=>fn(),aiBuildAction:()=>false,completeAction:(player,action)=>completed.push(action)});
+ assert.deepEqual(completed,["Manufacture"]);
+ assert.equal(p.cities[0].goods.metal,0);
+ assert.equal(p.cities[0].goods.industrial,1);
+ assert.equal(p.upgradeUseState.ManufacturingOptimizer,g.round);
+});
+
+test("AI specialized card manufacturing uses Manufacturing Optimizer when one ingredient is missing",()=>{
+ const p=aiPlayer([{moon:"Titan",row:1,col:1,level:2,goods:{industrial:1,hydrocarbons:0}}],[
+  {name:"Advanced Fabricator",color:"White",effects:[["Manufacture","Choose 1 city; perform manufacture action 1 time there, creating a number of hightech goods equal to the city level. This can only create hightech goods."]]}
+ ]);
+ p.upgrades.push("Manufacturing Optimizer");
+ const {g,run}=aiResolverFixture({players:[p]});
+ assert.equal(run(),true);
+ assert.equal(p.cities[0].goods.industrial,0);
+ assert.equal(p.cities[0].goods.hightech,2);
+ assert.equal(p.upgradeUseState.ManufacturingOptimizer,g.round);
+});
+
 test("AI resolver Cargo Copters moves multiple goods through its real card effect",()=>{
  const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{food:1,water:1,metal:1}},{moon:"Titan",row:1,col:2,level:1,goods:{}}],[{name:"Cargo Copters",color:"White",effects:[["Transport","Transport up to 3 goods from any 1 city to any other 1 city on the same moon; ignore links."]]}]);
  const {g,run}=aiResolverFixture({players:[p]});run();
