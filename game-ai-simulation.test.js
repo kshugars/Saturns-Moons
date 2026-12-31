@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {orderAIActions,orderAICardEffects} from "./game-ai.js";
 import {finishCharging,nextRound,produce,manufacture,grow,ACTIONS} from "./game-engine.js";
+import {chooseAIProductionCity} from "./game-ai-resolver.js";
 
 const board={rows:1,columns:2,terrain:[["plains","highlands"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
 function makeSimulation(){
@@ -59,4 +60,16 @@ test("multi-round deterministic AI simulation advances without invalid state or 
 test("card effect ordering remains stable in a simulated multi-effect resolution",()=>{
   const effects=[["Growth","grow"],["Special","charge"],["Produce","produce"],["Research","draw"],["Manufacture","make"],["Transport","move"]];
   assert.deepEqual(orderAICardEffects(effects).map(x=>x[0]),["Produce","Manufacture","Transport","Growth","Research","Special"]);
+});
+
+test("AI production selects a city whose output fills a missing resource instead of a stocked high-level city",()=>{
+  const g={moon:"Titan",round:3,board:{rows:1,columns:2,terrain:[["highlands","plains"]],barriers:{horizontal_edges:[],vertical_edges:[]}},players:[
+    {upgrades:[],upgradeUseState:{},cities:[
+      {moon:"Titan",row:1,col:1,level:4,goods:{metal:5,food:2,water:2}},
+      {moon:"Titan",row:1,col:2,level:1,goods:{metal:3,food:0,water:1}}
+    ]}
+  ]};
+  const chosen=chooseAIProductionCity(g,0);
+  assert.equal(chosen.row,1);
+  assert.equal(chosen.col,2);
 });
