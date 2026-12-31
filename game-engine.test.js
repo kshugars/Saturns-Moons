@@ -524,7 +524,7 @@ function aiResolverFixture({moons=["Titan"],players,deckCards={}}={}){
  const run=(pi=0,index=0)=>resolveAICard(g,pi,index,{cardChargeData:g.cardChargeData,researchDraws,cardActionCount,withMoon,aiBuildAction:()=>false});
  return {g,run};
 }
-function aiPlayer(cities=[],hand=[]){return{name:"AI",score:0,cities,hand,upgrades:[],charge:{Produce:0,Manufacture:0,Build:0,Transport:0,Grow:0,Research:0},completedActions:[],completedCards:[]}}
+function aiPlayer(cities=[],hand=[]){return{name:"AI",score:0,cities,hand,upgrades:[],charge:{Produce:0,Manufacture:0,Build:0,Transport:0,Grow:0,Research:0},completedActions:[],completedCards:[],resolvedActions:[]}}
 
 test("AI resolver orders production before manufacturing and uses the produced goods",()=>{
  const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{metal:1,hydrocarbons:1}}],[{name:"Production then factory",color:"White",effects:[["Manufacture","1 manufacture action"],["Produce","1 production action"]]}]);
