@@ -62,4 +62,49 @@ export function buildSegment(g,pi,a,b,options={}){
  const seg={owner:pi,a:{row:a.row,col:a.col},b:{row:b.row,col:b.col},barrier:barrier||null,bridge:!!options.bridge&&["river","methane_river"].includes(barrier),tunnel:!!options.tunnel&&["mountain","ice_ridge"].includes(barrier)};
  g.links.push(seg);g.log.push(`${p.name} builds a link segment from ${nodeKey(a)} to ${nodeKey(b)}.`);return seg;
 }
+
+function cityOwnerAt(g,pt){const found=cityAt(g,pt.row,pt.col);return found?found.player:null}
+export function findLinkPath(g,owner,from,to){
+ const fromKey=nodeKey(from),toKey=nodeKey(to);
+ if(!cityAt(g,from.row,from.col)||!cityAt(g,to.row,to.col))throw Error("Transport must start and end at cities.");
+ if(fromKey===toKey)throw Error("Choose two different endpoint cities.");
+ const segments=g.links.filter(s=>s.owner===owner);
+ const adj=new Map();
+ for(const s of segments){for(const [u,v] of [[s.a,s.b],[s.b,s.a]]){const k=nodeKey(u);if(!adj.has(k))adj.set(k,[]);adj.get(k).push({next:v,segment:s});}}
+ const queue=[{key:fromKey,path:[],seen:new Set([fromKey])}];
+ while(queue.length){const cur=queue.shift();for(const step of adj.get(cur.key)||[]){const nk=nodeKey(step.next);if(cur.seen.has(nk))continue;const path=[...cur.path,step.segment];if(nk===toKey)return path;
+  // A city is the end of this link. Never route through it to another city.
+  if(cityAt(g,step.next.row,step.next.col))continue;
+  const seen=new Set(cur.seen);seen.add(nk);queue.push({key:nk,path,seen});
+ }}
+ throw Error("There is no complete link owned by this player between those cities.");
+}
+function syncGoodLots(g){
+ g.goodLots=g.goodLots||[];let id=g.nextGoodId||1;
+ for(let pi=0;pi<g.players.length;pi++)for(const city of g.players[pi].cities)for(const resource of RESOURCES){
+  const count=city.goods[resource]||0,existing=g.goodLots.filter(x=>x.player===pi&&x.row===city.row&&x.col===city.col&&x.resource===resource);
+  if(existing.length>count){for(const lot of existing.slice(count))g.goodLots.splice(g.goodLots.indexOf(lot),1)}
+  else for(let n=existing.length;n<count;n++)g.goodLots.push({id:id++,player:pi,row:city.row,col:city.col,resource,visited:[]});
+ }
+ g.nextGoodId=id;
+}
+export function transport(g,pi,from,to,resource,options={}){
+ const start=cityAt(g,from.row,from.col),end=cityAt(g,to.row,to.col);
+ if(!start||!end)throw Error("Transport endpoints must both contain cities.");
+ if(!RESOURCES.includes(resource))throw Error("Choose a valid good.");
+ const path=findLinkPath(g,pi,from,to);
+ syncGoodLots(g);
+ const resolutionKey=options.resolutionKey??`round-${g.round||0}-player-${pi}`;
+ if(g.transportResolutionKey!==resolutionKey){g.transportResolutionKey=resolutionKey;g.goodLots.forEach(x=>x.visited=[])}
+ const lot=g.goodLots.find(x=>x.player===start.player&&x.row===from.row&&x.col===from.col&&x.resource===resource&&(!options.goodId||x.id===options.goodId)&&!x.visited.includes(nodeKey(to)));
+ if(!lot)throw Error("No eligible good of that type is available at the starting city, or it has already visited that destination this card resolution.");
+ const originWasPresent=lot.visited.length===0;
+ start.city.goods[resource]--;end.city.goods[resource]=(end.city.goods[resource]||0)+1;
+ lot.player=end.player;lot.row=to.row;lot.col=to.col;lot.visited.push(nodeKey(from),nodeKey(to));
+ const linkOwners=[...new Set(path.map(s=>s.owner))];
+ for(const owner of linkOwners)g.players[owner].score++;
+ if(originWasPresent)g.players[start.player].score++;
+ g.log.push(`${g.players[pi].name} transports 1 ${resource} from r${from.row}c${from.col} to r${to.row}c${to.col}; link owner(s) score, and the starting city owner scores when eligible.`);
+ return {resource,path,linkOwners,startCityOwner:start.player,goodId:lot.id};
+}
 export function executeBasicAction(g,pi,action,choice={}){if(!ACTIONS[action])throw Error("Unknown action.");if(action==="Produce")return produce(g,pi,choice.city,choice);if(action==="Manufacture")return manufacture(g,pi,choice.city,choice.recipe);if(action==="Grow")return grow(g,pi,choice.city,choice.goods);if(action==="Build")throw Error("Build resolution requires the link-path placement interface; it is not enabled yet.");if(action==="Transport")throw Error("Transport resolution requires completed links and a good-selection interface; it is not enabled yet.");if(action==="Research")throw Error("Research resolution requires the card decks and draw interface; it is not enabled yet.")}
