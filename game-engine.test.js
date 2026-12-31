@@ -719,6 +719,23 @@ test("AI Carpet Bombing selects a normal segment instead of a bridge or tunnel",
  assert.equal(g.players[0].score,1);
 });
 
+test("AI Carpet Bombing prioritizes the segment that yields the most link points",()=>{
+ const p=aiPlayer([],[{name:"Carpet Bombing",color:"Red",effects:[["Special","Destroy 1 segment; it cannot be a bridge or tunnel. Score 1 point for each remaining segment in the link"]]}]);
+ const opponent=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{}},{moon:"Titan",row:1,col:4,level:1,goods:{}},{moon:"Titan",row:2,col:1,level:1,goods:{}}],[]);
+ const {g,run}=aiResolverFixture({players:[p,opponent]});
+ g.boards.Titan.rows=2;g.boards.Titan.terrain=[["plains","plains","plains","plains"],["plains","plains","plains","plains"]];
+ g.links=[
+  {owner:1,moon:"Titan",a:{row:2,col:1},b:{row:2,col:2}},
+  {owner:1,moon:"Titan",a:{row:1,col:1},b:{row:1,col:2}},
+  {owner:1,moon:"Titan",a:{row:1,col:2},b:{row:1,col:3}},
+  {owner:1,moon:"Titan",a:{row:1,col:3},b:{row:1,col:4}}
+ ];
+ assert.equal(run(),true);
+ assert.equal(g.links.length,3);
+ assert.equal(g.links.some(x=>x.a.row===2&&x.a.col===1),true,"the zero-point segment should remain");
+ assert.equal(g.players[0].score,2,"destroying one segment from the three-segment link should score two points");
+});
+
 test("AI resolver Cargo Copters moves multiple goods through its real card effect",()=>{
  const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{food:1,water:1,metal:1}},{moon:"Titan",row:1,col:2,level:1,goods:{}}],[{name:"Cargo Copters",color:"White",effects:[["Transport","Transport up to 3 goods from any 1 city to any other 1 city on the same moon; ignore links."]]}]);
  const {g,run}=aiResolverFixture({players:[p]});run();
