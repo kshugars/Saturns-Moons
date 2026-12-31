@@ -20,7 +20,7 @@ The prototype currently implements:
 - Persistent partial charge and the ten-charge-cube limit.
 - An initial AI charge-allocation policy with Easy, Medium, and Hard difficulty settings reserved for refinement.
 
-**Not yet implemented:** Build, Transport, and Research resolution; card charging and effects; the interactive action-resolution interface; full multiplayer beyond two seats; and complete AI strategy. Produce, Manufacture, and Grow have engine-level implementations, but are not yet wired into the game UI. The current prototype is an engine/UI foundation, not yet a complete playable game. These rules will be implemented and tested in stages rather than approximated silently.
+**Implemented in the current prototype:** engine and player interface for Produce, Manufacture, and Grow; city-local goods display; manual selection of the city and upgrade goods; AI heuristics for those three actions; and round action-resolution sequencing.\n\n**Not yet implemented:** Build, Transport, and Research resolution; card charging and effects; link geometry; full multiplayer beyond two seats; and complete AI strategy. The AI uses simplified heuristics for the three supported actions and logs when it cannot carry out a required action. Unsupported actions cannot yet be resolved by the human interface. The current prototype is an engine/UI foundation, not yet a complete playable game. These rules will be implemented and tested in stages rather than approximated silently.
 
 ## Run locally
 
@@ -38,4 +38,4 @@ Use a Render Static Site with:
 - Root Directory: blank
 - Build Command: blank
 - Publish Directory: `.`
-\n\n## Engine tests\n\nWith Node.js installed, run `npm test` to execute the engine unit tests. The tests have been added but have not yet been run in this environment.\n
+\n\n## Engine tests\n\nWith Node.js installed, run `npm test` to execute the engine unit tests. The tests have been added; run them locally with `npm test`.\n
