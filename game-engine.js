@@ -130,8 +130,8 @@ const total=outputCount+bonus;c.goods[outputResource]=(c.goods[outputResource]||
 export function grow(g,pi,at,goods){const p=g.players[pi],c=getCity(g,pi,at);if(c.level>=6)throw Error("This city is already level 6.");const cost=goods||[];if(cost.length!==c.level+1||new Set(cost).size!==cost.length||cost.some(k=>!["food","water","metal","hydrocarbons","industrial","hightech"].includes(k)))throw Error(`Upgrade to level ${c.level+1} requires ${c.level+1} different goods.`);if(cost.some(k=>(c.goods[k]||0)<1))throw Error("The city does not contain all required goods.");if(c.level===2||c.level===4){const pairLevels=c.level===2?[3,4]:[5,6],cap=2,held=p.cities.filter(x=>pairLevels.includes(x.level)).length;if(held>=cap)throw Error("No physical city token is available for that level pair.")}for(const k of cost)c.goods[k]--;c.level++;const gained=SCORE[c.level]-SCORE[c.level-1];p.score+=gained;g.log.push(`${p.name} upgrades r${at.row}c${at.col} to level ${c.level}, gaining ${gained} points.`);return gained}
 
 
-export function downgradeCity(g,attackerIndex,ownerIndex,at){
- const owner=g.players[ownerIndex],city=owner?.cities.find(c=>c.row===at.row&&c.col===at.col);
+export function downgradeCity(g,attackerIndex,ownerIndex,at,moon=g.moon){
+ const owner=g.players[ownerIndex],city=owner?.cities.find(c=>(c.moon||moon)===moon&&c.row===at.row&&c.col===at.col);
  if(!city)throw Error("Choose an existing city.");
  if(ownerIndex===attackerIndex)throw Error("This effect can only target an opponent's city.");
  if((owner.upgrades||[]).includes("Defensive Missiles"))throw Error("Defensive Missiles prevents red-card special effects from targeting this player.");
@@ -160,8 +160,8 @@ export function destroySegment(g,attackerIndex,segmentIndex,kind=null){
  g.log.push(`${g.players[attackerIndex].name} destroys an opponent's ${target.bridge?"bridge":target.tunnel?"tunnel":"link"} segment on ${moon} and scores ${score} point(s).`);
  return {destroyed:target,remainingSegments:score};
 }
-export function raidGoods(g,attackerIndex,ownerIndex,at,resource){
- const city=g.players[ownerIndex]?.cities.find(c=>c.row===at.row&&c.col===at.col);
+export function raidGoods(g,attackerIndex,ownerIndex,at,resource,moon=g.moon){
+ const city=g.players[ownerIndex]?.cities.find(c=>(c.moon||moon)===moon&&c.row===at.row&&c.col===at.col);
  if(!city)throw Error("Choose an existing city.");
  if(ownerIndex===attackerIndex)throw Error("This effect can only target an opponent's city.");
  if((g.players[ownerIndex].upgrades||[]).includes("Defensive Missiles"))throw Error("Defensive Missiles prevents red-card special effects from targeting this player.");
