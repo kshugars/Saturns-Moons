@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {orderAIActions,orderAICardEffects} from "./game-ai.js";
-import {finishCharging,nextRound,produce,manufacture,grow,ACTIONS} from "./game-engine.js";
-import {chooseAIProductionCity,chooseAIManufacturingOption,resolveAICardQueue,resolveAIBasicActions} from "./game-ai-resolver.js";
+import {finishCharging,nextRound,produce,manufacture,grow,ACTIONS,findTransportRoute} from "./game-engine.js";
+import {chooseAIProductionCity,chooseAIManufacturingOption,resolveAICardQueue,resolveAIBasicActions,resolveAIBuildAction} from "./game-ai-resolver.js";
 
 const board={rows:1,columns:2,terrain:[["plains","highlands"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
 function makeSimulation(){
@@ -136,4 +136,20 @@ test("AI resolves a basic action newly completed by a card charge-boost effect",
   resolveAIBasicActions(g,0,result.pendingActions,{withMoon:(moon,fn)=>fn(),aiBuildAction:()=>false,completeAction:(p,action)=>p.resolvedActions.push(action)});
   assert.equal(g.players[0].cities[0].goods.food,2);
   assert.deepEqual(g.players[0].resolvedActions,["Produce"]);
+});
+
+
+test("AI build planning completes a link to another city instead of extending an arbitrary edge",()=>{
+  const board={rows:1,columns:3,terrain:[["plains","plains","plains"]],barriers:{horizontal_edges:[],vertical_edges:[]},special_spaces:[]};
+  const g={moon:"Titan",moons:["Titan"],board,boards:{Titan:board},round:1,players:[
+    {name:"AI",upgrades:[],cities:[{moon:"Titan",row:1,col:1,level:1,goods:{food:1}}]},
+    {name:"Opponent",upgrades:[],cities:[{moon:"Titan",row:1,col:3,level:1,goods:{}}]}
+  ],links:[],log:[]};
+  const withMoon=(moon,fn)=>fn();
+  assert.ok(resolveAIBuildAction(g,0,"",withMoon));
+  assert.deepEqual(g.links[0].a,{row:1,col:1});
+  assert.deepEqual(g.links[0].b,{row:1,col:2});
+  assert.ok(resolveAIBuildAction(g,0,"",withMoon));
+  assert.equal(g.links.length,2);
+  assert.ok(findTransportRoute(g,{row:1,col:1},{row:1,col:3},1,"Titan"));
 });
