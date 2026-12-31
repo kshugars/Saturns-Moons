@@ -169,8 +169,8 @@ function runFullAIOnlyGame(playerCount,moons,roundLimit=5){
     const pos=choosePlacement(game,game.board);placeCity(game,pi,pos.row,pos.col);
   }
   const withMoon=(moon,fn)=>{const previous=game.moon;game.moon=moon;game.board=game.boards[moon]||game.board;try{return fn()}finally{game.moon=previous;game.board=game.boards[previous]||game.board}};
-  const researchDraws=description=>{const out=[];for(const part of description.toLowerCase().split(",")){const m=part.trim().match(/^(?:(\\d+)\\s*)?(white|green|blue|yellow|red|any)$/);if(m)for(let i=0;i<Number(m[1]||1);i++)out.push(m[2])}return out};
-  const cardActionCount=(type,description)=>{const s=description.toLowerCase(),m=s.match(/(\\d+)\\s+(?:build|transport|growth|manufacture|produce) actions?/),times=s.match(/produce\\s+(\\d+)\\s+times/);return m?Number(m[1]):times?Number(times[1]):1};
+  const researchDraws=description=>{const out=[];for(const part of description.toLowerCase().split(",")){const m=part.trim().match(/^(?:(\d+)\\s*)?(white|green|blue|yellow|red|any)$/);if(m)for(let i=0;i<Number(m[1]||1);i++)out.push(m[2])}return out};
+  const cardActionCount=(type,description)=>{const s=description.toLowerCase(),m=s.match(/(\d+)\\s+(?:build|transport|growth|manufacture|produce) actions?/),times=s.match(/produce\\s+(\d+)\\s+times/);return m?Number(m[1]):times?Number(times[1]):1};
   const aiBuildAction=(pi,description="")=>{if(!resolveAIBuildAction(game,pi,description,withMoon))return false;const p=game.players[pi];for(const[name,kind]of[["Construction Drone","segment"],["Bridge-Laying Vehicle","bridge"],["Hydroshield Tbm","tunnel"]])if(p.upgrades.includes(name))resolveAIBuildAction(game,pi,description,withMoon,kind);return true};
   for(let round=0;round<roundLimit&&game.phase!=="gameover";round++){
     const dice=chooseDice(game,game.firstPlayer);beginRoll(game,dice);
