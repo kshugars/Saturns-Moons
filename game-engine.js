@@ -68,16 +68,17 @@ export function findLinkPath(g,owner,from,to){
  const fromKey=nodeKey(from),toKey=nodeKey(to);
  if(!cityAt(g,from.row,from.col)||!cityAt(g,to.row,to.col))throw Error("Transport must start and end at cities.");
  if(fromKey===toKey)throw Error("Choose two different endpoint cities.");
- const segments=g.links.filter(s=>s.owner===owner);
- const adj=new Map();
- for(const s of segments){for(const [u,v] of [[s.a,s.b],[s.b,s.a]]){const k=nodeKey(u);if(!adj.has(k))adj.set(k,[]);adj.get(k).push({next:v,segment:s});}}
- const queue=[{key:fromKey,path:[],seen:new Set([fromKey])}];
- while(queue.length){const cur=queue.shift();for(const step of adj.get(cur.key)||[]){const nk=nodeKey(step.next);if(cur.seen.has(nk))continue;const path=[...cur.path,step.segment];if(nk===toKey)return path;
-  // A city is the end of this link. Never route through it to another city.
-  if(cityAt(g,step.next.row,step.next.col))continue;
-  const seen=new Set(cur.seen);seen.add(nk);queue.push({key:nk,path,seen});
- }}
- throw Error("There is no complete link owned by this player between those cities.");
+ const owners=owner===null?[...new Set((g.links||[]).map(s=>s.owner))]:[owner];
+ for(const linkOwner of owners){
+  const segments=(g.links||[]).filter(s=>s.owner===linkOwner),adj=new Map();
+  for(const s of segments){for(const [u,v] of [[s.a,s.b],[s.b,s.a]]){const k=nodeKey(u);if(!adj.has(k))adj.set(k,[]);adj.get(k).push({next:v,segment:s});}}
+  const queue=[{key:fromKey,path:[],seen:new Set([fromKey])}];
+  while(queue.length){const cur=queue.shift();for(const step of adj.get(cur.key)||[]){const nk=nodeKey(step.next);if(cur.seen.has(nk))continue;const path=[...cur.path,step.segment];if(nk===toKey)return path;
+   if(cityAt(g,step.next.row,step.next.col))continue;
+   const seen=new Set(cur.seen);seen.add(nk);queue.push({key:nk,path,seen});
+  }}
+ }
+ throw Error("There is no complete link between those cities.");
 }
 function syncGoodLots(g){
  g.goodLots=g.goodLots||[];let id=g.nextGoodId||1;
@@ -92,7 +93,7 @@ export function transport(g,pi,from,to,resource,options={}){
  const start=cityAt(g,from.row,from.col),end=cityAt(g,to.row,to.col);
  if(!start||!end)throw Error("Transport endpoints must both contain cities.");
  if(!RESOURCES.includes(resource))throw Error("Choose a valid good.");
- const path=findLinkPath(g,pi,from,to);
+ const path=findLinkPath(g,null,from,to);
  syncGoodLots(g);
  const resolutionKey=options.resolutionKey??`round-${g.round||0}-player-${pi}`;
  if(g.transportResolutionKey!==resolutionKey){g.transportResolutionKey=resolutionKey;g.goodLots.forEach(x=>x.visited=[])}
