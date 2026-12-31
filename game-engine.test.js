@@ -511,3 +511,57 @@ test("extracted AI card resolver skips an impossible effect and resolves a later
  assert.equal(p.cities[0].goods.food,2);
  assert.equal(p.hand.length,0);
 });
+
+
+function aiResolverFixture({moons=["Titan"],players,deckCards={}}={}){
+ const boards=Object.fromEntries(moons.map((moon)=>[moon,{rows:1,columns:4,terrain:[["plains","plains","plains","plains"]],barriers:{horizontal_edges:[],vertical_edges:[]},special_spaces:[]}]));
+ const decks={White:[],Green:[],Blue:[],Yellow:[],Red:[]};
+ for(const [color,cards] of Object.entries(deckCards))decks[color]=cards.slice();
+ const g={moon:moons[0],moons,board:boards[moons[0]],boards,round:1,phase:"ready",players,links:[],log:[],decks,cardChargeData:{cards:[]}};
+ const withMoon=(moon,fn)=>{const old=g.moon;g.moon=moon;g.board=g.boards[moon];try{return fn()}finally{g.moon=old;g.board=g.boards[old]}};
+ const researchDraws=d=>{const out=[];for(const part of d.toLowerCase().split(",")){const m=part.trim().match(/^(?:(\\d+)\\s*)?(white|green|blue|yellow|red|any)$/);if(m)for(let i=0;i<Number(m[1]||1);i++)out.push(m[2])}return out};
+ const cardActionCount=(type,d)=>Number(d.match(/(\\d+)\\s+(?:build|transport|growth|manufacture|produce) actions?/i)?.[1]||1);
+ const run=(pi=0)=>resolveAICard(g,pi,0,{cardChargeData:g.cardChargeData,researchDraws,cardActionCount,withMoon,aiBuildAction:()=>false});
+ return {g,run};
+}
+function aiPlayer(cities=[],hand=[]){return{name:"AI",score:0,cities,hand,upgrades:[],charge:{Produce:0,Manufacture:0,Build:0,Transport:0,Grow:0,Research:0},completedActions:[],completedCards:[]}}
+
+test("AI resolver orders production before manufacturing and uses the produced goods",()=>{
+ const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{metal:1,hydrocarbons:1}}],[{name:"Production then factory",color:"White",effects:[["Manufacture","1 manufacture action"],["Produce","1 production action"]]}]);
+ const {g,run}=aiResolverFixture({players:[p]});run();
+ assert.equal(p.cities[0].goods.food,2);assert.equal(p.cities[0].goods.industrial,1);
+});
+
+test("AI resolver manufactures, transports, then grows using delivered goods",()=>{
+ const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{metal:1,hydrocarbons:1,food:1}},{moon:"Titan",row:1,col:2,level:1,goods:{water:1}}],[{name:"Cargo Copters",color:"White",effects:[["Growth","1 growth action"],["Transport","Transport up to 3 goods from any 1 city to any other 1 city on the same moon; ignore links."],["Manufacture","1 manufacture action"]]}]);
+ const {g,run}=aiResolverFixture({players:[p]});run();
+ assert.equal(p.cities[0].goods.industrial||0,0);assert.equal(p.cities[1].level,2);
+ assert.equal(p.cities[1].goods.industrial||0,0);assert.equal(p.cities[1].goods.food||0,0);
+});
+
+test("AI resolver charge boost marks a newly completed basic action ready",()=>{
+ const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{}}],[{name:"Mobile Research Lab",color:"White",effects:[["Special","Increase charge by 1 on any of your action cards or basic actions; this can trigger that action to be fully charged and performed"]]}]);
+ p.charge.Grow=5;
+ const {g,run}=aiResolverFixture({players:[p],deckCards:{White:[{name:"Drawn card",color:"White",effects:[]}]}});g.cardChargeData={cards:[["Mobile Research Lab",5,"I",[]]]};run();
+ assert.equal(p.charge.Grow,6);assert.ok(p.completedActions.includes("Grow"));
+});
+
+test("AI resolver Military Planning scores cards discarded by its Research effect",()=>{
+ const hand=[{name:"Military Planning",color:"Red",effects:[["Special","Score 1 point for each card discarded from the Research action on this card"],["Research","4 any"]]},...Array.from({length:3},(_,i)=>({name:"Weak "+i,color:"White",effects:[],chargeSteps:[]}))];
+ const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{}}],hand);
+ const draws=Array.from({length:4},(_,i)=>({name:"Draw "+i,color:"White",effects:[]}));
+ const {g,run}=aiResolverFixture({players:[p],deckCards:{White:draws}});run();
+ assert.equal(p.score,4);assert.equal(p.hand.length,4);
+});
+
+test("AI resolver Cargo Copters moves multiple goods through its real card effect",()=>{
+ const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{food:1,water:1,metal:1}},{moon:"Titan",row:1,col:2,level:1,goods:{}}],[{name:"Cargo Copters",color:"White",effects:[["Transport","Transport up to 3 goods from any 1 city to any other 1 city on the same moon; ignore links."]]}]);
+ const {g,run}=aiResolverFixture({players:[p]});run();
+ assert.deepEqual(p.cities[1].goods,{food:1,water:1,metal:1});
+});
+
+test("AI resolver Cargo Rocket moves multiple goods between moons through its real card effect",()=>{
+ const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{food:1,metal:1}},{moon:"Rhea",row:1,col:2,level:1,goods:{}}],[{name:"Cargo Rocket",color:"White",effects:[["Transport","Transport up to 2 goods from any 1 city to any other 1 city on a different moon; ignore links."]]}]);
+ const {g,run}=aiResolverFixture({moons:["Titan","Rhea"],players:[p]});run();
+ assert.deepEqual(p.cities[1].goods,{food:1,metal:1});
+});
