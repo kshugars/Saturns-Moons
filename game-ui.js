@@ -17,7 +17,7 @@ function renderBoard(moon,board){
  for(let r=0;r<board.rows;r++)for(let c=0;c<board.columns;c++){
   const cell=document.createElement("button");cell.className=`cell ${board.terrain[r][c]}`;
   const key=`r${r+1}c${c+1}`;
-  for(const edge of edges){if(!edge.between.includes(key))continue;const cls=edgeClasses[edge.type];if(!cls)continue;cell.classList.add(edge.orientation==="horizontal"?"barrier-right":"barrier-bottom",`barrier-${cls}`)}
+  for(const edge of edges){if(edge.between[0]!==key)continue;const cls=edgeClasses[edge.type];if(!cls)continue;cell.classList.add(edge.orientation==="horizontal"?"barrier-right":"barrier-bottom",`barrier-${cls}`)}
   cell.innerHTML=`<small>${r+1},${c+1}</small>`;
   const found=cities.find(x=>x.city.row===r+1&&x.city.col===c+1);
   if(found){const dot=document.createElement("span");dot.className="city";dot.style.background=playerColor(found.player);dot.textContent=found.player===0?"Y":String(found.player);cell.append(dot)}
