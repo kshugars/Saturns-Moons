@@ -66,6 +66,53 @@ export function produce(g,pi,at,options={}){const c=getCity(g,pi,at),made=produc
 export function manufacture(g,pi,at,recipe="industrial"){const c=getCity(g,pi,at),cost=recipe==="industrial"?["metal","hydrocarbons"]:recipe==="hightech"?["industrial","hydrocarbons"]:null;if(!cost)throw Error("Choose industrial or hightech.");if(cost.some(k=>(c.goods[k]||0)<1))throw Error(`Not enough goods in this city to manufacture ${recipe}.`);for(const k of cost)c.goods[k]--;const bonus=g.moon==="Enceladus"&&(g.board.special_spaces||[]).some(s=>s.feature==="geothermal_zone"&&s.cells.some(([r,col])=>r===at.row&&col===at.col))?1:0;const output=1+bonus;c.goods[recipe]=(c.goods[recipe]||0)+output;g.log.push(`${g.players[pi].name} manufactures ${output} ${recipe} good(s) at r${at.row}c${at.col}.`);return output}
 export function grow(g,pi,at,goods){const p=g.players[pi],c=getCity(g,pi,at);if(c.level>=6)throw Error("This city is already level 6.");const cost=goods||[];if(cost.length!==c.level+1||new Set(cost).size!==cost.length||cost.some(k=>!["food","water","metal","hydrocarbons","industrial","hightech"].includes(k)))throw Error(`Upgrade to level ${c.level+1} requires ${c.level+1} different goods.`);if(cost.some(k=>(c.goods[k]||0)<1))throw Error("The city does not contain all required goods.");if(c.level===2||c.level===4){const pairLevels=c.level===2?[3,4]:[5,6],cap=2,held=p.cities.filter(x=>pairLevels.includes(x.level)).length;if(held>=cap)throw Error("No physical city token is available for that level pair.")}for(const k of cost)c.goods[k]--;c.level++;const gained=SCORE[c.level]-SCORE[c.level-1];p.score+=gained;g.log.push(`${p.name} upgrades r${at.row}c${at.col} to level ${c.level}, gaining ${gained} points.`);return gained}
 
+
+export function downgradeCity(g,attackerIndex,ownerIndex,at){
+ const owner=g.players[ownerIndex],city=owner?.cities.find(c=>c.row===at.row&&c.col===at.col);
+ if(!city)throw Error("Choose an existing city.");
+ if(ownerIndex===attackerIndex)throw Error("This effect can only target an opponent's city.");
+ if(city.level<=1)throw Error("A level-1 city cannot be downgraded.");
+ const next=city.level-1;
+ const pair=next<=2?[1,2]:next<=4?[3,4]:[5,6];
+ if(!owner.cities.some(c=>pair.includes(c.level)))throw Error("No physical city token is available to represent the lower level.");
+ city.level=next;
+ g.log.push(`${owner.name}'s city at r${at.row}c${at.col} is downgraded to level ${next}; previously earned points are retained.`);
+ return city;
+}
+export function destroySegment(g,attackerIndex,segmentIndex,kind=null){
+ const target=g.links?.[segmentIndex];if(!target)throw Error("Choose an existing link segment.");
+ if(target.owner===attackerIndex)throw Error("This effect can only destroy an opponent's segment.");
+ if(kind==="bridge"&&!target.bridge)throw Error("Choose a bridge segment.");
+ if(kind==="tunnel"&&!target.tunnel)throw Error("Choose a tunnel segment.");
+ const owner=target.owner,all=g.links.filter(s=>s.owner===owner),key=p=>`r${p.row}c${p.col}`;
+ const adj=new Map();for(const s of all){for(const [a,b] of [[s.a,s.b],[s.b,s.a]]){const k=key(a);if(!adj.has(k))adj.set(k,[]);adj.get(k).push(key(b));}}
+ const component=new Set(),stack=[key(target.a),key(target.b)];while(stack.length){const k=stack.pop();if(component.has(k))continue;component.add(k);for(const n of adj.get(k)||[])stack.push(n)}
+ const linkSegments=all.filter(s=>component.has(key(s.a))&&component.has(key(s.b)));
+ g.links.splice(g.links.indexOf(target),1);
+ const score=Math.max(0,linkSegments.length-1);g.players[attackerIndex].score+=score;
+ g.log.push(`${g.players[attackerIndex].name} destroys an opponent's ${target.bridge?"bridge":target.tunnel?"tunnel":"link"} segment and scores ${score} point(s).`);
+ return {destroyed:target,remainingSegments:score};
+}
+export function raidGoods(g,attackerIndex,ownerIndex,at,resource){
+ const city=g.players[ownerIndex]?.cities.find(c=>c.row===at.row&&c.col===at.col);
+ if(!city)throw Error("Choose an existing city.");
+ if(ownerIndex===attackerIndex)throw Error("This effect can only target an opponent's city.");
+ const removed=Math.floor((city.goods?.[resource]||0)/2);
+ if(!removed)throw Error("There are not enough goods of that type to remove any.");
+ city.goods[resource]-=removed;g.players[attackerIndex].score+=removed;
+ g.log.push(`${g.players[attackerIndex].name} removes ${removed} ${resource} from ${g.players[ownerIndex].name}'s city and scores ${removed} point(s).`);
+ return removed;
+}
+export function exchangeUpgrade(g,playerIndex,opponentIndex,ownUpgrade,theirUpgrade){
+ const p=g.players[playerIndex],op=g.players[opponentIndex];
+ if(!op||opponentIndex===playerIndex)throw Error("Choose an opponent.");
+ const a=p.upgrades||[],b=op.upgrades||[],ai=a.indexOf(ownUpgrade),bi=b.indexOf(theirUpgrade);
+ if(ai<0||bi<0)throw Error("Both players must hold the selected upgrades.");
+ [a[ai],b[bi]]=[b[bi],a[ai]];
+ g.log.push(`${p.name} exchanges ${ownUpgrade} with ${op.name}'s ${theirUpgrade}.`);
+ return true;
+}
+
 function edgeBetween(board,a,b){
  const dr=b.row-a.row,dc=b.col-a.col;
  if(Math.abs(dr)+Math.abs(dc)!==1)throw Error("A link segment must connect orthogonally adjacent spaces.");
