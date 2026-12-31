@@ -51,6 +51,30 @@ export function discardCard(g,playerIndex,handIndex){
  g.log.push(`${p.name} discards ${card.name} to the bottom of the ${card.color} deck.`);
  return card;
 }
+
+export function adjustCharge(g,playerIndex,targetType,targetIndex,delta){
+ const p=g.players[playerIndex];if(!p||![-1,1].includes(delta))throw Error("Invalid charge adjustment.");
+ if(targetType==="action"){
+  const def=ACTIONS[targetIndex];if(!def)throw Error("Choose a valid basic action.");
+  const before=p.charge[targetIndex]||0,next=Math.max(0,Math.min(def.charge,before+delta));
+  if(next===before)throw Error("That action has no charge to remove or room to add.");
+  p.charge[targetIndex]=next;
+  if(g.phase==="ready"){p.completedActions=p.completedActions||[];if(next>=def.charge&&!p.completedActions.includes(targetIndex))p.completedActions.push(targetIndex);if(next<def.charge)p.completedActions=p.completedActions.filter(x=>x!==targetIndex)}
+  g.log.push(`${p.name}'s ${targetIndex} charge changes from ${before} to ${next}.`);
+  return next;
+ }
+ if(targetType==="card"){
+  const card=p.hand[targetIndex];if(!card)throw Error("Choose a card in that player's hand.");
+  const def=g.cardChargeData?.cards?.find(row=>row[0]===card.name);if(!def)throw Error("No charge definition exists for this card.");
+  const before=card.chargeSteps?.length||0,next=Math.max(0,Math.min(def[1],before+delta));
+  if(next===before)throw Error("That card has no charge to remove or room to add.");
+  card.chargeSteps=card.chargeSteps||[];if(delta>0){card.chargeSteps.push("Special");card.faceUp=true}else card.chargeSteps.pop();
+  if(g.phase==="ready"){p.completedCards=p.completedCards||[];if(next>=def[1]&&!p.completedCards.includes(targetIndex))p.completedCards.push(targetIndex);if(next<def[1])p.completedCards=p.completedCards.filter(x=>x!==targetIndex)}
+  g.log.push(`${p.name}'s ${card.name} charge changes from ${before} to ${next}.`);
+  return next;
+ }
+ throw Error("Choose an action or card.");
+}
 export function finishCharging(g){if(g.phase!=="charge")return g;g.players.forEach(p=>{p.resolvedActions=[];p.turnFinished=false;p.completedActions=Object.entries(p.charge).filter(([a,n])=>n>=ACTIONS[a].charge).map(([a])=>a);p.completedCards=(p.hand||[]).map((card,index)=>({card,index})).filter(({card})=>{const def=g.cardChargeData?.cards?.find(row=>row[0]===card.name);return def&&(card.chargeSteps?.length||0)>=def[1]}).map(({index})=>index);for(const a of p.completedActions)g.log.push(`${p.name} fully charged ${a}; its cubes remain allocated until the action-resolution phase.`)});g.phase="ready";g.log.push("Charging complete.");return g}
 export function nextRound(g){if(g.phase!=="ready")throw Error("Finish the current charge phase first.");const contenders=g.players.map((p,i)=>({i,score:p.score,levels:[6,5,4,3,2,1].map(level=>p.cities.filter(c=>c.level===level).length)})).filter(p=>p.score>=50);if(contenders.length){const compare=(a,b)=>{if(a.score!==b.score)return b.score-a.score;for(let i=0;i<a.levels.length;i++){if(a.levels[i]!==b.levels[i])return b.levels[i]-a.levels[i]}return 0};contenders.sort(compare);g.phase="gameover";g.winner=contenders.length>1&&compare(contenders[0],contenders[1])===0?null:contenders[0].i;g.log.push(g.winner===null?"Game ends in a shared victory.":`${g.players[g.winner].name} wins with ${g.players[g.winner].score} points.`);return g}g.dicePool=["white","white","green","blue","yellow","red"];g.firstPlayer=1-g.firstPlayer;g.activePlayer=g.firstPlayer;g.round++;g.phase="roll";g.rolled=[];g.players.forEach(p=>{for(const a of p.completedActions||[])p.charge[a]=0;p.completedActions=[]});g.log.push(`Round ${g.round} begins. First player rotates.`);return g}
 export function cityAt(g,row,col){for(let i=0;i<g.players.length;i++){const c=g.players[i].cities.find(x=>x.row===row&&x.col===col);if(c)return{player:i,city:c}}return null}
