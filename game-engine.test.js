@@ -341,7 +341,7 @@ test("Salvage Bots awards metal using each city's own moon terrain",()=>{
 });
 
 test("city token limits remain player-wide across all selected moons",()=>{
- const g={moon:"Titan",players:[{name:"P",score:0,cities:[{moon:"Titan",row:1,col:1,level:3,goods:{}},{moon:"Rhea",row:1,col:1,level:3,goods:{}},{moon:"Iapetus",row:1,col:1,level:2,goods:{food:1,water:1,metal:1}}]}],log:[]};
+ const g={moon:"Iapetus",players:[{name:"P",score:0,cities:[{moon:"Titan",row:1,col:1,level:3,goods:{}},{moon:"Rhea",row:1,col:1,level:3,goods:{}},{moon:"Iapetus",row:1,col:1,level:2,goods:{food:1,water:1,metal:1}}]}],log:[]};
  assert.throws(()=>grow(g,0,{row:1,col:1},["food","water","metal"]),/No physical city token/);
  assert.equal(g.players[0].cities[2].level,2);
  assert.equal(g.players[0].cities[2].goods.food,1);
