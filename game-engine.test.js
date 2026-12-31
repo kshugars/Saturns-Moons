@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {ACTIONS,productionAt,produce,manufacture,grow,nextRound,buildSegment,transport,findLinkPath,finishCharging} from "./game-engine.js";
+import {ACTIONS,productionAt,produce,manufacture,grow,nextRound,buildSegment,transport,findLinkPath,finishCharging,initializeDecks,research} from "./game-engine.js";
 
 const board={rows:2,columns:3,terrain:[["plains","crater","geyser"],["highlands","basin","ice_fields"]],barriers:{horizontal_edges:[{between:["r1c2","r1c3"],type:"river"}],vertical_edges:[{between:["r1c1","r2c1"],type:"mountain"}]},special_spaces:[]};
 const game=(moon="Titan",b=board)=>({moon,board:b,players:[{name:"Player",score:0,cities:[],upgrades:[],hand:[]}],log:[]});
@@ -71,4 +71,17 @@ test("charging starts a fresh action-resolution state each round",()=>{
  finishCharging(g);
  assert.deepEqual(g.players[0].resolvedActions,[]);
  assert.equal(g.players[0].turnFinished,false);
+});
+
+test("deck setup gives each player two white and one green face-down cards",()=>{
+ const g={players:[{name:"A"},{name:"B"}],log:[]};
+ const cards=[{name:"W1",color:"White"},{name:"W2",color:"White"},{name:"W3",color:"White"},{name:"W4",color:"White"},{name:"G1",color:"Green"},{name:"G2",color:"Green"},{name:"B1",color:"Blue"}];
+ initializeDecks(g,cards);
+ for(const p of g.players){assert.equal(p.hand.length,3);assert.equal(p.hand.filter(x=>x.color==="White").length,2);assert.equal(p.hand.filter(x=>x.color==="Green").length,1);assert.ok(p.hand.every(x=>x.faceUp===false))}
+});
+test("Research draws one card from the selected color deck",()=>{
+ const g={players:[{name:"A",hand:[]}],decks:{White:[],Green:[],Blue:[{name:"Blue card",color:"Blue"}],Yellow:[],Red:[]},log:[]};
+ const card=research(g,0,"Blue");
+ assert.equal(card.name,"Blue card");assert.equal(card.faceUp,false);assert.equal(g.decks.Blue.length,0);
+ assert.throws(()=>research(g,0,"Blue"),/deck is empty/);
 });
