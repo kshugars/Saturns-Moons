@@ -15,9 +15,39 @@ export function choosePlacement(g,board){
  }
  return best;
 }
-export function chooseDice(g,playerIndex=1){let best=null;const pool=g.dicePool;for(let i=0;i<pool.length;i++)for(let j=i+1;j<pool.length;j++){const a=DICE[pool[i]],b=DICE[pool[j]],counts={};[...a,...b].forEach(s=>counts[s]=(counts[s]||0)+1);let score=0;for(const [action,d]of Object.entries(ACTIONS)){const need=d.charge-g.players[playerIndex].charge[action];if(need>0){const n=d.symbols.reduce((v,s)=>v+(counts[s]||0),0);score+=Math.min(need,n)*({Produce:2.8,Grow:2.7,Build:1.9,Transport:1.7,Manufacture:2.1,Research:1.4}[action])}}if(!best||score>best.score)best={dice:[pool[i],pool[j]],score}}return best?.dice||[pool[0],pool[1]]}
-export function chargeAI(g,playerIndex=1){const p=g.players[playerIndex],data=g.cardChargeData,rolls=g.rolled.flatMap((x,i)=>{const used=x.usesBy?.[playerIndex]??((x.usedBy||[]).includes(playerIndex)?1:0),limit=(p.upgrades||[]).includes("Androids")&&x.symbol==="Population"?2:1;return Array.from({length:Math.max(0,limit-used)},()=>({...x,index:i}))});const priorities={Grow:6,Produce:5,Manufacture:4,Build:3,Transport:2,Research:1};rolls.sort((a,b)=>Math.max(...Object.entries(ACTIONS).filter(([k,v])=>chargeSymbols(p,b.symbol).some(s=>v.symbols.includes(s))&&p.charge[k]<v.charge).map(([k])=>priorities[k]),0)-Math.max(...Object.entries(ACTIONS).filter(([k,v])=>chargeSymbols(p,a.symbol).some(s=>v.symbols.includes(s))&&p.charge[k]<v.charge).map(([k])=>priorities[k]),0));for(const roll of rolls){const used=Object.values(p.charge).reduce((x,y)=>x+y,0)+p.hand.reduce((n,card)=>n+(card.chargeSteps?.length||0),0);if(used>=10)break;let assigned=false;if(data)for(let hi=0;hi<p.hand.length&&!assigned;hi++){const card=p.hand[hi],def=data.cards.find(row=>row[0]===card.name),step=card.chargeSteps?.length||0;if(!def||step>=def[1])continue;const effective=chargeSymbols(p,roll.symbol);const code=Object.entries(data.codes).find(([c,symbol])=>effective.includes(symbol)&&(def[3][step]||"").includes(c))?.[0];if(code&&(def[3][step]||"").includes(code)){try{assignCardSymbol(g,playerIndex,roll.index,hi,data);assigned=true}catch{}}}if(assigned)continue;const choices=Object.entries(ACTIONS).filter(([k,v])=>chargeSymbols(p,roll.symbol).some(s=>v.symbols.includes(s))&&p.charge[k]<v.charge).sort((a,b)=>priorities[b[0]]-priorities[a[0]]);if(choices.length){try{assignSymbol(g,playerIndex,roll.index,choices[0][0])}catch{}}}}
-
+function aiActionAvailable(g,pi,name){
+ const p=g.players[pi],cities=p.cities||[];
+ if(name==="Produce")return cities.some(city=>{try{return Object.values(productionAt(g.boards?.[city.moon||g.moon]||g.board,city.row,city.col)).some(n=>n>0)}catch{return false}});
+ if(name==="Grow")return cities.some(city=>{if(city.level>=6)return false;const distinct=Object.values(city.goods||{}).filter(n=>n>0).length;if(distinct<city.level+1)return false;if(city.level===2&&cities.filter(x=>x.level===3||x.level===4).length>=2)return false;if(city.level===4&&cities.filter(x=>x.level===5||x.level===6).length>=2)return false;return true});
+ if(name==="Manufacture")return cities.some(city=>{const missing=recipe=>recipe.reduce((n,k)=>n+Math.max(0,1-(city.goods?.[k]||0)),0),optimizer=(p.upgrades||[]).includes("Manufacturing Optimizer")&&p.upgradeUseState?.ManufacturingOptimizer!==g.round;return missing(["metal","hydrocarbons"])===0||missing(["industrial","hydrocarbons"])===0||optimizer&&(missing(["metal","hydrocarbons"])<=1||missing(["industrial","hydrocarbons"])<=1)});
+ if(name==="Build")return cities.some(source=>g.players.some(op=>(op.cities||[]).some(dest=>dest!==source&&(dest.moon||g.moon)===(source.moon||g.moon))))&&(g.links||[]).filter(s=>s.owner===pi).length<15;
+ if(name==="Transport")return g.players.some(op=>(op.cities||[]).some(source=>Object.values(source.goods||{}).some(n=>n>0)&&g.players.some(destOwner=>(destOwner.cities||[]).some(dest=>dest!==source&&(dest.moon||g.moon)===(source.moon||g.moon)&&(()=>{try{return !!findTransportRoute(g,{row:source.row,col:source.col},{row:dest.row,col:dest.col},(p.upgrades||[]).includes("High-Speed Cargo Vehicle")?2:1,source.moon||g.moon)}catch{return false}})()))));
+ if(name==="Research")return Object.values(g.decks||{}).some(deck=>deck?.length);
+ return false;
+}
+function aiCardPriority(card){const types=(card.effects||[]).map(x=>x[0]);return Math.max(0,...types.map(t=>({Growth:8,Produce:7,Manufacture:6,Transport:5,Build:4,Special:5,Research:3,Upgrade:2}[t]||0)))}
+export function chooseDice(g,playerIndex=1){
+ const pool=g.dicePool,p=g.players[playerIndex];let best=null;
+ for(let i=0;i<pool.length;i++)for(let j=i+1;j<pool.length;j++){
+  const faces=[...DICE[pool[i]],...DICE[pool[j]]];let score=0;
+  for(const[name,def]of Object.entries(ACTIONS)){const have=p.charge[name]||0,need=def.charge-have;if(need<=0||!aiActionAvailable(g,playerIndex,name))continue;const n=faces.filter(symbol=>chargeSymbols(p,symbol).some(s=>def.symbols.includes(s))).length;const priority=({Grow:8,Produce:7,Build:6,Transport:5,Manufacture:5,Research:3}[name]||1)+have/def.charge*5;score+=Math.min(need,n)*priority}
+  for(const card of p.hand||[]){const def=g.cardChargeData?.cards?.find(row=>row[0]===card.name),step=card.chargeSteps?.length||0,allowed=def?.[3]?.[step]||"";if(!def||step>=def[1])continue;const can=faces.some(symbol=>Object.entries(g.cardChargeData.codes).some(([code,value])=>allowed.includes(code)&&chargeSymbols(p,symbol).includes(value)));if(can)score+=aiCardPriority(card)+step/def[1]*4}
+  if(!best||score>best.score)best={dice:[pool[i],pool[j]],score};
+ }
+ return best?.dice||[pool[0],pool[1]];
+}
+export function chargeAI(g,playerIndex=1){
+ const p=g.players[playerIndex],data=g.cardChargeData,rolls=g.rolled.flatMap((x,i)=>{const used=x.usesBy?.[playerIndex]??((x.usedBy||[]).includes(playerIndex)?1:0),limit=(p.upgrades||[]).includes("Androids")&&x.symbol==="Population"?2:1;return Array.from({length:Math.max(0,limit-used)},()=>({...x,index:i}))});
+ for(const roll of rolls){
+  const used=Object.values(p.charge).reduce((x,y)=>x+y,0)+p.hand.reduce((n,card)=>n+(card.chargeSteps?.length||0),0);if(used>=10)break;
+  const effective=chargeSymbols(p,roll.symbol),candidates=[];
+  if(data)for(let hi=0;hi<p.hand.length;hi++){const card=p.hand[hi],def=data.cards.find(row=>row[0]===card.name),step=card.chargeSteps?.length||0,allowed=def?.[3]?.[step]||"";if(!def||step>=def[1])continue;if(Object.entries(data.codes).some(([code,value])=>allowed.includes(code)&&effective.includes(value)))candidates.push({type:"card",index:hi,score:aiCardPriority(card)+step/def[1]*4})}
+  for(const[name,def]of Object.entries(ACTIONS)){const have=p.charge[name]||0;if(have>=def.charge||!aiActionAvailable(g,playerIndex,name)||!effective.some(s=>def.symbols.includes(s)))continue;const base=({Grow:8,Produce:7,Build:6,Transport:5,Manufacture:5,Research:3}[name]||1);candidates.push({type:"action",index:name,score:base+have/def.charge*5})}
+  candidates.sort((a,b)=>b.score-a.score);
+  const target=candidates[0];if(!target)continue;
+  try{if(target.type==="card")assignCardSymbol(g,playerIndex,roll.index,target.index,data);else assignSymbol(g,playerIndex,roll.index,target.index)}catch{}
+ }
+}
 export function reconfigureAICharges(g,playerIndex,cardChargeData=g.cardChargeData){
  const p=g.players[playerIndex];if(!p||g.phase!=="ready"||p.turnStarted||p.turnFinished)return 0;const cities=p.cities||[];
  const canGrow=cities.some(city=>{if(city.level>=6)return false;const distinct=Object.values(city.goods||{}).filter(n=>n>0).length;if(distinct<city.level+1)return false;if(city.level===2&&cities.filter(c=>c.level===3||c.level===4).length>=2)return false;if(city.level===4&&cities.filter(c=>c.level===5||c.level===6).length>=2)return false;return true});
