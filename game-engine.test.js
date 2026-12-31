@@ -2,7 +2,7 @@ import {readFileSync} from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {growthPriority,orderAIActions,orderAICardEffects} from "./game-ai.js";
-import {ACTIONS,productionAt,cityAt,produce,manufacture,grow,nextRound,buildSegment,transport,findLinkPath,finishCharging,initializeDecks,research,assignCardSymbol,assignSymbol,discardCard,downgradeCity,destroySegment,raidGoods,exchangeUpgrade,adjustCharge,chargeSymbols,awardRedCardPoints,manufactureCardEffect,produceCardEffect,transportViaRiver,transportDirect,produceMoonFeature,manufactureRepeated,createGame,transportAcrossMoons,manufactureOnMoon,placementPlayer,placeCity} from "./game-engine.js";
+import {ACTIONS,productionAt,cityAt,produce,manufacture,grow,nextRound,buildSegment,transport,findLinkPath,finishCharging,initializeDecks,research,assignCardSymbol,assignSymbol,discardCard,downgradeCity,destroySegment,raidGoods,exchangeUpgrade,adjustCharge,chargeSymbols,awardRedCardPoints,manufactureCardEffect,produceCardEffect,transportViaRiver,transportDirect,produceMoonFeature,manufactureRepeated,createGame,transportAcrossMoons,manufactureOnMoon,placementPlayer,placeCity,transportDirect} from "./game-engine.js";
 
 const board={rows:2,columns:3,terrain:[["plains","crater","geyser"],["highlands","basin","ice_fields"]],barriers:{horizontal_edges:[{between:["r1c2","r1c3"],type:"river"}],vertical_edges:[{between:["r1c1","r2c1"],type:"mountain"}]},special_spaces:[]};
 const game=(moon="Titan",b=board)=>({moon,board:b,players:[{name:"Player",score:0,cities:[],upgrades:[],hand:[]}],log:[]});
@@ -361,3 +361,67 @@ test("AI resolves resource-producing and transport actions before growth",()=>{a
 test("AI prioritizes the city with the largest point gain when growing",()=>{assert.equal(growthPriority(5),8);assert.equal(growthPriority(4),5);assert.equal(growthPriority(2),3);assert.equal(growthPriority(1),1);assert.equal(growthPriority(6),0)});
 
 test("AI orders card effects so produced and manufactured goods can feed transport and growth",()=>{assert.deepEqual(orderAICardEffects([["Growth","grow"],["Transport","move"],["Manufacture","make"],["Produce","produce"],["Special","special"]]).map(x=>x[0]),["Produce","Manufacture","Transport","Growth","Special"])});
+
+
+test("card integration: production, manufacturing, transport, then growth uses goods created earlier on the card",()=>{
+ const b={rows:1,columns:2,terrain:[["highlands","plains"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
+ const g={moon:"Titan",round:4,board:b,players:[{name:"AI",score:0,upgrades:[],cities:[{row:1,col:1,level:1,goods:{metal:1,hydrocarbons:1}},{row:1,col:2,level:1,goods:{}}]}],links:[],log:[]};
+ const [produceType,manufactureType,transportType,growthType]=orderAICardEffects([["Growth","grow"],["Transport","move"],["Manufacture","make"],["Produce","produce"]]).map(x=>x[0]);
+ assert.deepEqual([produceType,manufactureType,transportType,growthType],["Produce","Manufacture","Transport","Growth"]);
+ produce(g,0,{row:1,col:2});
+ manufacture(g,0,{row:1,col:1},"industrial");
+ transportDirect(g,0,{row:1,col:1},{row:1,col:2},"industrial",{resolutionKey:"combo-card"});
+ grow(g,0,{row:1,col:2},["food","industrial"]);
+ assert.equal(g.players[0].cities[1].level,2);
+ assert.equal(g.players[0].cities[1].goods.food,1);
+ assert.equal(g.players[0].cities[1].goods.industrial,0);
+});
+
+test("basic AI action ordering is executable against real engine state",()=>{
+ const b={rows:1,columns:2,terrain:[["plains","wasteland"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
+ const g={moon:"Titan",round:1,board:b,players:[{name:"AI",score:0,upgrades:[],cities:[{row:1,col:1,level:1,goods:{}},{row:1,col:2,level:1,goods:{metal:1,hydrocarbons:1}}]}],links:[],log:[]};
+ for(const action of orderAIActions(["Grow","Transport","Manufacture","Produce"])){
+  if(action==="Produce")produce(g,0,{row:1,col:1});
+  if(action==="Manufacture")manufacture(g,0,{row:1,col:2},"industrial");
+  if(action==="Transport")transportDirect(g,0,{row:1,col:2},{row:1,col:1},"industrial",{resolutionKey:"basic-actions"});
+  if(action==="Grow")grow(g,0,{row:1,col:1},["food","industrial"]);
+ }
+ assert.equal(g.players[0].cities[0].level,2);
+ assert.equal(g.players[0].cities[0].goods.food,1);
+ assert.equal(g.players[0].cities[0].goods.industrial,0);
+});
+
+test("transport visit history resets between separate card resolutions",()=>{
+ const b={rows:1,columns:3,terrain:[["wasteland","wasteland","wasteland"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
+ const g={moon:"Titan",round:2,board:b,players:[{name:"AI",score:0,upgrades:[],cities:[{row:1,col:1,goods:{food:1}},{row:1,col:2,goods:{}},{row:1,col:3,goods:{}}]}],links:[],log:[]};
+ transportDirect(g,0,{row:1,col:1},{row:1,col:2},"food",{resolutionKey:"card-one"});
+ transportDirect(g,0,{row:1,col:2},{row:1,col:3},"food",{resolutionKey:"card-one"});
+ transportDirect(g,0,{row:1,col:3},{row:1,col:1},"food",{resolutionKey:"card-two"});
+ assert.equal(g.players[0].cities[0].goods.food,1);
+ assert.equal(g.players[0].cities[1].goods.food,0);
+ assert.equal(g.players[0].cities[2].goods.food,0);
+});
+
+test("an impossible card effect does not prevent later legal effects from resolving",()=>{
+ const g=game(),c=city(g,1,1,1,{food:1,water:1});
+ const effects=[()=>manufacture(g,0,{row:1,col:1},"industrial"),()=>grow(g,0,{row:1,col:1},["food","water"])];
+ const outcomes=[];
+ for(const effect of effects){try{effect();outcomes.push("resolved")}catch{outcomes.push("skipped")}}
+ assert.deepEqual(outcomes,["skipped","resolved"]);
+ assert.equal(c.level,2);
+ assert.equal(c.goods.food,0);
+ assert.equal(c.goods.water,0);
+});
+
+test("manufacturing can feed growth without consuming the distinct goods reserved for that growth",()=>{
+ const g=game(),c=city(g,1,1,1,{metal:1,hydrocarbons:1,food:1,water:1});
+ manufacture(g,0,{row:1,col:1},"industrial");
+ assert.equal(c.goods.food,1);
+ assert.equal(c.goods.water,1);
+ assert.equal(c.goods.industrial,1);
+ grow(g,0,{row:1,col:1},["food","industrial"]);
+ assert.equal(c.level,2);
+ assert.equal(c.goods.water,1);
+ assert.equal(c.goods.metal,0);
+ assert.equal(c.goods.hydrocarbons,0);
+});
