@@ -229,7 +229,10 @@ test("link networks on different moons never connect through matching coordinate
  g.moon="Rhea";g.board=b;
  const r=buildSegment(g,0,{row:1,col:1},{row:1,col:2});
  assert.equal(r.moon,"Rhea");
- assert.throws(()=>findLinkPath(g,null,{row:1,col:1},{row:1,col:3},"Rhea"),/complete link/);
+ buildSegment(g,0,{row:1,col:2},{row:1,col:3});
+ assert.equal(findLinkPath(g,null,{row:1,col:1},{row:1,col:3},"Rhea").length,2);
+ assert.equal(g.links.filter(x=>x.moon==="Titan").length,2);
+ assert.equal(g.links.filter(x=>x.moon==="Rhea").length,2);
 });
 test("same-moon link transport succeeds and records the good's moon",()=>{
  const b={rows:1,columns:3,terrain:[["plains","plains","plains"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
@@ -237,4 +240,11 @@ test("same-moon link transport succeeds and records the good's moon",()=>{
  buildSegment(g,0,{row:1,col:1},{row:1,col:2});buildSegment(g,0,{row:1,col:2},{row:1,col:3});
  const moved=transport(g,0,{row:1,col:1},{row:1,col:3},"food");
  assert.equal(moved.path.length,2);assert.equal(g.players[0].cities[1].goods.food,1);assert.equal(g.goodLots[0].moon,"Titan");
+});
+
+test("destroying a link chain only removes segments on the target moon",()=>{
+ const g={moon:"Titan",board:{rows:1,columns:3,terrain:[["plains","plains","plains"]],barriers:{horizontal_edges:[],vertical_edges:[]}},players:[{name:"Attacker",score:0,upgrades:[],cities:[]},{name:"Builder",score:0,upgrades:[],cities:[{moon:"Titan",row:1,col:1,goods:{}},{moon:"Titan",row:1,col:3,goods:{}},{moon:"Rhea",row:1,col:1,goods:{}},{moon:"Rhea",row:1,col:3,goods:{}}]}],links:[{owner:1,moon:"Titan",a:{row:1,col:1},b:{row:1,col:2}},{owner:1,moon:"Titan",a:{row:1,col:2},b:{row:1,col:3}},{owner:1,moon:"Rhea",a:{row:1,col:1},b:{row:1,col:2}},{owner:1,moon:"Rhea",a:{row:1,col:2},b:{row:1,col:3}}],log:[]};
+ destroySegment(g,0,0);
+ assert.equal(g.links.filter(x=>x.moon==="Titan").length,1);
+ assert.equal(g.links.filter(x=>x.moon==="Rhea").length,2);
 });
