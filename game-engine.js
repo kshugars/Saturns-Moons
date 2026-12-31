@@ -45,7 +45,7 @@ export function assignCardSymbol(g,playerIndex,rollIndex,handIndex,chargeData){
 export function discardCard(g,playerIndex,handIndex){
  const p=g.players[playerIndex],card=p.hand[handIndex];
  if(!card)throw Error("Card is not in this hand.");
- p.hand.splice(handIndex,1);
+ p.hand.splice(handIndex,1);p.completedCards=(p.completedCards||[]).filter(i=>i!==handIndex).map(i=>i>handIndex?i-1:i);
  const deck=g.decks?.[card.color];
  if(deck)deck.push({...card,charge:0,chargeSteps:[],faceUp:false,activated:false});
  g.log.push(`${p.name} discards ${card.name} to the bottom of the ${card.color} deck.`);
