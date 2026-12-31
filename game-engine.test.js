@@ -217,3 +217,24 @@ test("Orbital Manufacturing Platform manufactures repeatedly in every city on th
 test("player count selects the required number of separate moon boards",()=>{const data={boards:{Titan:{rows:1,columns:20,terrain:[Array(20).fill("wasteland")]},Rhea:{rows:1,columns:20,terrain:[Array(20).fill("wasteland")]},Iapetus:{rows:1,columns:20,terrain:[Array(20).fill("wasteland")]}}};for(const [players,boards] of [[2,1],[3,2],[4,2],[5,3],[6,3]]){const g=createGame(data,"medium",{playerCount:players});assert.equal(g.players.length,players);assert.equal(g.moons.length,boards);assert.equal(g.boards&&Object.keys(g.boards).length,boards);assert.equal(g.players.filter(p=>p.human).length,1)}});
 test("starting placement follows turn order then reverse order for every player",()=>{const data={boards:{Titan:{rows:1,columns:20,terrain:[Array(20).fill("wasteland")]},Rhea:{rows:1,columns:20,terrain:[Array(20).fill("wasteland")]}}};const g=createGame(data,"medium",{playerCount:4});g.firstPlayer=2;assert.deepEqual(Array.from({length:8},(_,i)=>{g.placementIndex=i;return placementPlayer(g)}),[2,3,0,1,1,0,3,2])});
 test("same coordinates can be occupied on different selected moons",()=>{const data={boards:{Titan:{rows:1,columns:2,terrain:[["wasteland","wasteland"]]},Rhea:{rows:1,columns:2,terrain:[["wasteland","wasteland"]]}}};const g=createGame(data,"medium",{playerCount:3});g.moon="Titan";placeCity(g,0,1,1);g.moon="Rhea";assert.doesNotThrow(()=>placeCity(g,1,1,1));assert.equal(g.players[0].cities[0].moon,"Titan");assert.equal(g.players[1].cities[0].moon,"Rhea")});
+
+test("link networks on different moons never connect through matching coordinates",()=>{
+ const b={rows:1,columns:3,terrain:[["plains","plains","plains"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
+ const g={moon:"Titan",moons:["Titan","Rhea"],boards:{Titan:b,Rhea:b},board:b,players:[{name:"A",score:0,upgrades:[],cities:[{moon:"Titan",row:1,col:1,level:1,goods:{food:1}},{moon:"Titan",row:1,col:3,level:1,goods:{}},{moon:"Rhea",row:1,col:1,level:1,goods:{}}]},{name:"B",score:0,upgrades:[],cities:[{moon:"Rhea",row:1,col:3,level:1,goods:{}}]}],links:[],log:[]};
+ buildSegment(g,0,{row:1,col:1},{row:1,col:2});
+ buildSegment(g,0,{row:1,col:2},{row:1,col:3});
+ assert.equal(g.links.every(x=>x.moon==="Titan"),true);
+ assert.throws(()=>findLinkPath(g,null,{row:1,col:1},{row:1,col:3},"Rhea"),/complete link/);
+ assert.throws(()=>transport(g,0,{row:1,col:1},{row:1,col:3},"food",{moon:"Rhea"}),/complete link route/);
+ g.moon="Rhea";g.board=b;
+ const r=buildSegment(g,0,{row:1,col:1},{row:1,col:2});
+ assert.equal(r.moon,"Rhea");
+ assert.throws(()=>findLinkPath(g,null,{row:1,col:1},{row:1,col:3},"Rhea"),/complete link/);
+});
+test("same-moon link transport succeeds and records the good's moon",()=>{
+ const b={rows:1,columns:3,terrain:[["plains","plains","plains"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
+ const g={moon:"Titan",moons:["Titan","Rhea"],boards:{Titan:b,Rhea:b},board:b,round:1,players:[{name:"A",score:0,upgrades:[],cities:[{moon:"Titan",row:1,col:1,level:1,goods:{food:1}},{moon:"Titan",row:1,col:3,level:1,goods:{}}]},{name:"B",score:0,upgrades:[],cities:[]}],links:[],log:[]};
+ buildSegment(g,0,{row:1,col:1},{row:1,col:2});buildSegment(g,0,{row:1,col:2},{row:1,col:3});
+ const moved=transport(g,0,{row:1,col:1},{row:1,col:3},"food");
+ assert.equal(moved.path.length,2);assert.equal(g.players[0].cities[1].goods.food,1);assert.equal(g.goodLots[0].moon,"Titan");
+});
