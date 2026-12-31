@@ -67,7 +67,7 @@ test("the same transported good cannot revisit a city during one resolution",()=
 });
 
 test("charging starts a fresh action-resolution state each round",()=>{
- const g={phase:"charge",rolled:[],players:[{name:"P",charge:{Produce:0,Manufacture:0,Build:0,Transport:0,Grow:0,Research:0},completedActions:[],resolvedActions:["Produce"],turnFinished:true}]};
+ const g={phase:"charge",rolled:[],log:[],players:[{name:"P",charge:{Produce:0,Manufacture:0,Build:0,Transport:0,Grow:0,Research:0},completedActions:[],resolvedActions:["Produce"],turnFinished:true}]};
  finishCharging(g);
  assert.deepEqual(g.players[0].resolvedActions,[]);
  assert.equal(g.players[0].turnFinished,false);
