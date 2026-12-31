@@ -122,7 +122,7 @@ if(mode==="any4_industrial"&&costs.length!==4)throw Error("Choose exactly 4 good
 const useOptimizer=(p.upgrades||[]).includes("Manufacturing Optimizer")&&p.upgradeUseState?.ManufacturingOptimizer!==g.round;
 const waived=useOptimizer?(options.waiveResource||costs[0]):null;
 if(waived&&!costs.includes(waived))throw Error("The waived good must be one of this effect's ingredients.");
-const required=costs.filter(k=>k!==waived);
+const required=[...costs];if(waived){const waivedIndex=required.indexOf(waived);if(waivedIndex>=0)required.splice(waivedIndex,1)}
 if(required.some(k=>(c.goods[k]||0)<1))throw Error("Not enough goods in this city for this manufacturing effect.");
 for(const k of required)c.goods[k]--;
 if(useOptimizer){p.upgradeUseState=p.upgradeUseState||{};p.upgradeUseState.ManufacturingOptimizer=g.round;g.log.push(p.name+" uses Manufacturing Optimizer to consume one fewer good.")}
