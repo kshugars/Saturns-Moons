@@ -213,7 +213,7 @@ function syncGoodLots(g){
  }
  g.nextGoodId=id;
 }
-function findTransportRoute(g,from,to,maxLinks){
+export function findTransportRoute(g,from,to,maxLinks){
  const cities=g.players.flatMap(p=>p.cities),key=pt=>nodeKey(pt),adj=new Map();
  for(const a of cities)for(const b of cities){if(key(a)===key(b))continue;try{const path=findLinkPath(g,null,a,b);const ak=key(a),bk=key(b);if(!adj.has(ak))adj.set(ak,[]);adj.get(ak).push({to:b,path});}catch{}}
  const queue=[{at:from,paths:[],visited:new Set([key(from)])}];
