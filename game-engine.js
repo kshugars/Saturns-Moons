@@ -5,6 +5,23 @@ export const RESOURCES=["food","water","metal","hydrocarbons","industrial","high
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 export function createGame(boardData,difficulty="medium"){const names=Object.keys(boardData.boards),moon=names[Math.floor(Math.random()*names.length)];return{moon,board:boardData.boards[moon],round:0,phase:"placement",firstPlayer:Math.random()<.5?0:1,activePlayer:null,placementIndex:0,players:[makePlayer("You",true),makePlayer("AI",false)],dicePool:["white","white","green","blue","yellow","red"],rolled:[],chargeDone:false,difficulty,links:[],decks:null,log:[`New two-player game. Randomly selected ${moon}.`]}};
 function makePlayer(name,human){return{name,human,score:0,cities:[],charge:Object.fromEntries(Object.keys(ACTIONS).map(k=>[k,0])),completedActions:[],chargeCubes:10,upgrades:[],hand:[]}}
+
+export function initializeDecks(g,cardData){
+ const colors=["White","Green","Blue","Yellow","Red"];
+ g.decks=Object.fromEntries(colors.map(color=>[color,shuffle(cardData.filter(card=>card.color===color).map(card=>({...card})))]));
+ for(const p of g.players){p.hand=[];for(const color of ["White","White","Green"]){const card=g.decks[color]?.pop();if(card)p.hand.push({...card,charge:0,chargeSteps:[],faceUp:false,activated:false})}}
+ g.log.push("Color decks shuffled; each player receives two white cards and one green card.");
+ return g;
+}
+export function research(g,pi,color){
+ if(!g.decks||!g.decks[color])throw Error("Choose a valid card color.");
+ const card=g.decks[color].pop();
+ if(!card)throw Error(`The ${color} deck is empty; no card can be drawn.`);
+ const drawn={...card,charge:0,chargeSteps:[],faceUp:false,activated:false};
+ g.players[pi].hand.push(drawn);
+ g.log.push(`${g.players[pi].name} researches and draws a ${color} card.`);
+ return drawn;
+}
 export function placementPlayer(g){const order=[g.firstPlayer,1-g.firstPlayer,1-g.firstPlayer,g.firstPlayer];return order[g.placementIndex]}
 export function placeCity(g,playerIndex,row,col){if(g.phase!=="placement")throw Error("Starting placement is complete.");if(g.players.some(p=>p.cities.some(c=>c.row===row&&c.col===col)))throw Error("That space is occupied.");g.players[playerIndex].cities.push({row,col,level:1,goods:{}});g.players[playerIndex].score+=SCORE[1];g.log.push(`${g.players[playerIndex].name} places a level-1 city at ${row},${col} (+1 point).`);g.placementIndex++;if(g.placementIndex===4){g.phase="roll";g.round=1;g.activePlayer=g.firstPlayer;g.log.push("Starting cities placed. Round 1 begins.")}return g}
 export function beginRoll(g,dieNames){if(g.phase!=="roll")throw Error("It is not time to select dice.");if(dieNames.length!==2||dieNames.some(n=>!g.dicePool.includes(n)))throw Error("Select two dice available in the pool.");const pool=[...g.dicePool];for(const n of dieNames)pool.splice(pool.indexOf(n),1);g.dicePool=pool;g.rolled=dieNames.map(d=>({die:d,symbol:DICE[d][Math.floor(Math.random()*6)]}));g.phase="charge";g.chargeDone=false;g.log.push(`Round ${g.round}: ${dieNames.join(" + ")} rolled: ${g.rolled.map(x=>x.symbol).join(", ")}.`);return g}
