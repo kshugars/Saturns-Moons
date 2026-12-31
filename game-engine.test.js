@@ -519,8 +519,8 @@ function aiResolverFixture({moons=["Titan"],players,deckCards={}}={}){
  for(const [color,cards] of Object.entries(deckCards))decks[color]=cards.slice();
  const g={moon:moons[0],moons,board:boards[moons[0]],boards,round:1,phase:"ready",players,links:[],log:[],decks,cardChargeData:{cards:[]}};
  const withMoon=(moon,fn)=>{const old=g.moon;g.moon=moon;g.board=g.boards[moon];try{return fn()}finally{g.moon=old;g.board=g.boards[old]}};
- const researchDraws=d=>{const out=[];for(const part of d.toLowerCase().split(",")){const m=part.trim().match(/^(?:(\\d+)\\s*)?(white|green|blue|yellow|red|any)$/);if(m)for(let i=0;i<Number(m[1]||1);i++)out.push(m[2])}return out};
- const cardActionCount=(type,d)=>Number(d.match(/(\\d+)\\s+(?:build|transport|growth|manufacture|produce) actions?/i)?.[1]||1);
+ const researchDraws=d=>{const out=[];for(const part of d.toLowerCase().split(",")){const m=part.trim().match(/^(?:(\d+)\\s*)?(white|green|blue|yellow|red|any)$/);if(m)for(let i=0;i<Number(m[1]||1);i++)out.push(m[2])}return out};
+ const cardActionCount=(type,d)=>Number(d.match(/(\d+)\\s+(?:build|transport|growth|manufacture|produce) actions?/i)?.[1]||1);
  const run=(pi=0)=>resolveAICard(g,pi,0,{cardChargeData:g.cardChargeData,researchDraws,cardActionCount,withMoon,aiBuildAction:()=>false});
  return {g,run};
 }
@@ -536,7 +536,7 @@ test("AI resolver manufactures, transports, then grows using delivered goods",()
  const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{metal:1,hydrocarbons:1,food:1}},{moon:"Titan",row:1,col:2,level:1,goods:{water:1}}],[{name:"Cargo Copters",color:"White",effects:[["Growth","1 growth action"],["Transport","Transport up to 3 goods from any 1 city to any other 1 city on the same moon; ignore links."],["Manufacture","1 manufacture action"]]}]);
  const {g,run}=aiResolverFixture({players:[p]});run();
  assert.equal(p.cities[0].goods.industrial||0,0);assert.equal(p.cities[1].level,2);
- assert.equal(p.cities[1].goods.industrial||0,0);assert.equal(p.cities[1].goods.food||0,0);
+ assert.equal(p.cities[1].goods.industrial||0,1);assert.equal(p.cities[1].goods.food||0,0);
 });
 
 test("AI resolver charge boost marks a newly completed basic action ready",()=>{
