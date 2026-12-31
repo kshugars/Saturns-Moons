@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {productionAt,produce,manufacture,grow} from "./game-engine.js";
+import {productionAt,produce,manufacture,grow,nextRound} from "./game-engine.js";
 
 const board={rows:2,columns:3,terrain:[["plains","crater","geyser"],["highlands","basin","ice_fields"]],barriers:{horizontal_edges:[{between:["r1c2","r1c3"],type:"river"}],vertical_edges:[{between:["r1c1","r2c1"],type:"mountain"}]},special_spaces:[]};
 const game=(moon="Titan",b=board)=>({moon,board:b,players:[{name:"Player",score:0,cities:[],upgrades:[],hand:[]}],log:[]});
@@ -15,3 +15,7 @@ test("manufacture converts exactly one recipe and geothermal bonus applies",()=>
 test("growth requires distinct goods and awards the level score difference",()=>{const g=game(),c=city(g,1,1,1,{food:1,water:1});assert.equal(grow(g,0,{row:1,col:1},["food","water"]),1);assert.equal(c.level,2);assert.equal(g.players[0].score,1);assert.equal(c.goods.food,0)});
 test("growth rejects duplicate goods without spending anything",()=>{const g=game(),c=city(g,1,1,1,{food:2});assert.throws(()=>grow(g,0,{row:1,col:1},["food","food"]),/different goods/);assert.equal(c.goods.food,2)});
 test("third level city token is required when upgrading from level two",()=>{const g=game();city(g,1,1,2,{food:1,water:1,metal:1});city(g,1,2,3);city(g,2,1,4);assert.throws(()=>grow(g,0,{row:1,col:1},["food","water","metal"]),/physical city token/);assert.equal(g.players[0].cities[0].level,2)});
+
+
+test("game ends after the round when a player reaches 50 points",()=>{const g={phase:"ready",players:[{name:"A",score:50,cities:[{level:6}],completedActions:[],charge:{}},{name:"B",score:42,cities:[{level:5}],completedActions:[],charge:{}}],log:[]};nextRound(g);assert.equal(g.phase,"gameover");assert.equal(g.winner,0);assert.match(g.log.at(-1),/A wins/)});
+test("score ties use highest city levels, then allow a shared victory",()=>{const base={phase:"ready",log:[],players:[{name:"A",score:50,cities:[{level:6}],completedActions:[],charge:{}},{name:"B",score:50,cities:[{level:5}],completedActions:[],charge:{}}]};nextRound(base);assert.equal(base.winner,0);const tied={phase:"ready",log:[],players:[{name:"A",score:50,cities:[{level:5}],completedActions:[],charge:{}},{name:"B",score:50,cities:[{level:5}],completedActions:[],charge:{}}]};nextRound(tied);assert.equal(tied.winner,null)});
