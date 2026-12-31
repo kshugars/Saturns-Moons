@@ -15,8 +15,8 @@ function buildPermissionOptions(pi,a,b){
  const p=game.players[pi], upgrades=p.upgrades||[], desc=resolution?.effectDescription||"";
  const edge=[...(game.board.barriers?.horizontal_edges||[]),...(game.board.barriers?.vertical_edges||[])].find(e=>e.between.includes(`r${a.row}c${a.col}`)&&e.between.includes(`r${b.row}c${b.col}`));
  const type=edge?.type;
- const bridge=upgrades.includes("Bridge Building Drones")||upgrades.includes("Bridge-Laying Vehicle")||resolution?.requiredBuildType==="bridge"||desc.toLowerCase().includes("may build bridges")||desc.toLowerCase().includes("build bridges or tunnels")||desc.toLowerCase().includes("only be used to build bridges or tunnels");
- const tunnel=upgrades.includes("Gripper Tbm")||upgrades.includes("Hydroshield Tbm")||resolution?.requiredBuildType==="tunnel"||desc.toLowerCase().includes("may build tunnels")||desc.toLowerCase().includes("build bridges or tunnels")||desc.toLowerCase().includes("only be used to build bridges or tunnels");
+ const bridge=upgrades.includes("Bridge Building Drones")||resolution?.requiredBuildType==="bridge"||desc.toLowerCase().includes("may build bridges")||desc.toLowerCase().includes("build bridges or tunnels")||desc.toLowerCase().includes("only be used to build bridges or tunnels");
+ const tunnel=upgrades.includes("Gripper Tbm")||resolution?.requiredBuildType==="tunnel"||desc.toLowerCase().includes("may build tunnels")||desc.toLowerCase().includes("build bridges or tunnels")||desc.toLowerCase().includes("only be used to build bridges or tunnels");
  const militaryPatrols=upgrades.includes("Military Patrols");
  if(desc.toLowerCase().includes("only be used to build bridges or tunnels")&&!["river","methane_river","mountain","ice_ridge"].includes(type))throw Error("This Build effect can only build a bridge or tunnel.");
  return {bridge:bridge&&["river","methane_river"].includes(type),tunnel:tunnel&&["mountain","ice_ridge"].includes(type),militaryPatrols};
