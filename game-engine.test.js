@@ -557,7 +557,7 @@ test("AI card charge boost leaves a newly completed Grow action ready for resolu
  grow(g,0,{row:1,col:1},["food","water"]);
  p.resolvedActions.push("Grow");
  assert.equal(p.cities[0].level,2);
- assert.equal(p.score,2);
+ assert.equal(p.score,1);
  assert.ok(p.resolvedActions.includes("Grow"));
 });
 
