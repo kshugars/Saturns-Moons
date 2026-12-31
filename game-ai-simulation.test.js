@@ -1,8 +1,8 @@
 import test from "node:test";
 import {readFileSync} from "node:fs";
 import assert from "node:assert/strict";
-import {orderAIActions,orderAICardEffects,choosePlacement,chooseDice,chargeAI} from "./game-ai.js";
-import {finishCharging,nextRound,produce,manufacture,grow,ACTIONS,findTransportRoute,createGame,initializeDecks,placementPlayer,placeCity,beginRoll} from "./game-engine.js";
+import {orderAIActions,orderAICardEffects,choosePlacement,chooseDice,chargeAI,reconfigureAICharges} from "./game-ai.js";
+import {finishCharging,nextRound,produce,manufacture,grow,ACTIONS,findTransportRoute,reconfigureCharge,createGame,initializeDecks,placementPlayer,placeCity,beginRoll} from "./game-engine.js";
 import {chooseAIProductionCity,chooseAIManufacturingOption,resolveAICardQueue,resolveAIBasicActions,resolveAIBuildAction,resolveAIHandLimit} from "./game-ai-resolver.js";
 
 const board={rows:1,columns:2,terrain:[["plains","highlands"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
@@ -177,7 +177,7 @@ function runFullAIOnlyGame(playerCount,moons,roundLimit=5){
     for(let pi=0;pi<playerCount;pi++)chargeAI(game,pi);
     finishCharging(game);
     for(let step=0;step<playerCount;step++){
-      const pi=(game.firstPlayer+step)%playerCount,p=game.players[pi];
+      const pi=(game.firstPlayer+step)%playerCount,p=game.players[pi];game.activePlayer=pi;reconfigureAICharges(game,pi,cardChargeData);p.turnStarted=true;
       const pending=p.completedActions.filter(a=>!(p.resolvedActions||[]).includes(a));
       resolveAIBasicActions(game,pi,pending,{withMoon,aiBuildAction,completeAction:(player,action)=>{player.resolvedActions=player.resolvedActions||[];player.resolvedActions.push(action)}});
       const cardResult=resolveAICardQueue(game,pi,[...(p.completedCards||[])],{cardChargeData,researchDraws,cardActionCount,withMoon,aiBuildAction});
@@ -204,4 +204,22 @@ test("full AI-only simulations complete multiple rounds at every player count",(
       assert.ok(game.players.every(p=>p.hand.filter(card=>{const def=game.cardChargeData.cards.find(row=>row[0]===card.name);return !def||(card.chargeSteps?.length||0)<def[1]}).length<=4));
     }
   }finally{Math.random=originalRandom}
+});
+
+
+test("charge reconfiguration moves a legal symbol and updates completed actions",()=>{
+  const p={name:"AI",charge:{Produce:5,Manufacture:0,Build:0,Transport:0,Grow:5,Research:0},chargeSymbols:{Produce:["Population","Labor","Population","Labor","Population"],Manufacture:[],Build:[],Transport:[],Grow:["Population","Leadership","Population","Leadership","Population"],Research:[]},hand:[],completedActions:[],completedCards:[],turnStarted:false,turnFinished:false};
+  const g={phase:"ready",activePlayer:0,players:[p],cardChargeData:chargeFixture,log:[]};
+  reconfigureCharge(g,0,{type:"action",index:"Produce",symbolIndex:0},{type:"action",index:"Grow"});
+  assert.equal(p.charge.Produce,4);
+  assert.equal(p.charge.Grow,6);
+  assert.ok(p.completedActions.includes("Grow"));
+  assert.equal(p.chargeSymbols.Produce.length,4);
+});
+test("AI charge reconfiguration completes its highest-priority legal action",()=>{
+  const p={name:"AI",charge:{Produce:1,Manufacture:0,Build:0,Transport:0,Grow:5,Research:0},chargeSymbols:{Produce:["Population"],Manufacture:[],Build:[],Transport:[],Grow:["Leadership","Population","Leadership","Population","Leadership"],Research:[]},hand:[],completedActions:[],completedCards:[],turnStarted:false,turnFinished:false};
+  const g={phase:"ready",activePlayer:0,players:[p],cardChargeData:chargeFixture,log:[]};
+  assert.equal(reconfigureAICharges(g,0,chargeFixture),1);
+  assert.equal(p.charge.Grow,6);
+  assert.ok(p.completedActions.includes("Grow"));
 });
