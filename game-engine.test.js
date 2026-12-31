@@ -58,3 +58,10 @@ test("transport cannot pass through an intermediate city",()=>{
  const g={moon:"Titan",board:b,players:[{name:"P",score:0,cities:[{row:1,col:1,level:1,goods:{food:1}},{row:1,col:3,level:1,goods:{}},{row:1,col:4,level:1,goods:{}}]}],links:[{owner:0,a:{row:1,col:1},b:{row:1,col:2}},{owner:0,a:{row:1,col:2},b:{row:1,col:3}},{owner:0,a:{row:1,col:3},b:{row:1,col:4}}],log:[]};
  assert.throws(()=>findLinkPath(g,0,{row:1,col:1},{row:1,col:4}),/no complete link/);
 });
+
+test("the same transported good cannot revisit a city during one resolution",()=>{
+ const b={rows:1,columns:2,terrain:[["plains","plains"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
+ const g={moon:"Titan",round:2,players:[{name:"P",score:0,cities:[{row:1,col:1,level:1,goods:{food:1}},{row:1,col:2,level:1,goods:{}}]}],links:[{owner:0,a:{row:1,col:1},b:{row:1,col:2}}],log:[]};
+ transport(g,0,{row:1,col:1},{row:1,col:2},"food");
+ assert.throws(()=>transport(g,0,{row:1,col:2},{row:1,col:1},"food"),/already visited/);
+});
