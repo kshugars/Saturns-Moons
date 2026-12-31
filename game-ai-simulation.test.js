@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {orderAIActions,orderAICardEffects} from "./game-ai.js";
 import {finishCharging,nextRound,produce,manufacture,grow,ACTIONS} from "./game-engine.js";
-import {chooseAIProductionCity} from "./game-ai-resolver.js";
+import {chooseAIProductionCity,chooseAIManufacturingOption} from "./game-ai-resolver.js";
 
 const board={rows:1,columns:2,terrain:[["plains","highlands"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
 function makeSimulation(){
@@ -72,4 +72,27 @@ test("AI production selects a city whose output fills a missing resource instead
   const chosen=chooseAIProductionCity(g,0);
   assert.equal(chosen.row,1);
   assert.equal(chosen.col,2);
+});
+
+test("AI basic Manufacture converts available industrial goods into high-tech goods first",()=>{
+  const g={moon:"Titan",round:2,board:{special_spaces:[]},players:[
+    {upgrades:[],upgradeUseState:{},cities:[
+      {moon:"Titan",row:1,col:1,level:2,goods:{metal:2,hydrocarbons:2,industrial:1,hightech:0}}
+    ]}
+  ]};
+  const choice=chooseAIManufacturingOption(g,0);
+  assert.equal(choice.recipe,"hightech");
+  assert.equal(choice.city.row,1);
+  assert.equal(choice.city.col,1);
+});
+test("AI manufacturing chooses a legal high-tech recipe over an industrial recipe in another city",()=>{
+  const g={moon:"Titan",round:2,board:{special_spaces:[]},players:[
+    {upgrades:[],upgradeUseState:{},cities:[
+      {moon:"Titan",row:1,col:1,level:1,goods:{metal:4,hydrocarbons:3}},
+      {moon:"Titan",row:1,col:2,level:2,goods:{industrial:1,hydrocarbons:1}}
+    ]}
+  ]};
+  const choice=chooseAIManufacturingOption(g,0);
+  assert.equal(choice.recipe,"hightech");
+  assert.equal(choice.city.col,2);
 });
