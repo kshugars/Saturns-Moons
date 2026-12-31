@@ -521,7 +521,7 @@ function aiResolverFixture({moons=["Titan"],players,deckCards={}}={}){
  const withMoon=(moon,fn)=>{const old=g.moon;g.moon=moon;g.board=g.boards[moon];try{return fn()}finally{g.moon=old;g.board=g.boards[old]}};
  const researchDraws=d=>{const out=[];for(const part of d.toLowerCase().split(",")){const m=part.trim().match(/^(?:(\d+)\s*)?(white|green|blue|yellow|red|any)$/);if(m)for(let i=0;i<Number(m[1]||1);i++)out.push(m[2])}return out};
  const cardActionCount=(type,d)=>Number(d.match(/(\d+)\s+(?:build|transport|growth|manufacture|produce) actions?/i)?.[1]||1);
- const run=(pi=0)=>resolveAICard(g,pi,0,{cardChargeData:g.cardChargeData,researchDraws,cardActionCount,withMoon,aiBuildAction:()=>false});
+ const run=(pi=0,index=0)=>resolveAICard(g,pi,index,{cardChargeData:g.cardChargeData,researchDraws,cardActionCount,withMoon,aiBuildAction:()=>false});
  return {g,run};
 }
 function aiPlayer(cities=[],hand=[]){return{name:"AI",score:0,cities,hand,upgrades:[],charge:{Produce:0,Manufacture:0,Build:0,Transport:0,Grow:0,Research:0},completedActions:[],completedCards:[]}}
@@ -564,4 +564,17 @@ test("AI resolver Cargo Rocket moves multiple goods between moons through its re
  const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{food:1,metal:1}},{moon:"Rhea",row:1,col:2,level:1,goods:{}}],[{name:"Cargo Rocket",color:"White",effects:[["Transport","Transport up to 2 goods from any 1 city to any other 1 city on a different moon; ignore links."]]}]);
  const {g,run}=aiResolverFixture({moons:["Titan","Rhea"],players:[p]});run();
  assert.deepEqual(p.cities[1].goods,{food:1,metal:1});
+});
+
+test("AI resolver handles multiple completed cards in descending hand-index order",()=>{
+ const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{}}],[
+  {name:"First production",color:"White",effects:[["Produce","1 production action"]]},
+  {name:"Second production",color:"Green",effects:[["Produce","1 production action"]]}
+ ]);
+ p.completedCards=[0,1];
+ const {g,run}=aiResolverFixture({players:[p]});
+ for(const index of [...p.completedCards].sort((a,b)=>b-a))assert.equal(run(0,index),true);
+ assert.equal(p.hand.length,0);
+ assert.equal(p.cities[0].goods.food,4);
+ assert.deepEqual(p.completedCards,[0,1]);
 });
