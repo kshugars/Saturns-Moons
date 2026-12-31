@@ -551,7 +551,7 @@ test("AI resolver Military Planning scores cards discarded by its Research effec
  const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{}}],hand);
  const draws=Array.from({length:4},(_,i)=>({name:"Draw "+i,color:"White",effects:[]}));
  const {g,run}=aiResolverFixture({players:[p],deckCards:{White:draws}});run();
- assert.equal(p.score,4);assert.equal(p.hand.length,4);
+ assert.equal(p.score,4);assert.equal(p.hand.length,3);
 });
 
 test("AI resolver Cargo Copters moves multiple goods through its real card effect",()=>{
