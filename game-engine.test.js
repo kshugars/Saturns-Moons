@@ -425,3 +425,73 @@ test("manufacturing can feed growth without consuming the distinct goods reserve
  assert.equal(c.goods.metal,0);
  assert.equal(c.goods.hydrocarbons,0);
 });
+
+
+test("AI basic-action ordering is stable within equal-priority groups",()=>{
+ const input=["Grow","Build","Research","Produce","Transport","Manufacture","Build","Produce"];
+ assert.deepEqual(orderAIActions(input),["Produce","Produce","Manufacture","Transport","Research","Build","Build","Grow"]);
+});
+
+test("AI basic-action ordering leaves unknown actions last and stable",()=>{
+ assert.deepEqual(orderAIActions(["Mystery A","Grow","Mystery B","Produce"]),["Produce","Grow","Mystery A","Mystery B"]);
+});
+
+test("AI card-effect ordering is stable within each effect type",()=>{
+ const effects=[["Research","first"],["Produce","p1"],["Research","second"],["Growth","g1"],["Produce","p2"]];
+ assert.deepEqual(orderAICardEffects(effects),[["Produce","p1"],["Produce","p2"],["Growth","g1"],["Research","first"],["Research","second"]]);
+});
+
+test("AI ordering helpers do not mutate the original action or effect arrays",()=>{
+ const actions=["Grow","Produce","Build"],effects=[["Research","r"],["Produce","p"]];
+ const actionCopy=actions.slice(),effectCopy=effects.map(x=>x.slice());
+ orderAIActions(actions);orderAICardEffects(effects);
+ assert.deepEqual(actions,actionCopy);assert.deepEqual(effects,effectCopy);
+});
+
+test("growth priority matches the score-table marginal gain at every city level",()=>{
+ assert.deepEqual([0,1,2,3,4,5,6].map(growthPriority),[1,1,3,3,5,8,0]);
+});
+
+test("Cargo Rocket transfers a good across moons and awards the source-city point once",()=>{
+ const b={rows:1,columns:1,terrain:[["wasteland"]]};
+ const g={moon:"Titan",moons:["Titan","Rhea"],boards:{Titan:b,Rhea:b},board:b,round:1,players:[{name:"A",score:0,upgrades:[],cities:[{moon:"Titan",row:1,col:1,goods:{food:1}}]},{name:"B",score:0,upgrades:[],cities:[{moon:"Rhea",row:1,col:1,goods:{}}]}],links:[],log:[]};
+ transportAcrossMoons(g,0,"Titan",{row:1,col:1},"Rhea",{row:1,col:1},"food",{resolutionKey:"rocket-one"});
+ assert.equal(g.players[0].cities[0].goods.food,0);
+ assert.equal(g.players[1].cities[0].goods.food,1);
+ assert.equal(g.players[0].score,1);
+});
+
+test("Cargo Rocket prevents the same good revisiting a moon-city in one card resolution",()=>{
+ const b={rows:1,columns:1,terrain:[["wasteland"]]};
+ const g={moon:"Titan",moons:["Titan","Rhea","Iapetus"],boards:{Titan:b,Rhea:b,Iapetus:b},board:b,round:1,players:[{name:"A",score:0,upgrades:[],cities:[{moon:"Titan",row:1,col:1,goods:{food:1}},{moon:"Iapetus",row:1,col:1,goods:{}}]},{name:"B",score:0,upgrades:[],cities:[{moon:"Rhea",row:1,col:1,goods:{}}]}],links:[],log:[]};
+ transportAcrossMoons(g,0,"Titan",{row:1,col:1},"Rhea",{row:1,col:1},"food",{resolutionKey:"rocket-loop"});
+ assert.throws(()=>transportAcrossMoons(g,0,"Rhea",{row:1,col:1},"Titan",{row:1,col:1},"food",{resolutionKey:"rocket-loop"}),/No eligible good/);
+});
+
+test("Cargo Rocket visit history resets for a later card resolution",()=>{
+ const b={rows:1,columns:1,terrain:[["wasteland"]]};
+ const g={moon:"Titan",moons:["Titan","Rhea"],boards:{Titan:b,Rhea:b},board:b,round:1,players:[{name:"A",score:0,upgrades:[],cities:[{moon:"Titan",row:1,col:1,goods:{food:1}}]},{name:"B",score:0,upgrades:[],cities:[{moon:"Rhea",row:1,col:1,goods:{}}]}],links:[],log:[]};
+ transportAcrossMoons(g,0,"Titan",{row:1,col:1},"Rhea",{row:1,col:1},"food",{resolutionKey:"rocket-card-a"});
+ transportAcrossMoons(g,1,"Rhea",{row:1,col:1},"Titan",{row:1,col:1},"food",{resolutionKey:"rocket-card-b"});
+ assert.equal(g.players[0].cities[0].goods.food,1);
+ assert.equal(g.players[1].cities[0].goods.food||0,0);
+});
+
+test("Cargo Rocket scoring is not repeated when the same good moves again in one card",()=>{
+ const b={rows:1,columns:1,terrain:[["wasteland"]]};
+ const g={moon:"Titan",moons:["Titan","Rhea","Iapetus"],boards:{Titan:b,Rhea:b,Iapetus:b},board:b,round:1,players:[{name:"A",score:0,upgrades:[],cities:[{moon:"Titan",row:1,col:1,goods:{food:1}},{moon:"Iapetus",row:1,col:1,goods:{}}]},{name:"B",score:0,upgrades:[],cities:[{moon:"Rhea",row:1,col:1,goods:{}}]}],links:[],log:[]};
+ transportAcrossMoons(g,0,"Titan",{row:1,col:1},"Rhea",{row:1,col:1},"food",{resolutionKey:"rocket-chain"});
+ transportAcrossMoons(g,1,"Rhea",{row:1,col:1},"Iapetus",{row:1,col:1},"food",{resolutionKey:"rocket-chain"});
+ assert.equal(g.players[0].score,1);
+ assert.equal(g.players[1].cities[0].goods.food||0,0);
+ assert.equal(g.players[0].cities[1].goods.food,1);
+});
+
+test("Cargo Rocket changes good ownership when it arrives in an opponent city",()=>{
+ const b={rows:1,columns:1,terrain:[["wasteland"]]};
+ const g={moon:"Titan",moons:["Titan","Rhea"],boards:{Titan:b,Rhea:b},board:b,round:1,players:[{name:"A",score:0,upgrades:[],cities:[{moon:"Titan",row:1,col:1,goods:{metal:1}}]},{name:"B",score:0,upgrades:[],cities:[{moon:"Rhea",row:1,col:1,goods:{}}]}],links:[],log:[]};
+ transportAcrossMoons(g,0,"Titan",{row:1,col:1},"Rhea",{row:1,col:1},"metal",{resolutionKey:"rocket-owner"});
+ transportAcrossMoons(g,1,"Rhea",{row:1,col:1},"Titan",{row:1,col:1},"metal",{resolutionKey:"rocket-owner-next"});
+ assert.equal(g.players[1].cities[0].goods.metal,0);
+ assert.equal(g.players[0].cities[0].goods.metal,1);
+});
