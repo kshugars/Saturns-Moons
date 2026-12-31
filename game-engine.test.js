@@ -1,3 +1,4 @@
+import {readFileSync} from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {ACTIONS,productionAt,produce,manufacture,grow,nextRound,buildSegment,transport,findLinkPath,finishCharging,initializeDecks,research,assignCardSymbol} from "./game-engine.js";
@@ -98,4 +99,11 @@ test("card charging shares the player's ten-cube limit with basic actions",()=>{
  const g={phase:"charge",rolled:[{symbol:"Ideas"}],players:[{name:"P",charge:{Produce:6,Manufacture:0,Build:0,Transport:0,Grow:0,Research:0},hand:[{name:"Step Card",chargeSteps:[]}]}],log:[]};
  const defs={codes:{I:"Ideas"},cards:[["Step Card",1,"I",["I"]]]};
  assert.throws(()=>assignCardSymbol(g,0,0,0,defs),/All 10 charge cubes/);
+});
+
+test("all 100 cards have a matching complete per-step charge definition",()=>{
+ const cards=JSON.parse(readFileSync(new URL("./cards-data.json",import.meta.url),"utf8"));
+ const charges=JSON.parse(readFileSync(new URL("./card-charge-data.json",import.meta.url),"utf8"));
+ assert.equal(cards.length,100);assert.equal(charges.cards.length,100);
+ for(const card of cards){const def=charges.cards.find(row=>row[0]===card.name);assert.ok(def,`Missing charge data for ${card.name}`);assert.equal(def[3].length,def[1],`Wrong step count for ${card.name}`);for(const step of def[3])assert.ok(step.length>0,`Empty charge step for ${card.name}`)}
 });
