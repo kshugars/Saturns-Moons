@@ -196,8 +196,8 @@ test("full AI-only simulations complete multiple rounds at every player count",(
   try{
     const cases=[[2,["Titan"]],[3,["Rhea","Iapetus"]],[4,["Dione","Tethys"]],[5,["Enceladus","Mimas","Titan"]],[6,["Rhea","Dione","Iapetus"]]];
     for(const[count,moons]of cases){
-      const game=runFullAIOnlyGame(count,moons,5);
-      assert.ok(["roll","gameover"].includes(game.phase));
+      const game=runFullAIOnlyGame(count,moons,60);
+      assert.equal(game.phase,"gameover",`${count}-player AI game did not finish within 60 rounds; scores: ${game.players.map(p=>p.score).join(", ")}`);
       assert.equal(game.players.length,count);
       assert.ok(game.players.every(p=>p.cities.length>=2&&Number.isFinite(p.score)&&p.score>=0));
       assert.ok(game.players.every(p=>p.cities.every(c=>c.level>=1&&c.level<=6)));
