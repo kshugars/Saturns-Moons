@@ -551,6 +551,18 @@ test("AI resolver manufactures, transports, then grows using delivered goods",()
  assert.equal(p.cities[1].goods.industrial||0,1);assert.equal(p.cities[1].goods.food||0,0);
 });
 
+test("AI Strategic Bombing ignores basic actions an opponent already resolved",()=>{
+ const bomber=aiPlayer([],[{name:"Strategic Bombing",color:"Red",effects:[["Special","All other players decrease the charge by 1 on any of their action cards or basic actions"]]}]);
+ const opponent=aiPlayer([],[{name:"Unresolved card",color:"Blue",chargeSteps:["Population","Ideas"]}]);
+ opponent.charge.Build=5;opponent.charge.Grow=5;opponent.resolvedActions=["Build"];
+ const {g,run}=aiResolverFixture({players:[bomber,opponent]});
+ g.cardChargeData={cards:[["Strategic Bombing",5,"I",[]],["Unresolved card",3,"P,I,L",[]]]};
+ run();
+ assert.equal(opponent.charge.Build,5,"resolved Build charge must remain unchanged");
+ assert.equal(opponent.charge.Grow,4,"the pending Grow action should be targeted");
+ assert.equal(opponent.hand[0].chargeSteps.length,2,"a lower-charge card should not be targeted over the pending 5-cube action");
+});
+ 
 test("AI resolver charge boost marks a newly completed basic action ready",()=>{
  const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{}}],[{name:"Mobile Research Lab",color:"White",effects:[["Special","Increase charge by 1 on any of your action cards or basic actions; this can trigger that action to be fully charged and performed"]]}]);
  p.charge.Grow=5;
