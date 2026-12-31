@@ -2,6 +2,7 @@ import {readFileSync} from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {growthPriority,orderAIActions,orderAICardEffects} from "./game-ai.js";
+import {resolveAICard} from "./game-ai-resolver.js";
 import {ACTIONS,productionAt,cityAt,produce,manufacture,grow,nextRound,buildSegment,transport,findLinkPath,finishCharging,initializeDecks,research,assignCardSymbol,assignSymbol,discardCard,downgradeCity,destroySegment,raidGoods,exchangeUpgrade,adjustCharge,chargeSymbols,awardRedCardPoints,manufactureCardEffect,produceCardEffect,transportViaRiver,transportDirect,produceMoonFeature,manufactureRepeated,createGame,transportAcrossMoons,manufactureOnMoon,placementPlayer,placeCity} from "./game-engine.js";
 
 const board={rows:2,columns:3,terrain:[["plains","crater","geyser"],["highlands","basin","ice_fields"]],barriers:{horizontal_edges:[{between:["r1c2","r1c3"],type:"river"}],vertical_edges:[{between:["r1c1","r2c1"],type:"mountain"}]},special_spaces:[]};
@@ -494,4 +495,19 @@ test("Cargo Rocket changes good ownership when it arrives in an opponent city",(
  transportAcrossMoons(g,1,"Rhea",{row:1,col:1},"Titan",{row:1,col:1},"metal",{resolutionKey:"rocket-owner-next"});
  assert.equal(g.players[1].cities[0].goods.metal,0);
  assert.equal(g.players[0].cities[0].goods.metal,1);
+});
+
+
+test("extracted AI card resolver skips an impossible effect and resolves a later legal effect",()=>{
+ const b={rows:2,columns:2,terrain:[["plains","plains"],["plains","plains"]],barriers:{horizontal_edges:[],vertical_edges:[]},special_spaces:[]};
+ const p={name:"AI",score:0,cities:[{row:1,col:1,level:1,goods:{},moon:"Titan"}],upgrades:[],hand:[],charge:{}};
+ const g={moon:"Titan",board:b,boards:{Titan:b},moons:["Titan"],round:1,players:[p],links:[],log:[],decks:{White:[],Green:[],Blue:[],Yellow:[],Red:[]}};
+ p.hand=[{name:"Resolver regression",effects:[["Manufacture","1 manufacture action"],["Produce","1 production action"]]}];
+ const withMoon=(moon,fn)=>{const old=g.moon;g.moon=moon;g.board=g.boards[moon];try{return fn()}finally{g.moon=old;g.board=g.boards[old]}};
+ const researchDraws=()=>[];
+ const cardActionCount=()=>1;
+ const ok=resolveAICard(g,0,0,{cardChargeData:{cards:[]},researchDraws,cardActionCount,withMoon,aiBuildAction:()=>false});
+ assert.equal(ok,true);
+ assert.equal(p.cities[0].goods.food,2);
+ assert.equal(p.hand.length,0);
 });
