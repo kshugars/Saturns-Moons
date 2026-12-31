@@ -1,7 +1,7 @@
 import {readFileSync} from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import {ACTIONS,productionAt,produce,manufacture,grow,nextRound,buildSegment,transport,findLinkPath,finishCharging,initializeDecks,research,assignCardSymbol,assignSymbol,discardCard,downgradeCity,destroySegment,raidGoods,exchangeUpgrade,adjustCharge} from "./game-engine.js";
+import {ACTIONS,productionAt,produce,manufacture,grow,nextRound,buildSegment,transport,findLinkPath,finishCharging,initializeDecks,research,assignCardSymbol,assignSymbol,discardCard,downgradeCity,destroySegment,raidGoods,exchangeUpgrade,adjustCharge,chargeSymbols} from "./game-engine.js";
 
 const board={rows:2,columns:3,terrain:[["plains","crater","geyser"],["highlands","basin","ice_fields"]],barriers:{horizontal_edges:[{between:["r1c2","r1c3"],type:"river"}],vertical_edges:[{between:["r1c1","r2c1"],type:"mountain"}]},special_spaces:[]};
 const game=(moon="Titan",b=board)=>({moon,board:b,players:[{name:"Player",score:0,cities:[],upgrades:[],hand:[]}],log:[]});
@@ -177,3 +177,6 @@ test("bonus charge can complete actions and cards, and charge reduction removes 
  assert.equal(adjustCharge(g,0,"card",0,-1),1);
  assert.deepEqual(g.players[0].completedCards,[]);
 });
+
+test("symbol conversion upgrades enable their stated alternate charge symbols",()=>{const p={upgrades:["Research Institute","Environmental Studies","Mercenaries","Military Academy"]};assert.deepEqual(chargeSymbols(p,"Population"),["Population","Ideas"]);assert.deepEqual(chargeSymbols(p,"Ideas"),["Ideas","Nature","Command"]);assert.deepEqual(chargeSymbols(p,"Money"),["Money","Equipment","Weapons"]);assert.deepEqual(chargeSymbols({upgrades:["Technical Training Center","Employment Center"]},"Ideas"),["Ideas","Labor"]);assert.deepEqual(chargeSymbols({upgrades:["Business School","Immigration Center"]},"Money"),["Money","Leadership","Population"]);assert.deepEqual(chargeSymbols({upgrades:["Labor Assistants"]},"Labor"),["Labor","Science"]);assert.deepEqual(chargeSymbols({upgrades:["Industrial Control Center"]},"Leadership"),["Leadership","Industry"])});
+test("converted symbols can charge a basic action and a card",()=>{const g={phase:"charge",players:[{upgrades:["Research Institute"],charge:Object.fromEntries(Object.keys(ACTIONS).map(k=>[k,0])),hand:[{name:"Research Computer",chargeSteps:[]}]}],rolled:[{symbol:"Population"}]};assert.equal(assignSymbol(g,0,0,"Manufacture").players[0].charge.Manufacture,1);const g2={phase:"charge",players:[{upgrades:["Research Institute"],charge:Object.fromEntries(Object.keys(ACTIONS).map(k=>[k,0])),hand:[{name:"Research Computer",chargeSteps:[]}]}],rolled:[{symbol:"Population"}]};const data=JSON.parse(readFileSync(new URL("./card-charge-data.json",import.meta.url),"utf8"));assert.equal(assignCardSymbol(g2,0,0,0,data),1)});
