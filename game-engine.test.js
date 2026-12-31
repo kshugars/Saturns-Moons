@@ -519,8 +519,8 @@ function aiResolverFixture({moons=["Titan"],players,deckCards={}}={}){
  for(const [color,cards] of Object.entries(deckCards))decks[color]=cards.slice();
  const g={moon:moons[0],moons,board:boards[moons[0]],boards,round:1,phase:"ready",players,links:[],log:[],decks,cardChargeData:{cards:[]}};
  const withMoon=(moon,fn)=>{const old=g.moon;g.moon=moon;g.board=g.boards[moon];try{return fn()}finally{g.moon=old;g.board=g.boards[old]}};
- const researchDraws=d=>{const out=[];for(const part of d.toLowerCase().split(",")){const m=part.trim().match(/^(?:(\d+)\\s*)?(white|green|blue|yellow|red|any)$/);if(m)for(let i=0;i<Number(m[1]||1);i++)out.push(m[2])}return out};
- const cardActionCount=(type,d)=>Number(d.match(/(\d+)\\s+(?:build|transport|growth|manufacture|produce) actions?/i)?.[1]||1);
+ const researchDraws=d=>{const out=[];for(const part of d.toLowerCase().split(",")){const m=part.trim().match(/^(?:(\d+)\s*)?(white|green|blue|yellow|red|any)$/);if(m)for(let i=0;i<Number(m[1]||1);i++)out.push(m[2])}return out};
+ const cardActionCount=(type,d)=>Number(d.match(/(\d+)\s+(?:build|transport|growth|manufacture|produce) actions?/i)?.[1]||1);
  const run=(pi=0)=>resolveAICard(g,pi,0,{cardChargeData:g.cardChargeData,researchDraws,cardActionCount,withMoon,aiBuildAction:()=>false});
  return {g,run};
 }
