@@ -1,0 +1,17 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {productionAt,produce,manufacture,grow} from "./game-engine.js";
+
+const board={rows:2,columns:3,terrain:[["plains","crater","geyser"],["highlands","basin","ice_fields"]],barriers:{horizontal_edges:[{between:["r1c2","r1c3"],type:"river"}],vertical_edges:[{between:["r1c1","r2c1"],type:"mountain"}]},special_spaces:[]};
+const game=(moon="Titan",b=board)=>({moon,board:b,players:[{name:"Player",score:0,cities:[],upgrades:[],hand:[]}],log:[]});
+function city(g,row,col,level=1,goods={}){const c={row,col,level,goods};g.players[0].cities.push(c);return c}
+
+test("plain production and adjacent mountain bonus are both counted",()=>{assert.deepEqual(productionAt(board,1,1),{food:2,water:0,metal:1,hydrocarbons:0})});
+test("crater reduction applies to crater's selected resource, not an adjacent bonus",()=>{assert.deepEqual(productionAt(board,1,2,"highlands"),{food:0,water:1,metal:1,hydrocarbons:0})});
+test("geyser can be assigned to ice fields",()=>{assert.deepEqual(productionAt(board,1,3,"highlands","ice_fields"),{food:0,water:2,metal:0,hydrocarbons:0})});
+test("produce adds goods to the selected city only",()=>{const g=game();const a=city(g,1,1),b=city(g,2,2);produce(g,0,{row:1,col:1});assert.equal(a.goods.food,2);assert.equal(a.goods.metal,1);assert.deepEqual(b.goods,{})});
+test("manufacture is all-or-nothing when ingredients are missing",()=>{const g=game(),c=city(g,2,2,1,{metal:1});assert.throws(()=>manufacture(g,0,{row:2,col:2},"industrial"),/Not enough goods/);assert.equal(c.goods.metal,1)});
+test("manufacture converts exactly one recipe and geothermal bonus applies",()=>{const b={...board,special_spaces:[{feature:"geothermal_zone",cells:[[2,2]]}]};const g=game("Enceladus",b),c=city(g,2,2,1,{metal:1,hydrocarbons:2});assert.equal(manufacture(g,0,{row:2,col:2},"industrial"),2);assert.equal(c.goods.metal,0);assert.equal(c.goods.hydrocarbons,1);assert.equal(c.goods.industrial,2)});
+test("growth requires distinct goods and awards the level score difference",()=>{const g=game(),c=city(g,1,1,1,{food:1,water:1});assert.equal(grow(g,0,{row:1,col:1},["food","water"]),1);assert.equal(c.level,2);assert.equal(g.players[0].score,1);assert.equal(c.goods.food,0)});
+test("growth rejects duplicate goods without spending anything",()=>{const g=game(),c=city(g,1,1,1,{food:2});assert.throws(()=>grow(g,0,{row:1,col:1},["food","food"]),/different goods/);assert.equal(c.goods.food,2)});
+test("third level city token is required when upgrading from level two",()=>{const g=game();city(g,1,1,2,{food:1,water:1,metal:1});city(g,1,2,3);city(g,2,1,4);assert.throws(()=>grow(g,0,{row:1,col:1},["food","water","metal"]),/physical city token/);assert.equal(g.players[0].cities[0].level,2)});
