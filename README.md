@@ -16,7 +16,7 @@ Implemented in the current prototype:
 - Link geometry checks, chasm blocking, bridge/tunnel permissions, and Military Patrols same-edge overlap.
 - Card charging from the exact per-step definitions for all 100 cards.
 - Research draws, upgrade acquisition/storage, and supported card effects.
-- Symbol-conversion upgrades, Engineering Lab's once-per-round Research color override, production bonuses, Manufacturing Optimizer, High-Speed Cargo Vehicle, and extra Build segments from construction upgrades.
+- Passive upgrades including symbol conversions, Engineering Lab, production bonuses, Manufacturing Optimizer, High-Speed Cargo Vehicle, construction bonuses, Androids, Salvage Bots, Smart Cargo Scanner, and Defensive Missiles.
 - Several special effects, including charge changes, city downgrades, segment destruction, goods raids, Espionage, Defensive Missiles, Smart Cargo Scanner, and Military Planning.
 - Transport visit tracking within each card resolution, with the restriction resetting between cards.
 - Basic AI charging and simplified AI execution for supported effects.
