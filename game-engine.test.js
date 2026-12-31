@@ -576,5 +576,5 @@ test("AI resolver handles multiple completed cards in descending hand-index orde
  for(const index of [...p.completedCards].sort((a,b)=>b-a))assert.equal(run(0,index),true);
  assert.equal(p.hand.length,0);
  assert.equal(p.cities[0].goods.food,4);
- assert.deepEqual(p.completedCards,[0,1]);
+ assert.deepEqual(p.completedCards,[]);
 });
