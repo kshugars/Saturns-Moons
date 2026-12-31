@@ -96,14 +96,14 @@ export function reconfigureCharge(g,playerIndex,source,target){
  if(!source||!target||source.type===target.type&&source.index===target.index)throw Error("Choose different source and destination charges.");
  const sourceCard=source.type==="card"?p.hand[source.index]:null,targetCard=target.type==="card"?p.hand[target.index]:null;
  let symbol;
- if(source.type==="action"){if(!ACTIONS[source.index]||(p.charge[source.index]||0)<=0)throw Error("The source action has no charge to move.");symbol=p.chargeSymbols?.[source.index]?.at(-1);if(!symbol)throw Error("The source action's charge symbol is unavailable.");}
+ let sourceSymbolIndex=-1;if(source.type==="action"){const symbols=p.chargeSymbols?.[source.index]||[];if(!ACTIONS[source.index]||(p.charge[source.index]||0)<=0||!symbols.length)throw Error("The source action has no charge to move.");sourceSymbolIndex=source.symbolIndex??symbols.length-1;if(sourceSymbolIndex<0||sourceSymbolIndex>=symbols.length)throw Error("Choose an available source symbol.");symbol=symbols[sourceSymbolIndex];}
  else if(source.type==="card"){if(!sourceCard||!(sourceCard.chargeSteps?.length))throw Error("The source card has no charge to move.");symbol=sourceCard.chargeSteps.at(-1);}
  else throw Error("Choose a valid source charge.");
  let targetSymbol=symbol;
  if(target.type==="action"){const def=ACTIONS[target.index];if(!def||(p.charge[target.index]||0)>=def.charge)throw Error("The destination action is full or invalid.");if(symbol!=="Bonus"&&!chargeSymbols(p,symbol).some(s=>def.symbols.includes(s)))throw Error("That charge symbol cannot be used for the destination action.");}
  else if(target.type==="card"){if(!targetCard)throw Error("Choose a valid destination card.");const def=g.cardChargeData?.cards?.find(row=>row[0]===targetCard.name),step=targetCard.chargeSteps?.length||0,allowed=def?.[3]?.[step]||"";if(!def||step>=def[1])throw Error("The destination card is full or has no charge definition.");const effective=symbol==="Bonus"?Object.values(g.cardChargeData.codes):chargeSymbols(p,symbol);const code=Object.entries(g.cardChargeData.codes).find(([code,value])=>allowed.includes(code)&&effective.includes(value))?.[0];if(!code)throw Error("That charge symbol cannot be used for the destination card.");targetSymbol=g.cardChargeData.codes[code];}
  else throw Error("Choose a valid destination charge.");
- if(source.type==="action"){p.charge[source.index]--;p.chargeSymbols[source.index].pop();}
+ if(source.type==="action"){p.charge[source.index]--;p.chargeSymbols[source.index].splice(sourceSymbolIndex,1);}
  else{sourceCard.chargeSteps.pop();sourceCard.faceUp=sourceCard.chargeSteps.length>0;}
  if(target.type==="action"){p.charge[target.index]=(p.charge[target.index]||0)+1;p.chargeSymbols=p.chargeSymbols||Object.fromEntries(Object.keys(ACTIONS).map(k=>[k,[]]));p.chargeSymbols[target.index]=p.chargeSymbols[target.index]||[];p.chargeSymbols[target.index].push(targetSymbol);}
  else{targetCard.chargeSteps=targetCard.chargeSteps||[];targetCard.chargeSteps.push(targetSymbol);targetCard.faceUp=true;}
