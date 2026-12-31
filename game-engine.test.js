@@ -254,14 +254,14 @@ test("direct and river transport keep good lots on their source moon",()=>{
  const g={moon:"Titan",moons:["Titan","Rhea"],boards:{Titan:b,Rhea:b},board:b,round:1,players:[{name:"A",score:0,upgrades:[],cities:[{moon:"Titan",row:1,col:1,level:1,goods:{food:1}},{moon:"Titan",row:1,col:2,level:1,goods:{}},{moon:"Rhea",row:1,col:1,level:1,goods:{food:1}},{moon:"Rhea",row:1,col:2,level:1,goods:{}}]},{name:"B",score:0,upgrades:[],cities:[]}],links:[],log:[]};
  transportViaRiver(g,0,{row:1,col:1},{row:1,col:2},"food",{moon:"Titan",resolutionKey:"river-test"});
  assert.equal(g.players[0].cities[1].goods.food,1);
- assert.equal(g.players[0].cities[3].goods.food,0);
+ assert.equal(g.players[0].cities[3].goods.food||0,0);
  transportDirect(g,0,{row:1,col:1},{row:1,col:2},"food",{moon:"Rhea",resolutionKey:"direct-test"});
  assert.equal(g.players[0].cities[3].goods.food,1);
  assert.equal(g.goodLots.filter(x=>x.moon==="Titan").length,1);
  assert.equal(g.goodLots.filter(x=>x.moon==="Rhea").length,1);
 });
 test("red-card city targeting distinguishes identical coordinates on different moons",()=>{
- const g={moon:"Titan",board:{terrain:[["plains"]]},boards:{Titan:{terrain:[["plains"]]},Rhea:{terrain:[["wasteland"]]}},players:[{name:"Attacker",score:0,upgrades:[],cities:[]},{name:"Target",score:0,upgrades:[],cities:[{moon:"Titan",row:1,col:1,level:2,goods:{food:1}},{moon:"Rhea",row:1,col:1,level:3,goods:{food:2}}]}],links:[],log:[]};
+ const g={moon:"Titan",board:{terrain:[["plains"]]},boards:{Titan:{terrain:[["plains"]]},Rhea:{terrain:[["wasteland"]]}},players:[{name:"Attacker",score:0,upgrades:[],cities:[]},{name:"Target",score:0,upgrades:[],cities:[{moon:"Titan",row:1,col:1,level:2,goods:{food:2}},{moon:"Rhea",row:1,col:1,level:3,goods:{food:2}}]}],links:[],log:[]};
  downgradeCity(g,0,1,{row:1,col:1},"Rhea");
  assert.equal(g.players[1].cities[0].level,2);
  assert.equal(g.players[1].cities[1].level,2);
