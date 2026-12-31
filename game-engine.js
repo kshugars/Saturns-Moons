@@ -35,20 +35,23 @@ export function chargeSymbols(player,symbol){
  for(const name of upgrades)for(const pair of conversions[name]||[])if(symbol===pair[0]&&!out.includes(pair[1]))out.push(pair[1]);
  return out;
 }
-export function assignSymbol(g,playerIndex,rollIndex,action){if(g.phase!=="charge")throw Error("Charging is not active.");const p=g.players[playerIndex],roll=g.rolled[rollIndex];if(!roll)throw Error("Invalid die result.");roll.usedBy=roll.usedBy||[];if(roll.usedBy.includes(playerIndex))throw Error("You already assigned this die result.");const def=ACTIONS[action];if(!def||!chargeSymbols(p,roll.symbol).some(s=>def.symbols.includes(s)))throw Error("That symbol cannot charge this action.");if(p.charge[action]>=def.charge)throw Error("That action is already fully charged.");const used=Object.values(p.charge).reduce((a,b)=>a+b,0)+(p.hand||[]).reduce((n,x)=>n+(x.chargeSteps?.length||0),0);if(used>=10)throw Error("All 10 charge cubes are allocated.");p.charge[action]++;roll.usedBy.push(playerIndex);g.log.push(`${p.name} assigns ${roll.symbol} to ${action} (${p.charge[action]}/${def.charge}).`);return g}
+function rollUseCount(roll,playerIndex){return roll.usesBy?.[playerIndex]??((roll.usedBy||[]).includes(playerIndex)?1:0)}
+function rollUseLimit(player,roll){return (player.upgrades||[]).includes("Androids")&&roll.symbol==="Population"?2:1}
+function markRollUse(roll,playerIndex){roll.usesBy=roll.usesBy||{};roll.usesBy[playerIndex]=rollUseCount(roll,playerIndex)+1;roll.usedBy=roll.usedBy||[];if(!roll.usedBy.includes(playerIndex))roll.usedBy.push(playerIndex)}
+export function assignSymbol(g,playerIndex,rollIndex,action){if(g.phase!=="charge")throw Error("Charging is not active.");const p=g.players[playerIndex],roll=g.rolled[rollIndex];if(!roll)throw Error("Invalid die result.");roll.usedBy=roll.usedBy||[];if(rollUseCount(roll,playerIndex)>=rollUseLimit(p,roll))throw Error("You have used this die result the maximum number of times.");const def=ACTIONS[action];if(!def||!chargeSymbols(p,roll.symbol).some(s=>def.symbols.includes(s)))throw Error("That symbol cannot charge this action.");if(p.charge[action]>=def.charge)throw Error("That action is already fully charged.");const used=Object.values(p.charge).reduce((a,b)=>a+b,0)+(p.hand||[]).reduce((n,x)=>n+(x.chargeSteps?.length||0),0);if(used>=10)throw Error("All 10 charge cubes are allocated.");p.charge[action]++;markRollUse(roll,playerIndex);g.log.push(`${p.name} assigns ${roll.symbol} to ${action} (${p.charge[action]}/${def.charge}).`);return g}
 
 export function assignCardSymbol(g,playerIndex,rollIndex,handIndex,chargeData){
  if(g.phase!=="charge")throw Error("Charging is not active.");
  const p=g.players[playerIndex],roll=g.rolled[rollIndex],card=p.hand[handIndex];
  if(!roll||!card)throw Error("Invalid die result or card.");
- roll.usedBy=roll.usedBy||[];if(roll.usedBy.includes(playerIndex))throw Error("You already assigned this die result.");
+ roll.usedBy=roll.usedBy||[];if(rollUseCount(roll,playerIndex)>=rollUseLimit(p,roll))throw Error("You have used this die result the maximum number of times.");
  const def=chargeData.cards.find(row=>row[0]===card.name);if(!def)throw Error("No charge definition exists for this card.");
  const step=card.chargeSteps?.length||0,allowed=def[3][step]||"";
  const effective=chargeSymbols(p,roll.symbol);const code=Object.entries(chargeData.codes).find(([c,symbol])=>effective.includes(symbol)&&allowed.includes(c))?.[0];
  if(!code||!allowed.includes(code))throw Error("That symbol cannot charge the next step of this card.");
  const used=Object.values(p.charge).reduce((a,b)=>a+b,0)+(p.hand||[]).reduce((n,x)=>n+(x.chargeSteps?.length||0),0);
  if(used>=10)throw Error("All 10 charge cubes are allocated.");
- card.chargeSteps=card.chargeSteps||[];card.chargeSteps.push(roll.symbol);card.faceUp=true;roll.usedBy.push(playerIndex);
+ card.chargeSteps=card.chargeSteps||[];card.chargeSteps.push(roll.symbol);card.faceUp=true;markRollUse(roll,playerIndex);
  g.log.push(`${p.name} assigns ${roll.symbol} to ${card.name} (${card.chargeSteps.length}/${def[1]}).`);
  return card.chargeSteps.length;
 }
