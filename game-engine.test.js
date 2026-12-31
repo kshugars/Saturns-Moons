@@ -597,6 +597,23 @@ test("AI card queue resolves multiple cards in descending hand-index order",()=>
  assert.deepEqual(result.blocked,[]);assert.deepEqual(result.pendingActions,[]);assert.equal(p.hand.length,0);assert.equal(p.cities[0].goods.food,4);assert.equal(result.resolved.length,2);
 });
 
+test("AI research discards preserve other fully charged cards for activation",()=>{
+ const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{}}],[
+  {name:"Research card",color:"White",effects:[["Research","1 any"]]},
+  {name:"Fully charged card",color:"Green",effects:[["Produce","1 production action"]]},
+  {name:"Uncharged A",color:"White",effects:[],chargeSteps:[]},
+  {name:"Uncharged B",color:"White",effects:[],chargeSteps:[]}
+ ]);
+ p.completedCards=[0,1];
+ const {g}=aiResolverFixture({players:[p],deckCards:{White:[{name:"New research card",color:"White",effects:[]}]}});
+ const result=resolveAICard(g,0,0,{cardChargeData:g.cardChargeData,researchDraws:()=>["any"],cardActionCount:()=>1,withMoon:(moon,fn)=>fn(),aiBuildAction:()=>false});
+ assert.equal(result,true);
+ assert.ok(p.hand.some(card=>card.name==="Fully charged card"));
+ assert.equal(p.completedCards.length,1);
+ assert.equal(p.completedCards[0],0);
+ assert.equal(p.hand.length,4);
+});
+
 test("AI resolver Military Planning scores cards discarded by its Research effect",()=>{
  const hand=[{name:"Military Planning",color:"Red",effects:[["Special","Score 1 point for each card discarded from the Research action on this card"],["Research","4 any"]]},...Array.from({length:3},(_,i)=>({name:"Weak "+i,color:"White",effects:[],chargeSteps:[]}))];
  const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{}}],hand);
