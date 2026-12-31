@@ -69,7 +69,7 @@ export function adjustCharge(g,playerIndex,targetType,targetIndex,delta){
  const p=g.players[playerIndex];if(!p||![-1,1].includes(delta))throw Error("Invalid charge adjustment.");
  if(targetType==="action"){
   const def=ACTIONS[targetIndex];if(!def)throw Error("Choose a valid basic action.");
-  const before=p.charge[targetIndex]||0,next=Math.max(0,Math.min(def.charge,before+delta));
+  const before=p.charge[targetIndex]||0;if(delta>0&&before===0){const used=Object.values(p.charge).filter(n=>n>0).length+(p.hand||[]).filter(card=>(card.chargeSteps?.length||0)>0).length;if(used>=10)throw Error("All 10 charge cubes are allocated.");}const next=Math.max(0,Math.min(def.charge,before+delta));
   if(next===before)throw Error("That action has no charge to remove or room to add.");
   p.charge[targetIndex]=next;
   if(g.phase==="ready"){p.completedActions=p.completedActions||[];if(next>=def.charge&&!p.completedActions.includes(targetIndex))p.completedActions.push(targetIndex);if(next<def.charge)p.completedActions=p.completedActions.filter(x=>x!==targetIndex)}
@@ -79,7 +79,7 @@ export function adjustCharge(g,playerIndex,targetType,targetIndex,delta){
  if(targetType==="card"){
   const card=p.hand[targetIndex];if(!card)throw Error("Choose a card in that player's hand.");
   const def=g.cardChargeData?.cards?.find(row=>row[0]===card.name);if(!def)throw Error("No charge definition exists for this card.");
-  const before=card.chargeSteps?.length||0,next=Math.max(0,Math.min(def[1],before+delta));
+  const before=card.chargeSteps?.length||0;if(delta>0&&before===0){const used=Object.values(p.charge).filter(n=>n>0).length+(p.hand||[]).filter(item=>(item.chargeSteps?.length||0)>0).length;if(used>=10)throw Error("All 10 charge cubes are allocated.");}const next=Math.max(0,Math.min(def[1],before+delta));
   if(next===before)throw Error("That card has no charge to remove or room to add.");
   card.chargeSteps=card.chargeSteps||[];if(delta>0){const allowed=def[3][before]||"",symbol=Object.entries(g.cardChargeData.codes).find(([code])=>allowed.includes(code))?.[1];if(!symbol)throw Error("No legal symbol is defined for the next card charge step.");card.chargeSteps.push(symbol);card.faceUp=true}else card.chargeSteps.pop();
   if(g.phase==="ready"){p.completedCards=p.completedCards||[];if(next>=def[1]&&!p.completedCards.includes(targetIndex))p.completedCards.push(targetIndex);if(next<def[1])p.completedCards=p.completedCards.filter(x=>x!==targetIndex)}
