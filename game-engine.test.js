@@ -327,3 +327,22 @@ test("moon-scoped manufacturing restores the prior board and moon when its opera
  assert.equal(g.moon,"Titan");
  assert.equal(g.board,titan);
 });
+
+test("Salvage Bots awards metal using each city's own moon terrain",()=>{
+ const titan={rows:1,columns:2,terrain:[["wasteland","plains"]]};
+ const rhea={rows:1,columns:2,terrain:[["plains","wasteland"]]};
+ const g={moon:"Titan",board:titan,moons:["Titan","Rhea"],boards:{Titan:titan,Rhea:rhea},players:[{name:"P",score:0,upgrades:["Salvage Bots"],cities:[{moon:"Titan",row:1,col:1,goods:{}},{moon:"Titan",row:1,col:2,goods:{}},{moon:"Rhea",row:1,col:1,goods:{}},{moon:"Rhea",row:1,col:2,goods:{}}]}],log:[]};
+ awardRedCardPoints(g,0,2);
+ assert.equal(g.players[0].cities[0].goods.metal,1);
+ assert.equal(g.players[0].cities[1].goods.metal||0,0);
+ assert.equal(g.players[0].cities[2].goods.metal||0,0);
+ assert.equal(g.players[0].cities[3].goods.metal,1);
+ assert.equal(g.players[0].score,2);
+});
+
+test("city token limits remain player-wide across all selected moons",()=>{
+ const g={moon:"Titan",players:[{name:"P",score:0,cities:[{moon:"Titan",row:1,col:1,level:3,goods:{}},{moon:"Rhea",row:1,col:1,level:3,goods:{}},{moon:"Iapetus",row:1,col:1,level:2,goods:{food:1,water:1,metal:1}}]}],log:[]};
+ assert.throws(()=>grow(g,0,{row:1,col:1},["food","water","metal"]),/No physical city token/);
+ assert.equal(g.players[0].cities[2].level,2);
+ assert.equal(g.players[0].cities[2].goods.food,1);
+});
