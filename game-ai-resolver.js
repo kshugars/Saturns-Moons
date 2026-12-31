@@ -1,10 +1,53 @@
-import{ACTIONS,research,discardCard,downgradeCity,destroySegment,raidGoods,exchangeUpgrade,adjustCharge,awardRedCardPoints,grow,transportDirect,transportAcrossMoons,transportViaRiver,transport,findTransportRoute,manufacture,produceCardEffect,produceMoonFeature,manufactureCardEffect,manufactureOnMoon,manufactureRepeated,produce,productionAt}from"./game-engine.js";
+import{ACTIONS,research,discardCard,downgradeCity,destroySegment,raidGoods,exchangeUpgrade,adjustCharge,awardRedCardPoints,grow,buildSegment,transportDirect,transportAcrossMoons,transportViaRiver,transport,findTransportRoute,manufacture,produceCardEffect,produceMoonFeature,manufactureCardEffect,manufactureOnMoon,manufactureRepeated,produce,productionAt}from"./game-engine.js";
 import{growthPriority,orderAIActions,orderAICardEffects}from"./game-ai.js";
 export function chooseAIProductionCity(game,pi){const p=game.players[pi],upgradeFor={food:"Advanced Agricultural Research",water:"Fiber Composite Pipes",metal:"Advanced Metallurgy",hydrocarbons:"Advanced Geology"};let best=null;for(const city of p.cities){const moon=city.moon||game.moon,board=game.boards?.[moon]||game.board;let made;try{made=productionAt(board,city.row,city.col)}catch{continue}let value=0;for(const[resource,count]of Object.entries(made)){if(!count)continue;const stock=city.goods?.[resource]||0;value+=count*(stock===0?5:stock===1?3:stock===2?2:stock<5?1:0.35);const upgrade=upgradeFor[resource],key=upgrade+":"+moon+":"+city.row+":"+city.col;if((p.upgrades||[]).includes(upgrade)&&p.upgradeUseState?.[key]!==game.round)value+=2}const distinct=Object.values(city.goods||{}).filter(n=>n>0).length;value+=Math.max(0,city.level+1-distinct)*0.25;if(!best||value>best.value)best={city,value}}return best?.city||null}
 function canPayManufacturingCosts(game,player,city,costs){const needed={};for(const resource of costs)needed[resource]=(needed[resource]||0)+1;const missing=Object.entries(needed).reduce((n,[resource,count])=>n+Math.max(0,count-(city.goods?.[resource]||0)),0);const optimizerReady=(player.upgrades||[]).includes("Manufacturing Optimizer")&&player.upgradeUseState?.ManufacturingOptimizer!==game.round;return missing===0||(missing===1&&optimizerReady)}
 function canManufactureRecipe(game,player,city,recipe){return canPayManufacturingCosts(game,player,city,recipe==="industrial"?["metal","hydrocarbons"]:["industrial","hydrocarbons"])}
 export function chooseAIManufacturingOption(game,pi){const p=game.players[pi];let best=null;for(const city of p.cities){for(const recipe of ["hightech","industrial"]){if(!canManufactureRecipe(game,p,city,recipe))continue;const ingredients=recipe==="hightech"?["industrial","hydrocarbons"]:["metal","hydrocarbons"],surplus=ingredients.reduce((n,k)=>n+Math.max(0,(city.goods?.[k]||0)-1),0),geothermal=(city.moon||game.moon)==="Enceladus"&&(game.boards?.Enceladus?.special_spaces||game.board.special_spaces||[]).some(x=>x.feature==="geothermal_zone"&&x.cells.some(([r,c])=>r===city.row&&c===city.col));const value=(recipe==="hightech"?10:5)+surplus*0.5+(geothermal?1:0);if(!best||value>best.value)best={city,recipe,value}}}return best}
 
+export function resolveAIBuildAction(game,pi,description="",withMoon,required=null){
+ const p=game.players[pi],text=String(description||"").toLowerCase(),military=(p.upgrades||[]).includes("Military Patrols"),onlySpecial=text.includes("only be used to build bridges or tunnels"),bridgeAllowed=military||(p.upgrades||[]).includes("Bridge Building Drones")||text.includes("may build bridges")||text.includes("build bridges or tunnels")||onlySpecial||required==="bridge",tunnelAllowed=(p.upgrades||[]).includes("Gripper Tbm")||text.includes("may build tunnels")||text.includes("build bridges or tunnels")||onlySpecial||required==="tunnel";
+ const run=withMoon||((moon,fn)=>{const previous=game.moon;game.moon=moon;game.board=game.boards?.[moon]||game.board;try{return fn()}finally{game.moon=previous;game.board=game.boards?.[previous]||game.board}});
+ const key=pt=>"r"+pt.row+"c"+pt.col;
+ for(const moon of game.moons||[game.moon]){
+  const board=game.boards?.[moon]||game.board,players=game.players,own=p.cities.filter(c=>(c.moon||moon)===moon);
+  if(!own.length)continue;
+  const edgeMap=new Map();for(const e of [...(board.barriers?.horizontal_edges||[]),...(board.barriers?.vertical_edges||[])])edgeMap.set([e.between[0],e.between[1]].sort().join("|"),e);
+  const existing=game.links.filter(s=>(s.moon||moon)===moon);
+  const ownEdges=new Set(existing.filter(s=>s.owner===pi).map(s=>[key(s.a),key(s.b)].sort().join("|")));
+  const opponentEdges=new Set(existing.filter(s=>s.owner!==pi).map(s=>[key(s.a),key(s.b)].sort().join("|")));
+  const targets=players.flatMap((op,oi)=>op.cities.filter(c=>(c.moon||moon)===moon&&!(oi===pi&&own.some(x=>x.row===c.row&&x.col===c.col))).map(c=>({row:c.row,col:c.col})));
+  let best=null;
+  for(const source of own)for(const target of targets){
+   const start=key(source),goal=key(target);if(start===goal)continue;
+   const queue=[{row:source.row,col:source.col,path:[]}],seen=new Set([start]);let found=null;
+   while(queue.length){const current=queue.shift(),ck=key(current);if(ck===goal){found=current.path;break}
+    for(const[dr,dc]of [[-1,0],[1,0],[0,-1],[0,1]]){
+     const next={row:current.row+dr,col:current.col+dc},nk=key(next);
+     if(next.row<1||next.col<1||next.row>board.rows||next.col>board.columns||seen.has(nk))continue;
+     const edge=edgeMap.get([ck,nk].sort().join("|")),barrier=edge?.type,ek=[ck,nk].sort().join("|"),alreadyOwn=ownEdges.has(ek),opponentHas=opponentEdges.has(ek);
+     if(barrier==="chasm")continue;
+     if(opponentHas&&!military&&!alreadyOwn)continue;
+     if(!alreadyOwn){
+      if((required==="bridge"||["river","methane_river"].includes(barrier))&&!bridgeAllowed)continue;
+      if((required==="tunnel"||["mountain","ice_ridge"].includes(barrier))&&!tunnelAllowed)continue;
+      if(required==="bridge"&&!["river","methane_river"].includes(barrier))continue;
+      if(required==="tunnel"&&!["mountain","ice_ridge"].includes(barrier))continue;
+      if(onlySpecial&&!["river","methane_river","mountain","ice_ridge"].includes(barrier))continue;
+     }
+     const occupant=cityAt(game,next.row,next.col,moon);
+     if(occupant&&nk!==goal)continue;
+     seen.add(nk);queue.push({row:next.row,col:next.col,path:[...current.path,{a:{row:current.row,col:current.col},b:next,alreadyOwn,barrier}]});
+    }
+   }
+   if(found&&found.some(step=>!step.alreadyOwn)&&(!best||found.length<best.length))best=found;
+  }
+  if(!best)continue;
+  const step=best.find(x=>!x.alreadyOwn);if(!step)continue;
+  try{return run(moon,()=>buildSegment(game,pi,step.a,step.b,{bridge:["river","methane_river"].includes(step.barrier)&&bridgeAllowed,tunnel:["mountain","ice_ridge"].includes(step.barrier)&&tunnelAllowed,militaryPatrols:military,moon}))}catch{}
+ }
+ return false;
+}
 function aiTransportValue(game,pi,source,resource,path){const owner=game.players.findIndex(p=>p.cities.includes(source)),owners=new Set(path.map(s=>s.owner));let value=owner===pi?1:owner>=0?-1:0;for(const linkOwner of owners)if(linkOwner!==pi)value--;if(resource==="hightech"){const scannerOwners=new Set();if(owner!==pi&&(game.players[owner]?.upgrades||[]).includes("Smart Cargo Scanner"))scannerOwners.add(owner);for(const linkOwner of owners)if(linkOwner!==pi&&(game.players[linkOwner]?.upgrades||[]).includes("Smart Cargo Scanner"))scannerOwners.add(linkOwner);value-=scannerOwners.size}return value}
 function aiTransportCandidates(game,pi,river=false){const candidates=[],maxLinks=(game.players[pi].upgrades||[]).includes("High-Speed Cargo Vehicle")?2:1;for(let si=0;si<game.players.length;si++)for(const source of game.players[si].cities)for(const[resource,count]of Object.entries(source.goods||{})){if(count<=0)continue;for(let di=0;di<game.players.length;di++)for(const dest of game.players[di].cities){const moon=source.moon||game.moon;if(source===dest||(dest.moon||game.moon)!==moon)continue;try{let path=[];if(river){const board=game.boards?.[moon]||game.board,edges=[...(board.barriers?.horizontal_edges||[]),...(board.barriers?.vertical_edges||[])].filter(e=>["river","methane_river"].includes(e.type)),adj=new Map();for(const edge of edges){const[a,b]=edge.between;adj.set(a,[...(adj.get(a)||[]),b]);adj.set(b,[...(adj.get(b)||[]),a])}const start="r"+source.row+"c"+source.col,target="r"+dest.row+"c"+dest.col,queue=[[start]],seen=new Set([start]);let found=false;while(queue.length){const route=queue.shift(),last=route[route.length-1];if(last===target){found=true;break}for(const next of adj.get(last)||[])if(!seen.has(next)){seen.add(next);queue.push([...route,next])}}if(!found)continue}else path=findTransportRoute(game,{row:source.row,col:source.col},{row:dest.row,col:dest.col},maxLinks,moon);candidates.push({source,dest,resource,moon,path,value:aiTransportValue(game,pi,source,resource,path)})}catch{}}}return candidates.sort((a,b)=>b.value-a.value)}
 function aiSegmentDestructionValue(game,target){const owner=target.owner,moon=target.moon||game.moon,segments=game.links.filter(s=>s.owner===owner&&(s.moon||moon)===moon),key=p=>"r"+p.row+"c"+p.col,cities=new Set((game.players[owner].cities||[]).filter(c=>(c.moon||moon)===moon).map(key)),seenNodes=new Set(),component=new Set([target]),stack=[key(target.a),key(target.b)];while(stack.length){const node=stack.pop();if(seenNodes.has(node))continue;seenNodes.add(node);if(cities.has(node))continue;for(const segment of segments){if(segment===target||component.has(segment))continue;const a=key(segment.a),b=key(segment.b);if(a===node||b===node){component.add(segment);stack.push(a===node?b:a)}}}return Math.max(0,component.size-1)}
