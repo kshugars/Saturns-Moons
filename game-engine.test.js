@@ -546,6 +546,21 @@ test("AI resolver charge boost marks a newly completed basic action ready",()=>{
  assert.equal(p.charge.Grow,6);assert.ok(p.completedActions.includes("Grow"));
 });
 
+test("AI card charge boost leaves a newly completed Grow action ready for resolution",()=>{
+ const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{food:1,water:1}}],[{name:"Mobile Research Lab",color:"White",effects:[["Special","Increase charge by 1 on any of your action cards or basic actions; this can trigger that action to be fully charged and performed"]]}]);
+ p.charge.Grow=5;
+ const {g,run}=aiResolverFixture({players:[p]});
+ g.cardChargeData={cards:[["Mobile Research Lab",5,"I",[]]]};
+ assert.equal(run(),true);
+ assert.ok(p.completedActions.includes("Grow"));
+ assert.ok(!p.resolvedActions.includes("Grow"));
+ grow(g,0,{row:1,col:1},["food","water"]);
+ p.resolvedActions.push("Grow");
+ assert.equal(p.cities[0].level,2);
+ assert.equal(p.score,2);
+ assert.ok(p.resolvedActions.includes("Grow"));
+});
+
 test("AI resolver Military Planning scores cards discarded by its Research effect",()=>{
  const hand=[{name:"Military Planning",color:"Red",effects:[["Special","Score 1 point for each card discarded from the Research action on this card"],["Research","4 any"]]},...Array.from({length:3},(_,i)=>({name:"Weak "+i,color:"White",effects:[],chargeSteps:[]}))];
  const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{}}],hand);
