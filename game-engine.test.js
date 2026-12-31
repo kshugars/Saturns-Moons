@@ -107,3 +107,8 @@ test("all 100 cards have a matching complete per-step charge definition",()=>{
  assert.equal(cards.length,100);assert.equal(charges.cards.length,100);
  for(const card of cards){const def=charges.cards.find(row=>row[0]===card.name);assert.ok(def,`Missing charge data for ${card.name}`);assert.equal(def[3].length,def[1],`Wrong step count for ${card.name}`);for(const step of def[3])assert.ok(step.length>0,`Empty charge step for ${card.name}`)}
 });
+
+test("basic action charging also counts cubes already assigned to cards",()=>{
+ const g={phase:"charge",rolled:[{symbol:"Population"}],players:[{name:"P",charge:{Produce:5,Manufacture:0,Build:0,Transport:0,Grow:0,Research:0},hand:[{name:"Step Card",chargeSteps:["Ideas","Ideas","Ideas","Ideas","Ideas"]}]}],log:[]};
+ assert.throws(()=>assignSymbol(g,0,0,"Produce"),/All 10 charge cubes/);
+});
