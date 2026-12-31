@@ -2,7 +2,7 @@ import {readFileSync} from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {growthPriority,orderAIActions,orderAICardEffects} from "./game-ai.js";
-import {resolveAICard,resolveAICardQueue} from "./game-ai-resolver.js";
+import {resolveAICard,resolveAICardQueue,resolveAIBasicActions} from "./game-ai-resolver.js";
 import {ACTIONS,productionAt,cityAt,produce,manufacture,grow,nextRound,buildSegment,transport,findLinkPath,finishCharging,initializeDecks,research,assignCardSymbol,assignSymbol,discardCard,downgradeCity,destroySegment,raidGoods,exchangeUpgrade,adjustCharge,chargeSymbols,awardRedCardPoints,manufactureCardEffect,produceCardEffect,transportViaRiver,transportDirect,produceMoonFeature,manufactureRepeated,createGame,transportAcrossMoons,manufactureOnMoon,placementPlayer,placeCity} from "./game-engine.js";
 
 const board={rows:2,columns:3,terrain:[["plains","crater","geyser"],["highlands","basin","ice_fields"]],barriers:{horizontal_edges:[{between:["r1c2","r1c3"],type:"river"}],vertical_edges:[{between:["r1c1","r2c1"],type:"mountain"}]},special_spaces:[]};
@@ -525,6 +525,18 @@ function aiResolverFixture({moons=["Titan"],players,deckCards={}}={}){
  return {g,run};
 }
 function aiPlayer(cities=[],hand=[]){return{name:"AI",score:0,cities,hand,upgrades:[],charge:{Produce:0,Manufacture:0,Build:0,Transport:0,Grow:0,Research:0},completedActions:[],completedCards:[],resolvedActions:[]}}
+
+test("AI basic action resolver uses engine effects in dependency order",()=>{
+ const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{metal:1,hydrocarbons:1}}],[]);const g=aiResolverFixture({players:[p]}).g;const completed=[];
+ const result=resolveAIBasicActions(g,0,["Grow","Manufacture","Produce"],{withMoon:(moon,fn)=>fn(),aiBuildAction:()=>false,completeAction:(player,action)=>{player.resolvedActions.push(action);completed.push(action)}});
+ assert.deepEqual(result.resolved,["Produce","Manufacture","Grow"]);assert.deepEqual(completed,["Produce","Manufacture","Grow"]);assert.equal(p.cities[0].level,2);assert.equal(p.score,1);assert.equal(p.cities[0].goods.industrial,0);
+});
+
+test("AI basic action resolver skips impossible actions but continues later actions",()=>{
+ const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{}}],[]);const g=aiResolverFixture({players:[p]}).g;const completed=[];
+ resolveAIBasicActions(g,0,["Manufacture","Produce","Grow"],{withMoon:(moon,fn)=>fn(),aiBuildAction:()=>false,completeAction:(player,action)=>{player.resolvedActions.push(action);completed.push(action)}});
+ assert.deepEqual(completed,["Manufacture","Produce","Grow"]);assert.equal(p.cities[0].goods.food,2);assert.equal(p.cities[0].level,1);assert.ok(g.log.some(x=>x.includes("could not manufacture")));
+});
 
 test("AI resolver orders production before manufacturing and uses the produced goods",()=>{
  const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{metal:1,hydrocarbons:1}}],[{name:"Production then factory",color:"White",effects:[["Manufacture","1 manufacture action"],["Produce","1 production action"]]}]);
