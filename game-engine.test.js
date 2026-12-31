@@ -1,7 +1,7 @@
 import {readFileSync} from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import {ACTIONS,productionAt,produce,manufacture,grow,nextRound,buildSegment,transport,findLinkPath,finishCharging,initializeDecks,research,assignCardSymbol,assignSymbol} from "./game-engine.js";
+import {ACTIONS,productionAt,produce,manufacture,grow,nextRound,buildSegment,transport,findLinkPath,finishCharging,initializeDecks,research,assignCardSymbol,assignSymbol,discardCard} from "./game-engine.js";
 
 const board={rows:2,columns:3,terrain:[["plains","crater","geyser"],["highlands","basin","ice_fields"]],barriers:{horizontal_edges:[{between:["r1c2","r1c3"],type:"river"}],vertical_edges:[{between:["r1c1","r2c1"],type:"mountain"}]},special_spaces:[]};
 const game=(moon="Titan",b=board)=>({moon,board:b,players:[{name:"Player",score:0,cities:[],upgrades:[],hand:[]}],log:[]});
@@ -111,4 +111,13 @@ test("all 100 cards have a matching complete per-step charge definition",()=>{
 test("basic action charging also counts cubes already assigned to cards",()=>{
  const g={phase:"charge",rolled:[{symbol:"Population"}],players:[{name:"P",charge:{Produce:5,Manufacture:0,Build:0,Transport:0,Grow:0,Research:0},hand:[{name:"Step Card",chargeSteps:["Ideas","Ideas","Ideas","Ideas","Ideas"]}]}],log:[]};
  assert.throws(()=>assignSymbol(g,0,0,"Produce"),/All 10 charge cubes/);
+});
+
+test("discarded cards return to the bottom of their matching deck",()=>{
+ const card={name:"Test card",color:"Green",effects:[]};
+ const g={players:[{name:"P",hand:[card]}],decks:{Green:[{name:"next card",color:"Green"}]},log:[]};
+ discardCard(g,0,0);
+ assert.equal(g.players[0].hand.length,0);
+ assert.equal(g.decks.Green[0].name,"next card");
+ assert.equal(g.decks.Green[1].name,"Test card");
 });
