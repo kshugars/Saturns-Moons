@@ -10,17 +10,34 @@ function playerColor(i){return ["#176b9a","#d97706","#7c3aed","#159447","#dc3545
 function renderBoard(moon,board){
  const wrap=document.createElement("section");wrap.className="full-board-wrap"+(game.moon===moon?" selected":"");
  const cities=game.players.flatMap((p,i)=>p.cities.filter(c=>(c.moon||game.moon)===moon).map(c=>({player:i,city:c})));
- wrap.innerHTML=`<div class="full-board-title"><strong>${escapeHtml(moon)}</strong><span class="muted">${cities.length} cities</span></div>`;
+ const links=(game.links||[]).filter(link=>(link.moon||game.moon)===moon);
+ wrap.innerHTML=`<div class="full-board-title"><strong>${escapeHtml(moon)}</strong><span class="muted">${cities.length} cities · ${links.length} segments</span></div>`;
  const grid=document.createElement("div");grid.className="board full-board";grid.style.gridTemplateColumns=`repeat(${board.columns},minmax(0,1fr))`;
  const edges=[...(board.barriers?.horizontal_edges||[]),...(board.barriers?.vertical_edges||[])];
  const edgeClasses={river:"river",methane_river:"methane-river",mountain:"mountain",ice_ridge:"ice-ridge",chasm:"chasm"};
+ const geothermal=new Set((board.special_spaces||[]).filter(x=>x.feature==="geothermal_zone").flatMap(x=>x.cells||[]).map(([r,c])=>`r${r}c${c}`));
  for(let r=0;r<board.rows;r++)for(let c=0;c<board.columns;c++){
   const cell=document.createElement("button");cell.className=`cell ${board.terrain[r][c]}`;
   const key=`r${r+1}c${c+1}`;
+  if(geothermal.has(key))cell.classList.add("geothermal");
   for(const edge of edges){if(edge.between[0]!==key)continue;const cls=edgeClasses[edge.type];if(!cls)continue;cell.classList.add(edge.orientation==="horizontal"?"barrier-right":"barrier-bottom",`barrier-${cls}`)}
   cell.innerHTML=`<small>${r+1},${c+1}</small>`;
+  for(const link of links){
+   const a=link.a,b=link.b,dr=b.row-a.row,dc=b.col-a.col;
+   let direction=null;
+   if(a.row===r+1&&a.col===c+1)direction=dc===1?"right":dc===-1?"left":dr===1?"down":"up";
+   else if(b.row===r+1&&b.col===c+1)direction=dc===1?"left":dc===-1?"right":dr===1?"up":"down";
+   if(direction){const line=document.createElement("span");line.className="built-link "+direction;line.style.setProperty("--link-color",playerColor(link.owner));line.title=game.players[link.owner].name+" link segment";cell.append(line)}
+  }
   const found=cities.find(x=>x.city.row===r+1&&x.city.col===c+1);
-  if(found){const dot=document.createElement("span");dot.className="city";dot.style.background=playerColor(found.player);dot.textContent=found.player===0?"Y":String(found.player);cell.append(dot)}
+  if(found){
+   const dot=document.createElement("span");dot.className="city";dot.style.background=playerColor(found.player);dot.textContent="L"+found.city.level;cell.append(dot);
+   const goods=Object.entries(found.city.goods||{}).filter(([,n])=>n>0);
+   const abbreviations={food:"F",water:"W",metal:"M",hydrocarbons:"H",industrial:"I",hightech:"T"};
+   if(goods.length){const stock=document.createElement("span");stock.className="city-goods";stock.textContent=goods.map(([k,n])=>(abbreviations[k]||k[0].toUpperCase())+n).join(" ");stock.title=goods.map(([k,n])=>k+" "+n).join(", ");cell.append(stock)}
+   cell.title=game.players[found.player].name+" · Level "+found.city.level+" · "+(goods.map(([k,n])=>k+" "+n).join(", ")||"No goods");
+  }
+  if(geothermal.has(key))cell.title=(cell.title?cell.title+" · ":"")+"Geothermal zone";
   if(game.moon===moon&&selectedCell?.row===r+1&&selectedCell?.col===c+1)cell.classList.add("selected");
   cell.onclick=()=>{game.moon=moon;game.board=board;$("moon").value=moon;clickCell(r+1,c+1)};
   grid.append(cell);
