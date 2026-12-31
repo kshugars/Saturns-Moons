@@ -101,6 +101,7 @@ export function downgradeCity(g,attackerIndex,ownerIndex,at){
  const owner=g.players[ownerIndex],city=owner?.cities.find(c=>c.row===at.row&&c.col===at.col);
  if(!city)throw Error("Choose an existing city.");
  if(ownerIndex===attackerIndex)throw Error("This effect can only target an opponent's city.");
+ if((owner.upgrades||[]).includes("Defensive Missiles"))throw Error("Defensive Missiles prevents red-card special effects from targeting this player.");
  if(city.level<=1)throw Error("A level-1 city cannot be downgraded.");
  const next=city.level-1;
  const pair=next<=2?[1,2]:next<=4?[3,4]:[5,6],capacity=next<=2?3:2;
@@ -113,6 +114,7 @@ export function downgradeCity(g,attackerIndex,ownerIndex,at){
 export function destroySegment(g,attackerIndex,segmentIndex,kind=null){
  const target=g.links?.[segmentIndex];if(!target)throw Error("Choose an existing link segment.");
  if(target.owner===attackerIndex)throw Error("This effect can only destroy an opponent's segment.");
+ if((g.players[target.owner].upgrades||[]).includes("Defensive Missiles"))throw Error("Defensive Missiles prevents red-card special effects from targeting this player.");
  if(kind==="bridge"&&!target.bridge)throw Error("Choose a bridge segment.");
  if(kind==="tunnel"&&!target.tunnel)throw Error("Choose a tunnel segment.");
  const owner=target.owner,all=g.links.filter(s=>s.owner===owner),key=p=>`r${p.row}c${p.col}`;
@@ -128,6 +130,7 @@ export function raidGoods(g,attackerIndex,ownerIndex,at,resource){
  const city=g.players[ownerIndex]?.cities.find(c=>c.row===at.row&&c.col===at.col);
  if(!city)throw Error("Choose an existing city.");
  if(ownerIndex===attackerIndex)throw Error("This effect can only target an opponent's city.");
+ if((g.players[ownerIndex].upgrades||[]).includes("Defensive Missiles"))throw Error("Defensive Missiles prevents red-card special effects from targeting this player.");
  const removed=Math.floor((city.goods?.[resource]||0)/2);
  if(!removed)throw Error("There are not enough goods of that type to remove any.");
  city.goods[resource]-=removed;g.players[attackerIndex].score+=removed;
@@ -137,6 +140,7 @@ export function raidGoods(g,attackerIndex,ownerIndex,at,resource){
 export function exchangeUpgrade(g,playerIndex,opponentIndex,ownUpgrade,theirUpgrade){
  const p=g.players[playerIndex],op=g.players[opponentIndex];
  if(!op||opponentIndex===playerIndex)throw Error("Choose an opponent.");
+ if((op.upgrades||[]).includes("Defensive Missiles"))throw Error("Defensive Missiles prevents red-card special effects from targeting this player.");
  const a=p.upgrades||[],b=op.upgrades||[],ai=a.indexOf(ownUpgrade),bi=b.indexOf(theirUpgrade);
  if(ai<0||bi<0)throw Error("Both players must hold the selected upgrades.");
  [a[ai],b[bi]]=[b[bi],a[ai]];
@@ -225,6 +229,7 @@ export function transport(g,pi,from,to,resource,options={}){
  const linkOwners=[...new Set(path.map(s=>s.owner))];
  for(const owner of linkOwners)if(owner!==pi)g.players[owner].score++;
  if(originWasPresent)g.players[start.player].score++;
+ if(resource==="hightech"){const scannerOwners=new Set();if(start.player!==pi&&(g.players[start.player].upgrades||[]).includes("Smart Cargo Scanner"))scannerOwners.add(start.player);for(const owner of linkOwners)if(owner!==pi&&(g.players[owner].upgrades||[]).includes("Smart Cargo Scanner"))scannerOwners.add(owner);for(const owner of scannerOwners){g.players[owner].score++;g.log.push(`${g.players[owner].name} scores 1 point from Smart Cargo Scanner.`)}}
  g.log.push(`${g.players[pi].name} transports 1 ${resource} from r${from.row}c${from.col} to r${to.row}c${to.col}; link owner(s) score, and the starting city owner scores when eligible.`);
  return {resource,path,linkOwners,startCityOwner:start.player,goodId:lot.id};
 }
