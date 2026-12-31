@@ -5,7 +5,7 @@ export function choosePlacement(g,board){
  for(const city of existing){const b=g.boards?.[city.moon||g.moon]||g.board;try{for(const[k,n]of Object.entries(productionAt(b,city.row,city.col)))if(n>0)existingTypes.add(k)}catch{}}
  let best=null;
  for(let r=0;r<board.rows;r++)for(let c=0;c<board.columns;c++){
-  if(g.players.some(p=>p.cities.some(x=>(x.moon||g.moon)===g.moon&&x.row===r+1&&x.col===c+1)))continue;
+  const placed=g.players.flatMap(p=>p.cities.filter(x=>(x.moon||g.moon)===g.moon));if(placed.length>=4||placed.some(x=>x.row===r+1&&x.col===c+1)||placed.some(x=>Math.abs(x.row-(r+1))+Math.abs(x.col-(c+1))===1))continue;
   const terrain=board.terrain[r][c];let score=terrain==="plains"||terrain==="ice_fields"||terrain==="highlands"||terrain==="basin"?4:terrain==="crater"||terrain==="geyser"?2:0;
   for(const e of [...(board.barriers.horizontal_edges||[]),...(board.barriers.vertical_edges||[])])if(e.between.some(s=>s===`r${r+1}c${c+1}`))score+=({river:1,mountain:1,methane_river:1,ice_ridge:1}[e.type]||0);
   const output=productionAt(board,r+1,c+1),types=Object.entries(output).filter(([,n])=>n>0).map(([k])=>k),newTypes=types.filter(k=>!existingTypes.has(k)).length;
