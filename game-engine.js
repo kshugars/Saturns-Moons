@@ -49,7 +49,7 @@ export function assignCardSymbol(g,playerIndex,rollIndex,handIndex,chargeData){
  const step=card.chargeSteps?.length||0,allowed=def[3][step]||"";
  const effective=chargeSymbols(p,roll.symbol);const code=Object.entries(chargeData.codes).find(([c,symbol])=>effective.includes(symbol)&&allowed.includes(c))?.[0];
  if(!code||!allowed.includes(code))throw Error("That symbol cannot charge the next step of this card.");
- const used=Object.values(p.charge).reduce((a,b)=>a+b,0)+(p.hand||[]).reduce((n,x)=>n+(x.chargeSteps?.length||0),0);
+ const used=Object.values(p.charge).filter(n=>n>0).length+(p.hand||[]).filter(x=>(x.chargeSteps?.length||0)>0).length;
  if(used>=10)throw Error("All 10 charge cubes are allocated.");
  card.chargeSteps=card.chargeSteps||[];card.chargeSteps.push(roll.symbol);card.faceUp=true;markRollUse(roll,playerIndex);
  g.log.push(`${p.name} assigns ${roll.symbol} to ${card.name} (${card.chargeSteps.length}/${def[1]}).`);
