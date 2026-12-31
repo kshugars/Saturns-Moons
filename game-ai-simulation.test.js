@@ -1,8 +1,9 @@
 import test from "node:test";
+import {readFileSync} from "node:fs";
 import assert from "node:assert/strict";
-import {orderAIActions,orderAICardEffects} from "./game-ai.js";
-import {finishCharging,nextRound,produce,manufacture,grow,ACTIONS,findTransportRoute} from "./game-engine.js";
-import {chooseAIProductionCity,chooseAIManufacturingOption,resolveAICardQueue,resolveAIBasicActions,resolveAIBuildAction} from "./game-ai-resolver.js";
+import {orderAIActions,orderAICardEffects,choosePlacement,chooseDice,chargeAI} from "./game-ai.js";
+import {finishCharging,nextRound,produce,manufacture,grow,ACTIONS,findTransportRoute,createGame,initializeDecks,placementPlayer,placeCity,beginRoll} from "./game-engine.js";
+import {chooseAIProductionCity,chooseAIManufacturingOption,resolveAICardQueue,resolveAIBasicActions,resolveAIBuildAction,resolveAIHandLimit} from "./game-ai-resolver.js";
 
 const board={rows:1,columns:2,terrain:[["plains","highlands"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
 function makeSimulation(){
@@ -152,4 +153,55 @@ test("AI build planning completes a link to another city instead of extending an
   assert.ok(resolveAIBuildAction(g,0,"",withMoon));
   assert.equal(g.links.length,2);
   assert.ok(findTransportRoute(g,{row:1,col:1},{row:1,col:3},1,"Titan"));
+});
+
+
+function runFullAIOnlyGame(playerCount,moons,roundLimit=5){
+  const boardData=JSON.parse(readFileSync(new URL("./board-data.json",import.meta.url),"utf8"));
+  const cardsData=JSON.parse(readFileSync(new URL("./cards-data.json",import.meta.url),"utf8"));
+  const cardChargeData=JSON.parse(readFileSync(new URL("./card-charge-data.json",import.meta.url),"utf8"));
+  const game=createGame(boardData,"medium",{playerCount,moons});
+  initializeDecks(game,cardsData);game.cardChargeData=cardChargeData;
+  game.players.forEach(p=>p.human=false);
+  while(game.phase==="placement"){
+    const pi=placementPlayer(game),moon=game.moons[(game.placementIndex+pi)%game.moons.length];
+    game.moon=moon;game.board=game.boards[moon];
+    const pos=choosePlacement(game,game.board);placeCity(game,pi,pos.row,pos.col);
+  }
+  const withMoon=(moon,fn)=>{const previous=game.moon;game.moon=moon;game.board=game.boards[moon]||game.board;try{return fn()}finally{game.moon=previous;game.board=game.boards[previous]||game.board}};
+  const researchDraws=description=>{const out=[];for(const part of description.toLowerCase().split(",")){const m=part.trim().match(/^(?:(\\d+)\\s*)?(white|green|blue|yellow|red|any)$/);if(m)for(let i=0;i<Number(m[1]||1);i++)out.push(m[2])}return out};
+  const cardActionCount=(type,description)=>{const s=description.toLowerCase(),m=s.match(/(\\d+)\\s+(?:build|transport|growth|manufacture|produce) actions?/),times=s.match(/produce\\s+(\\d+)\\s+times/);return m?Number(m[1]):times?Number(times[1]):1};
+  const aiBuildAction=(pi,description="")=>{if(!resolveAIBuildAction(game,pi,description,withMoon))return false;const p=game.players[pi];for(const[name,kind]of[["Construction Drone","segment"],["Bridge-Laying Vehicle","bridge"],["Hydroshield Tbm","tunnel"]])if(p.upgrades.includes(name))resolveAIBuildAction(game,pi,description,withMoon,kind);return true};
+  for(let round=0;round<roundLimit&&game.phase!=="gameover";round++){
+    const dice=chooseDice(game,game.firstPlayer);beginRoll(game,dice);
+    for(let pi=0;pi<playerCount;pi++)chargeAI(game,pi);
+    finishCharging(game);
+    for(let step=0;step<playerCount;step++){
+      const pi=(game.firstPlayer+step)%playerCount,p=game.players[pi];
+      const pending=p.completedActions.filter(a=>!(p.resolvedActions||[]).includes(a));
+      resolveAIBasicActions(game,pi,pending,{withMoon,aiBuildAction,completeAction:(player,action)=>{player.resolvedActions=player.resolvedActions||[];player.resolvedActions.push(action)}});
+      const cardResult=resolveAICardQueue(game,pi,[...(p.completedCards||[])],{cardChargeData,researchDraws,cardActionCount,withMoon,aiBuildAction});
+      if(cardResult.pendingActions.length)resolveAIBasicActions(game,pi,cardResult.pendingActions,{withMoon,aiBuildAction,completeAction:(player,action)=>{player.resolvedActions=player.resolvedActions||[];player.resolvedActions.push(action)}});
+      resolveAIHandLimit(game,pi,cardChargeData);
+      p.turnFinished=true;
+    }
+    if(round<roundLimit-1&&game.phase!=="gameover")nextRound(game);
+  }
+  return game;
+}
+test("full AI-only simulations complete multiple rounds at every player count",()=>{
+  const originalRandom=Math.random;
+  let seed=481516;
+  Math.random=()=>{seed=(seed*48271)%2147483647;return seed/2147483647};
+  try{
+    const cases=[[2,["Titan"]],[3,["Rhea","Iapetus"]],[4,["Dione","Tethys"]],[5,["Enceladus","Mimas","Titan"]],[6,["Rhea","Dione","Iapetus"]]];
+    for(const[count,moons]of cases){
+      const game=runFullAIOnlyGame(count,moons,5);
+      assert.ok(["roll","gameover"].includes(game.phase));
+      assert.equal(game.players.length,count);
+      assert.ok(game.players.every(p=>p.cities.length>=2&&Number.isFinite(p.score)&&p.score>=0));
+      assert.ok(game.players.every(p=>p.cities.every(c=>c.level>=1&&c.level<=6)));
+      assert.ok(game.players.every(p=>p.hand.filter(card=>{const def=game.cardChargeData.cards.find(row=>row[0]===card.name);return !def||(card.chargeSteps?.length||0)<def[1]}).length<=4));
+    }
+  }finally{Math.random=originalRandom}
 });
