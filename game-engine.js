@@ -128,6 +128,16 @@ for(const k of required)c.goods[k]--;
 if(useOptimizer){p.upgradeUseState=p.upgradeUseState||{};p.upgradeUseState.ManufacturingOptimizer=g.round;g.log.push(p.name+" uses Manufacturing Optimizer to consume one fewer good.")}
 const bonus=g.moon==="Enceladus"&&(g.board?.special_spaces||[]).some(s=>s.feature==="geothermal_zone"&&s.cells.some(([r,col])=>r===at.row&&col===at.col))?1:0;
 const total=outputCount+bonus;c.goods[outputResource]=(c.goods[outputResource]||0)+total;g.log.push(p.name+" manufactures "+total+" "+outputResource+" good(s) at r"+at.row+"c"+at.col+" using "+mode+".");return total}
+export function buildCity(g,pi,at,moon=g.moon){
+ const p=g.players[pi],board=g.boards?.[moon]||g.board;
+ if(!p||!board?.terrain?.[at.row-1]?.[at.col-1])throw Error("Choose a valid space.");
+ if(cityAt(g,at.row,at.col,moon))throw Error("That space is already occupied.");
+ if(p.cities.filter(c=>[1,2].includes(c.level)).length>=3)throw Error("No level-1/2 city token is available.");
+ p.cities.push({moon,row:at.row,col:at.col,level:1,goods:{}});
+ p.score+=SCORE[1];
+ g.log.push(p.name+" builds a new level-1 city at "+moon+" r"+at.row+"c"+at.col+", gaining 1 point.");
+ return 1
+}
 export function grow(g,pi,at,goods,options={}){
  const p=g.players[pi],c=getCity(g,pi,at);
  if(c.level>=6)throw Error("This city is already level 6.");
