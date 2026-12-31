@@ -1724,7 +1724,7 @@
   },
   "validation_notes": [
     "Iapetus is the canonical moon spelling.",
-    "Enceladus has six geothermal-zone spaces, as confirmed by the user.",
+    "Enceladus has eight geothermal-zone spaces.",
     "G in the terrain grid means geyser terrain; G in Enceladus row definitions means geothermal-zone cells."
   ]
 }
