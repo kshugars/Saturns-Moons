@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {ACTIONS,productionAt,produce,manufacture,grow,nextRound,buildSegment,transport,findLinkPath,finishCharging,initializeDecks,research} from "./game-engine.js";
+import {ACTIONS,productionAt,produce,manufacture,grow,nextRound,buildSegment,transport,findLinkPath,finishCharging,initializeDecks,research,assignCardSymbol} from "./game-engine.js";
 
 const board={rows:2,columns:3,terrain:[["plains","crater","geyser"],["highlands","basin","ice_fields"]],barriers:{horizontal_edges:[{between:["r1c2","r1c3"],type:"river"}],vertical_edges:[{between:["r1c1","r2c1"],type:"mountain"}]},special_spaces:[]};
 const game=(moon="Titan",b=board)=>({moon,board:b,players:[{name:"Player",score:0,cities:[],upgrades:[],hand:[]}],log:[]});
@@ -84,4 +84,18 @@ test("Research draws one card from the selected color deck",()=>{
  const card=research(g,0,"Blue");
  assert.equal(card.name,"Blue card");assert.equal(card.faceUp,false);assert.equal(g.decks.Blue.length,0);
  assert.throws(()=>research(g,0,"Blue"),/deck is empty/);
+});
+
+test("card charging enforces the exact symbol for each step and reveals the card",()=>{
+ const g={phase:"charge",rolled:[{symbol:"Ideas"},{symbol:"Money"}],players:[{name:"P",charge:{Produce:0,Manufacture:0,Build:0,Transport:0,Grow:0,Research:0},hand:[{name:"Step Card",chargeSteps:[],faceUp:false}]}],log:[]};
+ const defs={codes:{I:"Ideas",M:"Money"},cards:[["Step Card",2,"IM",["I","M"]]]};
+ assert.throws(()=>assignCardSymbol(g,0,1,0,defs),/cannot charge/);
+ assert.equal(assignCardSymbol(g,0,0,0,defs),1);
+ assert.equal(g.players[0].hand[0].faceUp,true);
+ assert.equal(assignCardSymbol(g,0,1,0,defs),2);
+});
+test("card charging shares the player's ten-cube limit with basic actions",()=>{
+ const g={phase:"charge",rolled:[{symbol:"Ideas"}],players:[{name:"P",charge:{Produce:6,Manufacture:0,Build:0,Transport:0,Grow:0,Research:0},hand:[{name:"Step Card",chargeSteps:[]}]}],log:[]};
+ const defs={codes:{I:"Ideas"},cards:[["Step Card",1,"I",["I"]]]};
+ assert.throws(()=>assignCardSymbol(g,0,0,0,defs),/All 10 charge cubes/);
 });
