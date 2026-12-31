@@ -626,6 +626,35 @@ test("AI resolver Military Planning scores cards discarded by its Research effec
  assert.equal(p.score,3);assert.equal(p.hand.length,4);
 });
 
+test("AI hand-limit cleanup does not award Military Planning points for unrelated discards",()=>{
+ const p=aiPlayer([],Array.from({length:5},(_,i)=>({name:"Unrelated "+i,color:"White",effects:[],chargeSteps:[]})));
+ const {g}=aiResolverFixture({players:[p]});
+ assert.equal(resolveAIHandLimit(g,0,{cards:p.hand.map(card=>[card.name,2,"PI",[]])}),1);
+ assert.equal(p.hand.length,4);
+ assert.equal(p.score,0);
+});
+
+test("AI hand-limit cleanup keeps fully charged Military Planning research cards exempt",()=>{
+ const marked={name:"Research draw",color:"White",effects:[],chargeSteps:["P","I"],militaryPlanningResearch:true};
+ const p=aiPlayer([],[marked,...Array.from({length:5},(_,i)=>({name:"Unrelated "+i,color:"White",effects:[],chargeSteps:[]}))]);
+ const {g}=aiResolverFixture({players:[p]});
+ const definitions=[["Research draw",2,"PI",[]],...p.hand.slice(1).map(card=>[card.name,2,"PI",[]])];
+ assert.equal(resolveAIHandLimit(g,0,{cards:definitions}),1);
+ assert.ok(p.hand.includes(marked));
+ assert.equal(p.score,0);
+ assert.equal(p.hand.filter(card=>card.name!=="Research draw").length,4);
+});
+
+test("AI hand-limit cleanup changes only the player whose turn has ended",()=>{
+ const first=aiPlayer([],Array.from({length:5},(_,i)=>({name:"First "+i,color:"White",effects:[],chargeSteps:[]})));
+ const second=aiPlayer([],Array.from({length:6},(_,i)=>({name:"Second "+i,color:"White",effects:[],chargeSteps:[]})));
+ const {g}=aiResolverFixture({players:[first,second]});
+ const definitions={cards:[...first.hand,...second.hand].map(card=>[card.name,2,"PI",[]])};
+ assert.equal(resolveAIHandLimit(g,0,definitions),1);
+ assert.equal(first.hand.length,4);
+ assert.equal(second.hand.length,6);
+});
+
 test("AI resolver Cargo Copters moves multiple goods through its real card effect",()=>{
  const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{food:1,water:1,metal:1}},{moon:"Titan",row:1,col:2,level:1,goods:{}}],[{name:"Cargo Copters",color:"White",effects:[["Transport","Transport up to 3 goods from any 1 city to any other 1 city on the same moon; ignore links."]]}]);
  const {g,run}=aiResolverFixture({players:[p]});run();
