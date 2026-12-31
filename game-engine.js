@@ -15,10 +15,12 @@ export function initializeDecks(g,cardData){
 }
 export function research(g,pi,color,options={}){
  const p=g.players[pi];if(!p)throw Error("Choose a valid player.");
- if(options.useEngineeringLab){if(!(p.upgrades||[]).includes("Engineering Lab"))throw Error("Engineering Lab is not owned.");p.upgradeUseState=p.upgradeUseState||{};if(p.upgradeUseState.EngineeringLab===g.round)throw Error("Engineering Lab has already been used this turn.");p.upgradeUseState.EngineeringLab=g.round;g.log.push(`${p.name} uses Engineering Lab to choose a Research deck.`)}
+ if(options.useEngineeringLab&&!(p.upgrades||[]).includes("Engineering Lab"))throw Error("Engineering Lab is not owned.");
+ if(options.useEngineeringLab&&p.upgradeUseState?.EngineeringLab===g.round)throw Error("Engineering Lab has already been used this turn.");
  if(!g.decks||!g.decks[color])throw Error("Choose a valid card color.");
  const card=g.decks[color].pop();
  if(!card)throw Error(`The ${color} deck is empty; no card can be drawn.`);
+ if(options.useEngineeringLab){p.upgradeUseState=p.upgradeUseState||{};p.upgradeUseState.EngineeringLab=g.round;g.log.push(`${p.name} uses Engineering Lab to choose a Research deck.`)}
  const drawn={...card,charge:0,chargeSteps:[],faceUp:false,activated:false};
  p.hand.push(drawn);
  g.log.push(`${p.name} researches and draws a ${color} card.`);
