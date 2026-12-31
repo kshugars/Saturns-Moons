@@ -192,51 +192,37 @@ function edgeBetween(board,a,b){
 const nodeKey=p=>`r${p.row}c${p.col}`;
 const sameEdge=(s,a,b)=>[nodeKey(s.a),nodeKey(s.b)].sort().join("|")===[nodeKey(a),nodeKey(b)].sort().join("|");
 export function buildSegment(g,pi,a,b,options={}){
- const p=g.players[pi];if(!p)throw Error("Invalid player.");
- if(!g.links)g.links=[];
- if(!a||!b||a.row<1||a.col<1||b.row<1||b.col<1||a.row>g.board.rows||b.row>g.board.rows||a.col>g.board.columns||b.col>g.board.columns)throw Error("Both segment ends must be on the board.");
- const edge=edgeBetween(g.board,a,b);
- const barrier=edge?.type;
- if(barrier==="chasm")throw Error("A link cannot cross a chasm.");
+ const p=g.players[pi],moon=options.moon||g.moon,board=g.boards?.[moon]||g.board;
+ if(!p)throw Error("Invalid player.");if(!g.links)g.links=[];
+ if(!board||!a||!b||a.row<1||a.col<1||b.row<1||b.col<1||a.row>board.rows||b.row>board.rows||a.col>board.columns||b.col>board.columns)throw Error("Both segment ends must be on the board.");
+ const edge=edgeBetween(board,a,b),barrier=edge?.type;if(barrier==="chasm")throw Error("A link cannot cross a chasm.");
  if(["river","methane_river"].includes(barrier)&&!options.bridge)throw Error("Crossing a river requires permission to build a bridge.");
  if(["mountain","ice_ridge"].includes(barrier)&&!options.tunnel)throw Error("Crossing a mountain requires permission to build a tunnel.");
- const own=g.links.filter(s=>s.owner===pi);
- if(own.length>=15)throw Error("You have used all 15 link segments.");
- const same=g.links.filter(s=>sameEdge(s,a,b));
- if(same.some(s=>s.owner===pi))throw Error("You already have a segment on this edge.");
+ const onMoon=s=>(s.moon||moon)===moon,own=g.links.filter(s=>s.owner===pi&&onMoon(s));
+ if(g.links.filter(s=>s.owner===pi).length>=15)throw Error("You have used all 15 link segments.");
+ const same=g.links.filter(s=>onMoon(s)&&sameEdge(s,a,b));if(same.some(s=>s.owner===pi))throw Error("You already have a segment on this edge.");
  if(same.length&&!options.militaryPatrols)throw Error("Another player already has a segment on this edge.");
- const cityA=!!cityAt(g,a.row,a.col),cityB=!!cityAt(g,b.row,b.col);
+ const cityA=!!cityAt(g,a.row,a.col,moon),cityB=!!cityAt(g,b.row,b.col,moon);
  const degreeAt=pt=>own.filter(s=>nodeKey(s.a)===nodeKey(pt)||nodeKey(s.b)===nodeKey(pt)).length;
- if(!cityA&&degreeAt(a)>=2)throw Error("This would create a branch at the first space.");
- if(!cityB&&degreeAt(b)>=2)throw Error("This would create a branch at the second space.");
- const touchesOwnCity=pt=>p.cities.some(c=>c.row===pt.row&&c.col===pt.col);
+ if(!cityA&&degreeAt(a)>=2)throw Error("This would create a branch at the first space.");if(!cityB&&degreeAt(b)>=2)throw Error("This would create a branch at the second space.");
+ const touchesOwnCity=pt=>p.cities.some(c=>(c.moon||moon)===moon&&c.row===pt.row&&c.col===pt.col);
  const touchesOwnSegment=pt=>own.some(s=>nodeKey(s.a)===nodeKey(pt)||nodeKey(s.b)===nodeKey(pt));
  if(!touchesOwnCity(a)&&!touchesOwnSegment(a)&&!touchesOwnCity(b)&&!touchesOwnSegment(b))throw Error("A new segment must connect to your city or an existing segment you own.");
- // Do not join two ends of the same existing chain to create a city-free loop.
- const adjacency=new Map();
- for(const s of own){for(const [u,v] of [[s.a,s.b],[s.b,s.a]]){const k=nodeKey(u);if(!adjacency.has(k))adjacency.set(k,[]);adjacency.get(k).push(nodeKey(v));}}
- const start=nodeKey(a),target=nodeKey(b),stack=[start],seen=new Set();
- while(stack.length){const k=stack.pop();if(k===target){if(!cityA&&!cityB)throw Error("A link cannot form a closed loop without a city.");break;}if(seen.has(k))continue;seen.add(k);for(const n of adjacency.get(k)||[])stack.push(n);}
- const seg={owner:pi,a:{row:a.row,col:a.col},b:{row:b.row,col:b.col},barrier:barrier||null,bridge:!!options.bridge&&["river","methane_river"].includes(barrier),tunnel:!!options.tunnel&&["mountain","ice_ridge"].includes(barrier)};
- g.links.push(seg);g.log.push(`${p.name} builds a link segment from ${nodeKey(a)} to ${nodeKey(b)}.`);return seg;
+ const adjacency=new Map();for(const s of own)for(const [u,v] of [[s.a,s.b],[s.b,s.a]]){const k=nodeKey(u);if(!adjacency.has(k))adjacency.set(k,[]);adjacency.get(k).push(nodeKey(v))}
+ const start=nodeKey(a),target=nodeKey(b),stack=[start],seen=new Set();while(stack.length){const k=stack.pop();if(k===target){if(!cityA&&!cityB)throw Error("A link cannot form a closed loop without a city.");break}if(seen.has(k))continue;seen.add(k);for(const n of adjacency.get(k)||[])stack.push(n)}
+ const seg={owner:pi,moon,a:{row:a.row,col:a.col},b:{row:b.row,col:b.col},barrier:barrier||null,bridge:!!options.bridge&&["river","methane_river"].includes(barrier),tunnel:!!options.tunnel&&["mountain","ice_ridge"].includes(barrier)};
+ g.links.push(seg);g.log.push(p.name+" builds a link segment on "+moon+" from "+nodeKey(a)+" to "+nodeKey(b)+".");return seg;
 }
-
-function cityOwnerAt(g,pt){const found=cityAt(g,pt.row,pt.col);return found?found.player:null}
-export function findLinkPath(g,owner,from,to){
- const fromKey=nodeKey(from),toKey=nodeKey(to);
- if(!cityAt(g,from.row,from.col)||!cityAt(g,to.row,to.col))throw Error("Transport must start and end at cities.");
+export function findLinkPath(g,owner,from,to,moon=g.moon){
+ const fromKey=nodeKey(from),toKey=nodeKey(to),onMoon=s=>(s.moon||moon)===moon;
+ if(!cityAt(g,from.row,from.col,moon)||!cityAt(g,to.row,to.col,moon))throw Error("Transport must start and end at cities on the same moon.");
  if(fromKey===toKey)throw Error("Choose two different endpoint cities.");
- const owners=owner===null?[...new Set((g.links||[]).map(s=>s.owner))]:[owner];
- for(const linkOwner of owners){
-  const segments=(g.links||[]).filter(s=>s.owner===linkOwner),adj=new Map();
-  for(const s of segments){for(const [u,v] of [[s.a,s.b],[s.b,s.a]]){const k=nodeKey(u);if(!adj.has(k))adj.set(k,[]);adj.get(k).push({next:v,segment:s});}}
-  const queue=[{key:fromKey,path:[],seen:new Set([fromKey])}];
-  while(queue.length){const cur=queue.shift();for(const step of adj.get(cur.key)||[]){const nk=nodeKey(step.next);if(cur.seen.has(nk))continue;const path=[...cur.path,step.segment];if(nk===toKey)return path;
-   if(cityAt(g,step.next.row,step.next.col))continue;
-   const seen=new Set(cur.seen);seen.add(nk);queue.push({key:nk,path,seen});
-  }}
+ const owners=owner===null?[...new Set((g.links||[]).filter(onMoon).map(s=>s.owner))]:[owner];
+ for(const linkOwner of owners){const segments=(g.links||[]).filter(s=>s.owner===linkOwner&&onMoon(s)),adj=new Map();
+  for(const s of segments)for(const [u,v] of [[s.a,s.b],[s.b,s.a]]){const k=nodeKey(u);if(!adj.has(k))adj.set(k,[]);adj.get(k).push({next:v,segment:s})}
+  const queue=[{key:fromKey,path:[],seen:new Set([fromKey])}];while(queue.length){const cur=queue.shift();for(const step of adj.get(cur.key)||[]){const nk=nodeKey(step.next);if(cur.seen.has(nk))continue;const path=[...cur.path,step.segment];if(nk===toKey)return path;if(cityAt(g,step.next.row,step.next.col,moon))continue;const seen=new Set(cur.seen);seen.add(nk);queue.push({key:nk,path,seen})}}
  }
- throw Error("There is no complete link between those cities.");
+ throw Error("There is no complete link between those cities on "+moon+".");
 }
 function syncGoodLots(g){
  g.goodLots=g.goodLots||[];let id=g.nextGoodId||1;
@@ -250,27 +236,27 @@ function syncGoodLots(g){
 
 export function transportAcrossMoons(g,pi,fromMoon,from,toMoon,to,resource,options={}){if(fromMoon===toMoon)throw Error("Cargo Rocket must move goods between different moons.");if(!(g.moons||[g.moon]).includes(fromMoon)||!(g.moons||[g.moon]).includes(toMoon))throw Error("Choose moons included in this game.");const start=cityAt(g,from.row,from.col,fromMoon),end=cityAt(g,to.row,to.col,toMoon);if(!start||!end)throw Error("Transport endpoints must both contain cities.");if(!RESOURCES.includes(resource))throw Error("Choose a valid good.");syncGoodLots(g);const resolutionKey=options.resolutionKey??`basic-${g.round||0}-${pi}`;if(g.transportResolutionKey!==resolutionKey){g.transportResolutionKey=resolutionKey;g.goodLots.forEach(x=>x.visited=[])}const target=`${toMoon}:${nodeKey(to)}`,lot=g.goodLots.find(x=>x.player===start.player&&(x.moon||g.moon)===fromMoon&&x.row===from.row&&x.col===from.col&&x.resource===resource&&(!options.goodId||x.id===options.goodId)&&!x.visited.includes(target));if(!lot)throw Error("No eligible good of that type is available at the starting city.");const originWasPresent=lot.visited.length===0;start.city.goods[resource]--;end.city.goods[resource]=(end.city.goods[resource]||0)+1;lot.player=end.player;lot.moon=toMoon;lot.row=to.row;lot.col=to.col;lot.visited.push(`${fromMoon}:${nodeKey(from)}`,target);if(originWasPresent)g.players[start.player].score++;g.log.push(`${g.players[pi].name} transports 1 ${resource} from ${fromMoon} to ${toMoon} by Cargo Rocket.`);return{resource,path:[],fromMoon,toMoon,startCityOwner:start.player,goodId:lot.id}}
 export function manufactureOnMoon(g,pi,moon,options={}){if(!(g.moons||[g.moon]).includes(moon))throw Error("Choose a moon included in this game.");const previous=g.moon;g.moon=moon;g.board=g.boards?.[moon]||g.board;const results=[];try{for(const city of g.players[pi].cities.filter(c=>(c.moon||previous)===moon)){results.push(...manufactureRepeated(g,pi,{row:city.row,col:city.col},options).map(result=>({...result,city:{row:city.row,col:city.col}})))}}finally{g.moon=previous;g.board=g.boards?.[previous]||g.board}return results}
-export function findTransportRoute(g,from,to,maxLinks){
- const cities=g.players.flatMap(p=>p.cities),key=pt=>nodeKey(pt),adj=new Map();
- for(const a of cities)for(const b of cities){if(key(a)===key(b))continue;try{const path=findLinkPath(g,null,a,b);const ak=key(a),bk=key(b);if(!adj.has(ak))adj.set(ak,[]);adj.get(ak).push({to:b,path});}catch{}}
+export function findTransportRoute(g,from,to,maxLinks,moon=g.moon){
+ const cities=g.players.flatMap(p=>p.cities).filter(c=>(c.moon||moon)===moon),key=pt=>nodeKey(pt),adj=new Map();
+ for(const a of cities)for(const b of cities){if(key(a)===key(b))continue;try{const path=findLinkPath(g,null,a,b,moon),ak=key(a);if(!adj.has(ak))adj.set(ak,[]);adj.get(ak).push({to:b,path})}catch{}}
  const queue=[{at:from,paths:[],visited:new Set([key(from)])}];
  while(queue.length){const cur=queue.shift();if(key(cur.at)===key(to))return cur.paths.flat();if(cur.paths.length>=maxLinks)continue;for(const edge of adj.get(key(cur.at))||[]){const k=key(edge.to);if(cur.visited.has(k))continue;const visited=new Set(cur.visited);visited.add(k);queue.push({at:edge.to,paths:[...cur.paths,edge.path],visited})}}
  throw Error("There is no complete link route within your transport range.");
 }
 export function transport(g,pi,from,to,resource,options={}){
- const start=cityAt(g,from.row,from.col),end=cityAt(g,to.row,to.col);
- if(!start||!end)throw Error("Transport endpoints must both contain cities.");
+ const moon=options.moon||g.moon,start=cityAt(g,from.row,from.col,moon),end=cityAt(g,to.row,to.col,moon);
+ if(!start||!end)throw Error("Transport endpoints must both contain cities on the same moon.");
  if(!RESOURCES.includes(resource))throw Error("Choose a valid good.");
  const maxLinks=(g.players[pi].upgrades||[]).includes("High-Speed Cargo Vehicle")?2:1;
- const path=findTransportRoute(g,from,to,maxLinks);
+ const path=findTransportRoute(g,from,to,maxLinks,moon);
  syncGoodLots(g);
  const resolutionKey=options.resolutionKey??`basic-${g.round||0}-${pi}`;
  if(g.transportResolutionKey!==resolutionKey){g.transportResolutionKey=resolutionKey;g.goodLots.forEach(x=>x.visited=[])}
- const lot=g.goodLots.find(x=>x.player===start.player&&x.row===from.row&&x.col===from.col&&x.resource===resource&&(!options.goodId||x.id===options.goodId)&&!x.visited.includes(nodeKey(to)));
+ const lot=g.goodLots.find(x=>x.player===start.player&&(x.moon||moon)===moon&&x.row===from.row&&x.col===from.col&&x.resource===resource&&(!options.goodId||x.id===options.goodId)&&!x.visited.includes(moon+":"+nodeKey(to)));
  if(!lot)throw Error("No eligible good of that type is available at the starting city, or it has already visited that destination this card resolution.");
  const originWasPresent=lot.visited.length===0;
  start.city.goods[resource]--;end.city.goods[resource]=(end.city.goods[resource]||0)+1;
- lot.player=end.player;lot.row=to.row;lot.col=to.col;lot.visited.push(nodeKey(from),...path.flatMap(seg=>[nodeKey(seg.a),nodeKey(seg.b)]),nodeKey(to));
+ lot.player=end.player;lot.moon=moon;lot.row=to.row;lot.col=to.col;lot.visited.push(moon+":"+nodeKey(from),...path.flatMap(seg=>[moon+":"+nodeKey(seg.a),moon+":"+nodeKey(seg.b)]),moon+":"+nodeKey(to));
  const linkOwners=[...new Set(path.map(s=>s.owner))];
  for(const owner of linkOwners)if(owner!==pi)g.players[owner].score++;
  if(originWasPresent)g.players[start.player].score++;
