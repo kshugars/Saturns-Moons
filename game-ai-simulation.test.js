@@ -217,8 +217,8 @@ test("charge reconfiguration moves a legal symbol and updates completed actions"
   assert.equal(p.chargeSymbols.Produce.length,4);
 });
 test("AI charge reconfiguration completes its highest-priority legal action",()=>{
-  const p={name:"AI",charge:{Produce:1,Manufacture:0,Build:0,Transport:0,Grow:5,Research:0},chargeSymbols:{Produce:["Population"],Manufacture:[],Build:[],Transport:[],Grow:["Leadership","Population","Leadership","Population","Leadership"],Research:[]},hand:[],completedActions:[],completedCards:[],turnStarted:false,turnFinished:false};
-  const g={phase:"ready",activePlayer:0,players:[p],cardChargeData:chargeFixture,log:[]};
+  const p={name:"AI",charge:{Produce:1,Manufacture:0,Build:0,Transport:0,Grow:5,Research:0},chargeSymbols:{Produce:["Population"],Manufacture:[],Build:[],Transport:[],Grow:["Leadership","Population","Leadership","Population","Leadership"],Research:[]},hand:[],cities:[{moon:"Titan",row:1,col:1,level:1,goods:{food:1,metal:1}}],upgrades:[],completedActions:[],completedCards:[],turnStarted:false,turnFinished:false};
+  const g={phase:"ready",activePlayer:0,moon:"Titan",board:{rows:1,columns:1,terrain:[["plains"]],barriers:{horizontal_edges:[],vertical_edges:[]}},players:[p],cardChargeData:chargeFixture,log:[]};
   assert.equal(reconfigureAICharges(g,0,chargeFixture),1);
   assert.equal(p.charge.Grow,6);
   assert.ok(p.completedActions.includes("Grow"));
