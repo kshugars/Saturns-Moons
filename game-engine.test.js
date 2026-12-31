@@ -580,6 +580,17 @@ test("AI card queue rechecks actions after a card charge boost",()=>{
  assert.deepEqual(result.blocked,[]);assert.deepEqual(result.pendingActions,["Grow"]);assert.equal(p.charge.Grow,6);assert.equal(p.hand.length,0);
 });
 
+test("AI turn orchestration resolves a card-triggered action after card effects",()=>{
+ const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{food:1,water:1}}],[{name:"Mobile Research Lab",color:"White",effects:[["Special","Increase charge by 1 on any of your action cards or basic actions; this can trigger that action to be fully charged and performed"]]}]);p.charge.Grow=5;p.completedCards=[0];
+ const {g}=aiResolverFixture({players:[p]});g.cardChargeData={cards:[["Mobile Research Lab",5,"I",[]]]};
+ const deps={withMoon:(moon,fn)=>fn(),aiBuildAction:()=>false,completeAction:(player,action)=>player.resolvedActions.push(action)};
+ resolveAIBasicActions(g,0,[],deps);
+ const cards=resolveAICardQueue(g,0,p.completedCards,{...deps,cardChargeData:g.cardChargeData,researchDraws:()=>[],cardActionCount:()=>1});p.completedCards=cards.blocked.slice();
+ assert.deepEqual(cards.pendingActions,["Grow"]);assert.equal(p.hand.length,0);
+ const afterCard=resolveAIBasicActions(g,0,cards.pendingActions,deps);
+ assert.deepEqual(afterCard.resolved,["Grow"]);assert.equal(p.cities[0].level,2);assert.equal(p.score,1);
+});
+
 test("AI card queue resolves multiple cards in descending hand-index order",()=>{
  const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{}}],[{name:"First",color:"White",effects:[["Produce","1 production action"]]},{name:"Second",color:"White",effects:[["Produce","1 production action"]]}]);p.completedCards=[0,1];
  const {g}=aiResolverFixture({players:[p]});const result=resolveAICardQueue(g,0,p.completedCards,{cardChargeData:g.cardChargeData,researchDraws:()=>[],cardActionCount:()=>1,withMoon:(moon,fn)=>fn(),aiBuildAction:()=>false});
