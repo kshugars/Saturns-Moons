@@ -40,7 +40,7 @@ export function assignCardSymbol(g,playerIndex,rollIndex,handIndex,chargeData){
  roll.usedBy=roll.usedBy||[];if(roll.usedBy.includes(playerIndex))throw Error("You already assigned this die result.");
  const def=chargeData.cards.find(row=>row[0]===card.name);if(!def)throw Error("No charge definition exists for this card.");
  const step=card.chargeSteps?.length||0,allowed=def[3][step]||"";
- const effective=chargeSymbols(p,roll.symbol);const code=Object.entries(chargeData.codes).find(([,symbol])=>effective.includes(symbol))?.[0];
+ const effective=chargeSymbols(p,roll.symbol);const code=Object.entries(chargeData.codes).find(([c,symbol])=>effective.includes(symbol)&&allowed.includes(c))?.[0];
  if(!code||!allowed.includes(code))throw Error("That symbol cannot charge the next step of this card.");
  const used=Object.values(p.charge).reduce((a,b)=>a+b,0)+(p.hand||[]).reduce((n,x)=>n+(x.chargeSteps?.length||0),0);
  if(used>=10)throw Error("All 10 charge cubes are allocated.");
