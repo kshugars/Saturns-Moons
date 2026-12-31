@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {productionAt,produce,manufacture,grow,nextRound} from "./game-engine.js";
+import {ACTIONS,productionAt,produce,manufacture,grow,nextRound} from "./game-engine.js";
 
 const board={rows:2,columns:3,terrain:[["plains","crater","geyser"],["highlands","basin","ice_fields"]],barriers:{horizontal_edges:[{between:["r1c2","r1c3"],type:"river"}],vertical_edges:[{between:["r1c1","r2c1"],type:"mountain"}]},special_spaces:[]};
 const game=(moon="Titan",b=board)=>({moon,board:b,players:[{name:"Player",score:0,cities:[],upgrades:[],hand:[]}],log:[]});
@@ -20,4 +20,4 @@ test("third level city token is required when upgrading from level two",()=>{con
 test("game ends after the round when a player reaches 50 points",()=>{const g={phase:"ready",players:[{name:"A",score:50,cities:[{level:6}],completedActions:[],charge:{}},{name:"B",score:42,cities:[{level:5}],completedActions:[],charge:{}}],log:[]};nextRound(g);assert.equal(g.phase,"gameover");assert.equal(g.winner,0);assert.match(g.log.at(-1),/A wins/)});
 test("score ties use highest city levels, then allow a shared victory",()=>{const base={phase:"ready",log:[],players:[{name:"A",score:50,cities:[{level:6}],completedActions:[],charge:{}},{name:"B",score:50,cities:[{level:5}],completedActions:[],charge:{}}]};nextRound(base);assert.equal(base.winner,0);const tied={phase:"ready",log:[],players:[{name:"A",score:50,cities:[{level:5}],completedActions:[],charge:{}},{name:"B",score:50,cities:[{level:5}],completedActions:[],charge:{}}]};nextRound(tied);assert.equal(tied.winner,null)});
 
-test("basic Build requires six Labor or Ideas charge cubes",()=>{const {ACTIONS}=await import("./game-engine.js");assert.equal(ACTIONS.Build.charge,6);assert.deepEqual(ACTIONS.Build.symbols,["Labor","Ideas"])});
+test("basic Build requires six Labor or Ideas charge cubes",()=>{assert.equal(ACTIONS.Build.charge,6);assert.deepEqual(ACTIONS.Build.symbols,["Labor","Ideas"])});
