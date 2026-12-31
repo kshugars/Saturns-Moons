@@ -96,7 +96,7 @@ test("card charging enforces the exact symbol for each step and reveals the card
  assert.equal(assignCardSymbol(g,0,1,0,defs),2);
 });
 test("card charging shares the player's ten-cube limit with basic actions",()=>{
- const g={phase:"charge",rolled:[{symbol:"Ideas"}],players:[{name:"P",charge:{Produce:6,Manufacture:0,Build:0,Transport:0,Grow:0,Research:0},hand:[{name:"Step Card",chargeSteps:[]}]}],log:[]};
+ const g={phase:"charge",rolled:[{symbol:"Ideas"}],players:[{name:"P",charge:{Produce:6,Manufacture:0,Build:4,Transport:0,Grow:0,Research:0},hand:[{name:"Step Card",chargeSteps:[]}]}],log:[]};
  const defs={codes:{I:"Ideas"},cards:[["Step Card",1,"I",["I"]]]};
  assert.throws(()=>assignCardSymbol(g,0,0,0,defs),/All 10 charge cubes/);
 });
