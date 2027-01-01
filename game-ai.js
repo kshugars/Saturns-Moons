@@ -31,7 +31,7 @@ export function chooseDice(g,playerIndex=1){
  for(let i=0;i<pool.length;i++)for(let j=i+1;j<pool.length;j++){
   const faces=[...DICE[pool[i]],...DICE[pool[j]]];let score=0;
   for(const[name,def]of Object.entries(ACTIONS)){const have=p.charge[name]||0,need=def.charge-have;if(need<=0||(!have&&allocated>=10)||!aiActionAvailable(g,playerIndex,name))continue;const n=faces.filter(symbol=>chargeSymbols(p,symbol).some(s=>def.symbols.includes(s))).length;const priority=({Grow:8,Produce:7,Build:6,Transport:5,Manufacture:5,Research:3}[name]||1)+have/def.charge*5;score+=Math.min(need,n)*priority}
-  for(const card of p.hand||[]){const def=g.cardChargeData?.cards?.find(row=>row[0]===card.name),step=card.chargeSteps?.length||0,allowed=def?.[3]?.[step]||"";if(!def||step>=def[1]||(!step&&allocated>=10))continue;const can=faces.some(symbol=>Object.entries(g.cardChargeData.codes).some(([code,value])=>allowed.includes(code)&&chargeSymbols(p,symbol).includes(value)));if(can)score+=aiCardPriority(card)+step/def[1]*4}
+  for(const card of p.hand||[]){const def=cardChargeDefinition(g.cardChargeData,card.name),step=cardChargeTotal(card),threshold=cardChargeThreshold(def);if(!def||step>=threshold||(!step&&allocated>=10))continue;const can=pool.slice(i,j+1).some(die=>DICE[die].some(symbol=>cardChargeOptions(p,{symbol,die},def).length));if(can)score+=aiCardPriority(card)+step/threshold*4}
   if(!best||score>best.score)best={dice:[pool[i],pool[j]],score};
  }
  return best?.dice||[pool[0],pool[1]];
@@ -41,7 +41,7 @@ export function chargeAI(g,playerIndex=1){
  for(const roll of rolls){
   const used=Object.values(p.charge).filter(n=>n>0).length+p.hand.filter(card=>(card.chargeSteps?.length||0)>0).length;
   const effective=chargeSymbols(p,roll.symbol),candidates=[];
-  if(data)for(let hi=0;hi<p.hand.length;hi++){const card=p.hand[hi],def=data.cards.find(row=>row[0]===card.name),step=card.chargeSteps?.length||0,allowed=def?.[3]?.[step]||"";if(!def||step>=def[1]||(!step&&used>=10))continue;if(Object.entries(data.codes).some(([code,value])=>allowed.includes(code)&&effective.includes(value)))candidates.push({type:"card",index:hi,score:aiCardPriority(card)+step/def[1]*4})}
+  if(data)for(let hi=0;hi<p.hand.length;hi++){const card=p.hand[hi],def=cardChargeDefinition(data,card.name),step=cardChargeTotal(card),threshold=cardChargeThreshold(def);if(!def||step>=threshold||(!step&&used>=10))continue;if(cardChargeOptions(p,roll,def).length)candidates.push({type:"card",index:hi,score:aiCardPriority(card)+step/threshold*4)}
   for(const[name,def]of Object.entries(ACTIONS)){const have=p.charge[name]||0;if(have>=def.charge||(!have&&used>=10)||!aiActionAvailable(g,playerIndex,name)||!effective.some(s=>def.symbols.includes(s)))continue;const base=({Grow:8,Produce:7,Build:6,Transport:5,Manufacture:5,Research:3}[name]||1);candidates.push({type:"action",index:name,score:base+have/def.charge*5})}
   candidates.sort((a,b)=>b.score-a.score);
   const target=candidates[0];if(!target)continue;
