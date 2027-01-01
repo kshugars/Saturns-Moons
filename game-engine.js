@@ -234,7 +234,6 @@ export function buildSegment(g,pi,a,b,options={}){
  if(["river","methane_river"].includes(barrier)&&!options.bridge)throw Error("Crossing a river requires permission to build a bridge.");
  if(["mountain","ice_ridge"].includes(barrier)&&!options.tunnel)throw Error("Crossing a mountain requires permission to build a tunnel.");
  const onMoon=s=>(s.moon||moon)===moon,own=g.links.filter(s=>s.owner===pi&&onMoon(s));
- if(g.links.filter(s=>s.owner===pi).length>=15)throw Error("You have used all 15 link segments.");
  const same=g.links.filter(s=>onMoon(s)&&sameEdge(s,a,b));if(same.some(s=>s.owner===pi))throw Error("You already have a segment on this edge.");
  if(same.length&&!options.militaryPatrols)throw Error("Another player already has a segment on this edge.");
  const cityA=!!cityAt(g,a.row,a.col,moon),cityB=!!cityAt(g,b.row,b.col,moon);
