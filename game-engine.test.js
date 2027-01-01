@@ -15,7 +15,7 @@ test("geyser can be assigned to ice fields",()=>{assert.deepEqual(productionAt(b
 test("produce adds goods to the selected city only",()=>{const g=game();const a=city(g,1,1),b=city(g,2,2);produce(g,0,{row:1,col:1});assert.equal(a.goods.food,2);assert.equal(a.goods.metal,1);assert.deepEqual(b.goods,{})});
 test("manufacture is all-or-nothing when ingredients are missing",()=>{const g=game(),c=city(g,2,2,1,{metal:1});assert.throws(()=>manufacture(g,0,{row:2,col:2},"industrial"),/Not enough goods/);assert.equal(c.goods.metal,1)});
 test("manufacture converts exactly one recipe and geothermal bonus applies",()=>{const b={...board,special_spaces:[{feature:"geothermal_zone",cells:[[2,2]]}]};const g=game("Enceladus",b),c=city(g,2,2,1,{metal:1,hydrocarbons:2});assert.equal(manufacture(g,0,{row:2,col:2},"industrial"),2);assert.equal(c.goods.metal,0);assert.equal(c.goods.hydrocarbons,1);assert.equal(c.goods.industrial,2)});
-test("growth requires distinct goods and awards the level score difference",()=>{const g=game(),c=city(g,1,1,1,{food:1,water:1});assert.equal(grow(g,0,{row:1,col:1},["food","water"]),1);assert.equal(c.level,2);assert.equal(g.players[0].score,1);assert.equal(c.goods.food,0)});
+test("growth requires distinct goods and awards the points for the new level",()=>{const g=game(),c=city(g,1,1,1,{food:1,water:1});assert.equal(grow(g,0,{row:1,col:1},["food","water"]),2);assert.equal(c.level,2);assert.equal(g.players[0].score,2);assert.equal(c.goods.food,0)});
 test("growth rejects duplicate goods without spending anything",()=>{const g=game(),c=city(g,1,1,1,{food:2});assert.throws(()=>grow(g,0,{row:1,col:1},["food","food"]),/selected goods/);assert.equal(c.goods.food,2)});
 test("discounted growth consumes one fewer good",()=>{const g=game(),c=city(g,1,1,2,{food:1,water:1});assert.equal(grow(g,0,{row:1,col:1},["food","water"],{discount:1}),3);assert.equal(c.level,3);assert.equal(c.goods.food,0);assert.equal(c.goods.water,0)});
 test("wildcard growth goods may be used more than once when enough are held",()=>{const g=game(),c=city(g,1,1,2,{industrial:2,food:1});assert.equal(grow(g,0,{row:1,col:1},["industrial","industrial","food"],{wildcards:["industrial","hightech"]}),3);assert.equal(c.goods.industrial,0);assert.equal(c.goods.food,0)});
@@ -454,7 +454,7 @@ test("AI ordering helpers do not mutate the original action or effect arrays",()
 });
 
 test("growth priority matches the score-table marginal gain at every city level",()=>{
- assert.deepEqual([0,1,2,3,4,5,6].map(growthPriority),[1,1,3,3,5,8,0]);
+ assert.deepEqual([0,1,2,3,4,5,6].map(growthPriority),[2,3,5,8,13,0,0]);
 });
 
 test("Cargo Rocket transfers a good across moons and awards the source-city point once",()=>{
@@ -541,7 +541,7 @@ test("AI card transport chooses a route that scores for the AI instead of the op
 test("AI basic action resolver uses engine effects in dependency order",()=>{
  const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{metal:1,hydrocarbons:1}}],[]);const g=aiResolverFixture({players:[p]}).g;const completed=[];
  const result=resolveAIBasicActions(g,0,["Grow","Manufacture","Produce"],{withMoon:(moon,fn)=>fn(),aiBuildAction:()=>false,completeAction:(player,action)=>{player.resolvedActions.push(action);completed.push(action)}});
- assert.deepEqual(result.resolved,["Produce","Manufacture","Grow"]);assert.deepEqual(completed,["Produce","Manufacture","Grow"]);assert.equal(p.cities[0].level,2);assert.equal(p.score,1);assert.equal(p.cities[0].goods.industrial,0);
+ assert.deepEqual(result.resolved,["Produce","Manufacture","Grow"]);assert.deepEqual(completed,["Produce","Manufacture","Grow"]);assert.equal(p.cities[0].level,2);assert.equal(p.score,2);assert.equal(p.cities[0].goods.industrial,0);
 });
 
 test("AI basic action resolver skips impossible actions but continues later actions",()=>{
