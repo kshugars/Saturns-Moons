@@ -2,7 +2,7 @@ import test from "node:test";
 import {readFileSync} from "node:fs";
 import assert from "node:assert/strict";
 import {orderAIActions,orderAICardEffects,choosePlacement,chooseDice,chargeAI} from "./game-ai.js";
-import {finishCharging,nextRound,produce,manufacture,grow,ACTIONS,findTransportRoute,createGame,initializeDecks,placementPlayer,placeCity,beginRoll} from "./game-engine.js";
+import {finishCharging,nextRound,produce,manufacture,grow,ACTIONS,findTransportRoute,createGame,initializeDecks,placementPlayer,placeCity,beginRoll,buildSegment} from "./game-engine.js";
 import {chooseAIProductionCity,chooseAINewCityLocation,chooseAIGrowthDecision,chooseAIManufacturingOption,resolveAICardQueue,resolveAIBasicActions,resolveAIBuildAction,resolveAIHandLimit} from "./game-ai-resolver.js";
 
 const board={rows:1,columns:2,terrain:[["plains","highlands"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
@@ -237,3 +237,22 @@ test("full AI-only simulations maintain valid state across 60 rounds at every pl
 
 
 
+
+test("players can build more than fifteen link segments",()=>{
+ const b={rows:1,columns:17,terrain:[Array(17).fill("plains")],barriers:{horizontal_edges:[],vertical_edges:[]},special_spaces:[]};
+ const g={moon:"Titan",moons:["Titan"],board:b,boards:{Titan:b},links:[],players:[
+  {name:"AI",cities:[{moon:"Titan",row:1,col:1,level:1,goods:{}}],upgrades:[]},
+  {name:"Opponent",cities:[{moon:"Titan",row:1,col:17,level:1,goods:{}}],upgrades:[]}
+ ],log:[]};
+ for(let col=1;col<=16;col++)buildSegment(g,0,{row:1,col},{row:1,col:col+1},{moon:"Titan"});
+ assert.equal(g.links.filter(s=>s.owner===0).length,16);
+});
+test("AI production favors a resource missing from a city's next upgrade",()=>{
+ const b={rows:1,columns:2,terrain:[["highlands","plains"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
+ const g={moon:"Titan",round:4,board:b,boards:{Titan:b},players:[{upgrades:[],upgradeUseState:{},cities:[
+  {moon:"Titan",row:1,col:1,level:2,goods:{food:2,water:2}},
+  {moon:"Titan",row:1,col:2,level:2,goods:{food:2,water:2,metal:1}}
+ ]}]};
+ const chosen=chooseAIProductionCity(g,0);
+ assert.equal(chosen.col,1);
+});
