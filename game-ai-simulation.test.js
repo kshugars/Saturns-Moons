@@ -3,7 +3,7 @@ import {readFileSync} from "node:fs";
 import assert from "node:assert/strict";
 import {orderAIActions,orderAICardEffects,choosePlacement,chooseDice,chargeAI} from "./game-ai.js";
 import {finishCharging,nextRound,produce,manufacture,grow,ACTIONS,findTransportRoute,createGame,initializeDecks,placementPlayer,placeCity,beginRoll} from "./game-engine.js";
-import {chooseAIProductionCity,chooseAINewCityLocation,chooseAIManufacturingOption,resolveAICardQueue,resolveAIBasicActions,resolveAIBuildAction,resolveAIHandLimit} from "./game-ai-resolver.js";
+import {chooseAIProductionCity,chooseAINewCityLocation,chooseAIGrowthDecision,chooseAIManufacturingOption,resolveAICardQueue,resolveAIBasicActions,resolveAIBuildAction,resolveAIHandLimit} from "./game-ai-resolver.js";
 
 const board={rows:1,columns:2,terrain:[["plains","highlands"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
 function makeSimulation(){
@@ -190,6 +190,33 @@ function runFullAIOnlyGame(playerCount,moons,roundLimit=5){
   return game;
 }
 
+test("basic Grow founds a productive third city when that is more valuable than an upgrade",()=>{
+ const b={rows:2,columns:3,terrain:[["plains","highlands","basin"],["ice_fields","wasteland","plains"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
+ const g={moon:"Titan",moons:["Titan"],board:b,boards:{Titan:b},round:2,links:[],log:[],players:[{cities:[
+  {moon:"Titan",row:1,col:1,level:1,goods:{food:1,water:1}},
+  {moon:"Titan",row:2,col:1,level:1,goods:{food:1,water:1}}
+ ],score:2,upgrades:[]}]};
+ const decision=chooseAIGrowthDecision(g,0);
+ assert.equal(decision.kind,"found");
+ resolveAIBasicActions(g,0,["Grow"],{withMoon:(moon,fn)=>fn(),aiBuildAction:()=>false,completeAction:()=>{}});
+ assert.equal(g.players[0].cities.length,3);
+ assert.equal(g.players[0].cities.filter(c=>c.level===1).length,3);
+ assert.ok(g.log.some(x=>x.includes("builds a new level-1 city")));
+});
+test("basic Grow upgrades to release a low-level city token when all three are occupied",()=>{
+ const b={rows:1,columns:4,terrain:[["plains","highlands","basin","ice_fields"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
+ const g={moon:"Titan",moons:["Titan"],board:b,boards:{Titan:b},round:2,links:[],log:[],players:[{cities:[
+  {moon:"Titan",row:1,col:1,level:1,goods:{food:1,water:1}},
+  {moon:"Titan",row:1,col:2,level:1,goods:{food:1,water:1}},
+  {moon:"Titan",row:1,col:3,level:2,goods:{food:1,water:1,metal:1}}
+ ],score:4,upgrades:[]}]};
+ const decision=chooseAIGrowthDecision(g,0);
+ assert.equal(decision.kind,"upgrade");
+ assert.equal(decision.city.level,2);
+ resolveAIBasicActions(g,0,["Grow"],{withMoon:(moon,fn)=>fn(),aiBuildAction:()=>false,completeAction:()=>{}});
+ assert.equal(g.players[0].cities.find(c=>c.level===3).row,1);
+ assert.equal(g.players[0].cities.filter(c=>[1,2].includes(c.level)).length,2);
+});
 test("AI selects a productive legal river-adjacent site for a new city",()=>{const b={rows:2,columns:3,terrain:[["wasteland","plains","highlands"],["basin","ice_fields","wasteland"]],barriers:{horizontal_edges:[{type:"river",between:["r1c1","r1c2"]},{type:"river",between:["r2c2","r2c3"]}],vertical_edges:[]}};const g={moon:"Titan",moons:["Titan"],board:b,boards:{Titan:b},players:[{cities:[{moon:"Titan",row:1,col:2,level:1,goods:{}}]},{cities:[]}]};const choice=chooseAINewCityLocation(g,0,["river","methane_river"]);assert.ok(choice);assert.equal(choice.moon,"Titan");assert.notEqual(choice.row+":"+choice.col,"1:2");assert.ok(["1:1","2:2","2:3"].includes(choice.row+":"+choice.col));});
 test("full AI-only simulations maintain valid state across 60 rounds at every player count",()=>{
   const originalRandom=Math.random;
