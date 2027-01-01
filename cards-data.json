@@ -5,7 +5,11 @@
     "effects": [
       [
         "Produce",
-        "Choose 1 city, perform produce action 1 time in that city for each city level"
+        "Choose one city. Perform the Produce action in that city once per city level."
+      ],
+      [
+        "Manufacture",
+        "Perform 1 Manufacture action."
       ],
       [
         "Research",
@@ -19,7 +23,7 @@
     "effects": [
       [
         "Manufacture",
-        "Perform 1 manufacture action but create 2 goods while only consuming the regular 2 goods"
+        "Perform 1 Manufacture action. Create 2 goods instead of the normal 1, while consuming the normal 2 input goods."
       ],
       [
         "Research",
@@ -43,7 +47,7 @@
     "effects": [
       [
         "Build",
-        "3 build actions"
+        "Perform 3 Build actions."
       ],
       [
         "Research",
@@ -57,7 +61,7 @@
     "effects": [
       [
         "Transport",
-        "2 transport actions"
+        "Perform 2 Transport actions."
       ],
       [
         "Research",
@@ -71,7 +75,7 @@
     "effects": [
       [
         "Growth",
-        "1 growth action"
+        "Perform 1 Grow action."
       ],
       [
         "Research",
@@ -85,7 +89,7 @@
     "effects": [
       [
         "Growth",
-        "1 growth action"
+        "Perform 1 Grow action."
       ],
       [
         "Research",
@@ -99,15 +103,15 @@
     "effects": [
       [
         "Produce",
-        "Produce 3 times, only rivers and mountains produce resources"
+        "Perform the Produce action 3 times. Only rivers and mountains produce resources."
       ],
       [
         "Manufacture",
-        "Choose 1 city; perform the manufacture action as many times as you want there, provided you have enough goods to consume"
+        "Choose one city. Perform the Manufacture action in that city as many times as you wish. You must have enough goods to pay the manufacturing costs each time."
       ],
       [
         "Transport",
-        "1 transport action"
+        "Perform 1 Transport action."
       ],
       [
         "Research",
@@ -121,7 +125,7 @@
     "effects": [
       [
         "Build",
-        "1 build action"
+        "Perform 1 Build action."
       ],
       [
         "Research",
@@ -135,11 +139,11 @@
     "effects": [
       [
         "Manufacture",
-        "1 manufacture action"
+        "Perform 1 Manufacture action."
       ],
       [
         "Transport",
-        "2 transport actions"
+        "Perform 2 Transport actions."
       ],
       [
         "Research",
@@ -153,11 +157,11 @@
     "effects": [
       [
         "Produce",
-        "i production action"
+        "Perform 1 Produce action."
       ],
       [
         "Build",
-        "2 build actions"
+        "Perform 2 Build actions."
       ],
       [
         "Research",
@@ -170,8 +174,12 @@
     "color": "White",
     "effects": [
       [
-        "Produce",
-        "Select 1 moon; all players' cities adjacent to rivers produce from the river only"
+        "Special",
+        "Choose one moon. All players' cities adjacent to rivers on that moon produce resources from rivers only."
+      ],
+      [
+        "Growth",
+        "Perform 1 Grow action. The new city must be adjacent to a river."
       ],
       [
         "Research",
@@ -184,8 +192,12 @@
     "color": "White",
     "effects": [
       [
-        "Produce",
-        "Select 1 moon; all players' cities adjacent to mountains produce from the mountain only"
+        "Special",
+        "Choose one moon. All players' cities adjacent to mountains on that moon produce resources from mountains only."
+      ],
+      [
+        "Growth",
+        "Perform 1 Grow action. The new city must be adjacent to a mountain."
       ],
       [
         "Research",
@@ -199,11 +211,11 @@
     "effects": [
       [
         "Build",
-        "1 build action"
+        "Perform 1 Build action."
       ],
       [
         "Transport",
-        "1 transport action"
+        "Perform 1 Transport action."
       ],
       [
         "Research",
@@ -217,11 +229,11 @@
     "effects": [
       [
         "Produce",
-        "Choose 1 city; perform produce action 1 time there for each city level"
+        "Choose one city. Perform the Produce action in that city once per city level."
       ],
       [
         "Manufacture",
-        "1 manufacture action"
+        "Perform 1 Manufacture action."
       ],
       [
         "Research",
@@ -235,7 +247,7 @@
     "effects": [
       [
         "Upgrade",
-        "You may use population symbols as ideas symbols when charging"
+        "You may use Population symbols as Ideas symbols when charging."
       ]
     ]
   },
@@ -245,7 +257,7 @@
     "effects": [
       [
         "Upgrade",
-        "You may use ideas symbols as labor symbols when charging"
+        "You may use Ideas symbols as Labor symbols when charging."
       ]
     ]
   },
@@ -255,7 +267,7 @@
     "effects": [
       [
         "Upgrade",
-        "You may use labor symbols as money symbols when charging"
+        "You may use Labor symbols as Money symbols when charging."
       ]
     ]
   },
@@ -265,7 +277,7 @@
     "effects": [
       [
         "Upgrade",
-        "You may use money symbols as leadership symbols when charging"
+        "You may use Money symbols as Leadership symbols when charging."
       ]
     ]
   },
@@ -275,7 +287,7 @@
     "effects": [
       [
         "Upgrade",
-        "You may use leadership symbols as population symbols when charging"
+        "You may use Leadership symbols as Population symbols when charging."
       ]
     ]
   },
@@ -285,7 +297,15 @@
     "effects": [
       [
         "Produce",
-        "Choose 1 city; perform produce action 2 times there for each city level, ignoring all production that is not food"
+        "Choose one city. Perform the Produce action in that city twice per city level. Ignore all production results except Food."
+      ],
+      [
+        "Build",
+        "Perform 1 Build action. The segment must be adjacent to a plains space."
+      ],
+      [
+        "Growth",
+        "Perform 1 Grow action."
       ],
       [
         "Research",
@@ -299,11 +319,11 @@
     "effects": [
       [
         "Produce",
-        "Choose 1 city; perform produce action 2 times there for each city level, ignoring all production that is not water"
+        "Choose one city. Perform the Produce action in that city twice per city level. Ignore all production results except Water."
       ],
       [
         "Build",
-        "1 build action"
+        "Perform 1 Build action."
       ]
     ]
   },
@@ -313,11 +333,15 @@
     "effects": [
       [
         "Produce",
-        "Choose 1 city; perform produce action 2 times there for each city level, ignoring all production that is not metal"
+        "Choose one city. Perform the Produce action in that city twice per city level. Ignore all production results except Metal."
+      ],
+      [
+        "Build",
+        "Perform 1 Build action. You may build a tunnel across a mountain barrier."
       ],
       [
         "Transport",
-        "1 transport action"
+        "Perform 1 Transport action."
       ]
     ]
   },
@@ -327,7 +351,11 @@
     "effects": [
       [
         "Produce",
-        "Choose 1 city; perform produce action 2 times there for each city level, ignoring all production that is not hydrocarbons"
+        "Choose one city. Perform the Produce action in that city twice per city level. Ignore all production results except Hydrocarbons."
+      ],
+      [
+        "Build",
+        "Perform 1 Build action. The segment must be adjacent to a basin space."
       ],
       [
         "Research",
@@ -341,7 +369,7 @@
     "effects": [
       [
         "Produce",
-        "Perform the produce action 4 times, ignoring all production that is not food"
+        "Perform the Produce action 4 times. Ignore all production results except Food."
       ]
     ]
   },
@@ -351,7 +379,7 @@
     "effects": [
       [
         "Produce",
-        "Perform the produce action 4 times, ignoring all production that is not water"
+        "Perform the Produce action 4 times. Ignore all production results except Water."
       ]
     ]
   },
@@ -361,7 +389,7 @@
     "effects": [
       [
         "Produce",
-        "Perform the produce action 4 times, ignoring all production that is not metal"
+        "Perform the Produce action 4 times. Ignore all production results except Metal."
       ]
     ]
   },
@@ -371,7 +399,7 @@
     "effects": [
       [
         "Produce",
-        "Perform the produce action 4 times, ignoring all production that is not hydrocarbons"
+        "Perform the Produce action 4 times. Ignore all production results except Hydrocarbons."
       ]
     ]
   },
@@ -381,7 +409,7 @@
     "effects": [
       [
         "Produce",
-        "x3 perform the produce action 3 times"
+        "Perform the Produce action 3 times."
       ],
       [
         "Research",
@@ -395,7 +423,7 @@
     "effects": [
       [
         "Transport",
-        "2 transport actions, but instead of moving goods on a built link, move them along a river. Start on any city adjacent to a river and move goods to any other city adjacent to the same river. A river can consist of multiple river segments whose ends meet. This still triggers scoring if goods were removed from another player's city."
+        "Perform 2 Transport actions. Instead of moving goods along built links, move them along a river. Begin at any city adjacent to a river and move goods to any other city adjacent to the same river. A river may consist of multiple connected river segments. Normal scoring still applies when goods are removed from another player's city."
       ]
     ]
   },
@@ -405,7 +433,7 @@
     "effects": [
       [
         "Produce",
-        "Perform the produce action 1 time in each of your cities"
+        "Perform the Produce action once in each of your cities."
       ]
     ]
   },
@@ -415,7 +443,11 @@
     "effects": [
       [
         "Produce",
-        "Ignore normal production results; choose a city on ice fields or wasteland and produce 2 metal"
+        "Ignore the normal production results. Choose a city adjacent to an ice field or wasteland and produce 2 Metal."
+      ],
+      [
+        "Build",
+        "Perform 1 Build action. The segment must be adjacent to an ice field."
       ],
       [
         "Research",
@@ -429,7 +461,11 @@
     "effects": [
       [
         "Produce",
-        "Ignore normal production results; choose a city on plains or wasteland and produce 2 hydrocarbons"
+        "Ignore the normal production results. Choose a city adjacent to plains or wasteland and produce 2 Hydrocarbons."
+      ],
+      [
+        "Build",
+        "Perform 1 Build action. The segment must be adjacent to a wasteland or basin space."
       ],
       [
         "Research",
@@ -443,7 +479,11 @@
     "effects": [
       [
         "Produce",
-        "Ignore normal production results; choose a city on basins or wasteland and produce 2 water"
+        "Ignore the normal production results. Choose a city adjacent to basins or wasteland and produce 2 Water."
+      ],
+      [
+        "Build",
+        "Perform 1 Build action. You may build a bridge across a river."
       ],
       [
         "Research",
@@ -457,7 +497,7 @@
     "effects": [
       [
         "Produce",
-        "Ignore normal production results; choose a city on highlands or wasteland and produce 2 food"
+        "Ignore the normal production results. Choose a city adjacent to highlands or wasteland and produce 2 Food."
       ],
       [
         "Research",
@@ -471,7 +511,7 @@
     "effects": [
       [
         "Upgrade",
-        "Once per turn, produce 2 extra food in all of your cities that produced food"
+        "Once per turn, produce 2 additional Food in each of your cities that produced Food."
       ]
     ]
   },
@@ -481,7 +521,7 @@
     "effects": [
       [
         "Upgrade",
-        "Once per turn, produce 2 extra water in all of your cities that produced water"
+        "Once per turn, produce 2 additional Water in each of your cities that produced Water."
       ]
     ]
   },
@@ -491,7 +531,7 @@
     "effects": [
       [
         "Upgrade",
-        "Once per turn, produce 2 extra metal in all of your cities that produced metal"
+        "Once per turn, produce 2 additional Metal in each of your cities that produced Metal."
       ]
     ]
   },
@@ -501,7 +541,7 @@
     "effects": [
       [
         "Upgrade",
-        "Once per turn, produce 2 extra hydrocarbon in all of your cities that produced hydrocarbon"
+        "Once per turn, produce 2 additional Hydrocarbons in each of your cities that produced Hydrocarbons."
       ]
     ]
   },
@@ -511,7 +551,7 @@
     "effects": [
       [
         "Upgrade",
-        "You may use ideas symbols as nature symbols when charging"
+        "You may use Ideas symbols as Nature symbols when charging."
       ]
     ]
   },
@@ -521,7 +561,7 @@
     "effects": [
       [
         "Manufacture",
-        "Choose 1 city; perform manufacture action 1 time there, creating a number of hightech goods equal to the city level. This can only create hightech goods."
+        "Choose one city. Perform the Manufacture action once in that city. The number of High-Tech goods created equals the city's level. This action can only be used to create High-Tech goods."
       ]
     ]
   },
@@ -531,7 +571,7 @@
     "effects": [
       [
         "Manufacture",
-        "Perform the manufacture action 1 time in all of your cities"
+        "Perform the Manufacture action once in each of your cities."
       ],
       [
         "Research",
@@ -555,7 +595,7 @@
     "effects": [
       [
         "Manufacture",
-        "Perform the manufacture action, but instead of the normal input and output, consume any 3 goods to create 1 hightech good"
+        "Perform the Manufacture action using an alternative recipe: consume any 3 goods to create 1 High-Tech good."
       ],
       [
         "Research",
@@ -569,7 +609,7 @@
     "effects": [
       [
         "Manufacture",
-        "Perform the manufacture action, but instead of the normal input and output, consume any 2 goods of different types to create 1 hightech good"
+        "Perform the Manufacture action using an alternative recipe: consume any 2 goods of different types to create 1 High-Tech good."
       ]
     ]
   },
@@ -579,7 +619,7 @@
     "effects": [
       [
         "Manufacture",
-        "Perform 1 manufacture action but create 4 goods while only consuming the regular 2 goods; only for hightech goods"
+        "Perform 1 Manufacture action, creating 4 High-Tech goods while consuming the normal 2 input goods. This action can only be used to create High-Tech goods."
       ]
     ]
   },
@@ -589,7 +629,7 @@
     "effects": [
       [
         "Manufacture",
-        "Perform 1 manufacture action but create 3 goods while only consuming the regular 2 goods"
+        "Perform 1 Manufacture action, creating 3 goods instead of the normal 1 while consuming the normal 2 input goods."
       ]
     ]
   },
@@ -599,11 +639,11 @@
     "effects": [
       [
         "Transport",
-        "1 transport action"
+        "Perform 1 Transport action."
       ],
       [
         "Special",
-        "Increase charge by 1 on any of your action cards or basic actions; this can trigger that action to be fully charged and performed"
+        "Increase the charge on any one of your action cards or basic actions by 1. This may fully charge that action and trigger it immediately."
       ],
       [
         "Research",
@@ -617,11 +657,11 @@
     "effects": [
       [
         "Build",
-        "1 build action"
+        "Perform 1 Build action."
       ],
       [
         "Special",
-        "Increase charge by 1 on any of your action cards or basic actions; this can trigger that action to be fully charged and performed"
+        "Increase the charge on any one of your action cards or basic actions by 1. This may fully charge that action and trigger it immediately."
       ],
       [
         "Research",
@@ -635,7 +675,7 @@
     "effects": [
       [
         "Transport",
-        "Transport up to 2 goods from any 1 city to any other 1 city on a different moon; ignore links. This still triggers scoring if goods were removed from another player's city."
+        "Transport up to 2 goods from one city to any other city on a different moon, ignoring links. Normal scoring still applies when goods are removed from another player's city."
       ]
     ]
   },
@@ -645,7 +685,7 @@
     "effects": [
       [
         "Growth",
-        "1 growth action; if leveling up a city on wasteland, use 1 less good"
+        "Perform 1 Grow action. When upgrading a city on a wasteland space, the upgrade costs 1 fewer good."
       ]
     ]
   },
@@ -655,7 +695,7 @@
     "effects": [
       [
         "Build",
-        "2 build actions; you may build bridges"
+        "Perform 2 Build actions. You may build bridges."
       ],
       [
         "Research",
@@ -669,11 +709,11 @@
     "effects": [
       [
         "Build",
-        "2 build actions; you may build tunnels"
+        "Perform 2 Build actions. You may build tunnels."
       ],
       [
         "Transport",
-        "2 transport actions"
+        "Perform 2 Transport actions."
       ]
     ]
   },
@@ -683,7 +723,7 @@
     "effects": [
       [
         "Upgrade",
-        "You may use population symbols 2 times when charging"
+        "You may use Population symbols twice when charging."
       ]
     ]
   },
@@ -693,7 +733,7 @@
     "effects": [
       [
         "Upgrade",
-        "Score 1 extra point when another player transports a hightech good out of your city or on your link"
+        "Score 1 additional point whenever another player transports a High-Tech good out of your city or along your link."
       ]
     ]
   },
@@ -703,7 +743,7 @@
     "effects": [
       [
         "Upgrade",
-        "Once per turn consume 1 less good when manufacturing"
+        "Once per turn, consume 1 fewer good when performing a Manufacture action."
       ]
     ]
   },
@@ -713,7 +753,7 @@
     "effects": [
       [
         "Upgrade",
-        "You may use labor symbols as science symbols when charging"
+        "You may use Labor symbols as Science symbols when charging."
       ]
     ]
   },
@@ -723,7 +763,7 @@
     "effects": [
       [
         "Upgrade",
-        "Once per turn when drawing a card, choose any color"
+        "Once per turn, when drawing a card, you may choose any card color."
       ]
     ]
   },
@@ -733,7 +773,7 @@
     "effects": [
       [
         "Upgrade",
-        "When building a segment, you may always build tunnels"
+        "Whenever you build a segment, you may build a tunnel."
       ]
     ]
   },
@@ -743,7 +783,7 @@
     "effects": [
       [
         "Upgrade",
-        "When building a segment, you may always build bridges"
+        "Whenever you build a segment, you may build a bridge."
       ]
     ]
   },
@@ -753,7 +793,7 @@
     "effects": [
       [
         "Transport",
-        "Transport up to 3 goods from any 1 city to any other 1 city on the same moon; ignore links. This still triggers scoring if goods were removed from another player's city."
+        "Transport up to 3 goods from one city to any other city on the same moon, ignoring links. Normal scoring still applies when goods are removed from another player's city."
       ],
       [
         "Research",
@@ -767,11 +807,11 @@
     "effects": [
       [
         "Build",
-        "1 build action"
+        "Perform 1 Build action."
       ],
       [
         "Transport",
-        "3 transport actions"
+        "Perform 3 Transport actions."
       ]
     ]
   },
@@ -781,11 +821,11 @@
     "effects": [
       [
         "Transport",
-        "2 transport actions"
+        "Perform 2 Transport actions."
       ],
       [
         "Growth",
-        "1 growth action"
+        "Perform 1 Grow action."
       ]
     ]
   },
@@ -795,7 +835,7 @@
     "effects": [
       [
         "Transport",
-        "4 transport actions"
+        "Perform 4 Transport actions."
       ],
       [
         "Research",
@@ -809,7 +849,7 @@
     "effects": [
       [
         "Growth",
-        "1 growth action; if leveling up a city, industrial and hightech goods can be used as any good"
+        "Perform 1 Grow action. When upgrading a city, Industrial and High-Tech goods may be used as any type of good."
       ],
       [
         "Research",
@@ -823,7 +863,7 @@
     "effects": [
       [
         "Build",
-        "4 build actions"
+        "Perform 4 Build actions."
       ],
       [
         "Research",
@@ -837,11 +877,11 @@
     "effects": [
       [
         "Manufacture",
-        "1 manufacture action but only for industrial goods"
+        "Perform 1 Manufacture action, but only to create Industrial goods."
       ],
       [
         "Build",
-        "3 build actions"
+        "Perform 3 Build actions."
       ]
     ]
   },
@@ -851,7 +891,7 @@
     "effects": [
       [
         "Build",
-        "5 build actions"
+        "Perform 5 Build actions."
       ]
     ]
   },
@@ -861,11 +901,11 @@
     "effects": [
       [
         "Manufacture",
-        "Perform 1 manufacture action but create 2 goods while only consuming the regular 2 goods; only for industrial goods"
+        "Perform 1 Manufacture action, creating 2 Industrial goods instead of the normal 1 while consuming the normal 2 input goods."
       ],
       [
         "Transport",
-        "1 transport action"
+        "Perform 1 Transport action."
       ]
     ]
   },
@@ -875,7 +915,7 @@
     "effects": [
       [
         "Manufacture",
-        "Perform the manufacturing action, but instead of the normal inputs and outputs, you can either do food + metal = industrial or water + metal = industrial"
+        "Perform the Manufacture action using one of these alternative recipes: Food + Metal = 1 Industrial good, or Water + Metal = 1 Industrial good."
       ]
     ]
   },
@@ -885,7 +925,7 @@
     "effects": [
       [
         "Manufacture",
-        "Choose 1 city; perform manufacture action 1 time there, creating a number of industrial goods equal to the city level. This can only create industrial goods."
+        "Choose one city. Perform the Manufacture action once in that city. The number of Industrial goods created equals the city's level. This action can only be used to create Industrial goods."
       ]
     ]
   },
@@ -895,7 +935,7 @@
     "effects": [
       [
         "Manufacture",
-        "Select a moon; perform the manufacture action as many times as you want in all of your cities on that moon, provided you have enough goods to consume"
+        "Choose one moon. Perform the Manufacture action as many times as you wish in each of your cities on that moon. You must have enough goods to pay the manufacturing costs each time."
       ],
       [
         "Research",
@@ -909,7 +949,7 @@
     "effects": [
       [
         "Manufacture",
-        "Perform the manufacturing action, but instead of the normal inputs and outputs, consume any 4 goods and create 4 industrial goods"
+        "Perform the Manufacture action using an alternative recipe: consume any 4 goods to create 4 Industrial goods."
       ]
     ]
   },
@@ -919,19 +959,19 @@
     "effects": [
       [
         "Manufacture",
-        "1 manufacture action"
+        "Perform 1 Manufacture action."
       ],
       [
         "Build",
-        "1 build action"
+        "Perform 1 Build action."
       ],
       [
         "Transport",
-        "1 transport action"
+        "Perform 1 Transport action."
       ],
       [
         "Growth",
-        "1 growth action"
+        "Perform 1 Grow action."
       ]
     ]
   },
@@ -941,7 +981,7 @@
     "effects": [
       [
         "Manufacture",
-        "Select a city in the wasteland; perform 1 manufacture action but create 4 goods while only consuming the regular 2 goods"
+        "Choose one of your cities on a wasteland space. Perform 1 Manufacture action, creating 4 goods instead of the normal 1 while consuming the normal 2 input goods."
       ],
       [
         "Research",
@@ -955,7 +995,7 @@
     "effects": [
       [
         "Upgrade",
-        "When transporting, transport each good 1 extra link"
+        "Whenever you perform a Transport action, each good may travel 1 additional link."
       ]
     ]
   },
@@ -965,7 +1005,7 @@
     "effects": [
       [
         "Upgrade",
-        "When building, build 1 extra segment"
+        "Whenever you perform a Build action, build 1 additional segment."
       ]
     ]
   },
@@ -975,7 +1015,7 @@
     "effects": [
       [
         "Upgrade",
-        "When building, build one extra bridge"
+        "Whenever you perform a Build action, you may build 1 additional bridge."
       ]
     ]
   },
@@ -985,7 +1025,7 @@
     "effects": [
       [
         "Upgrade",
-        "When building, build one extra tunnel"
+        "Whenever you perform a Build action, you may build 1 additional tunnel."
       ]
     ]
   },
@@ -995,7 +1035,7 @@
     "effects": [
       [
         "Upgrade",
-        "You may use leadership symbols as industry symbols when charging"
+        "You may use Leadership symbols as Industry symbols when charging."
       ]
     ]
   },
@@ -1005,7 +1045,7 @@
     "effects": [
       [
         "Special",
-        "Score 1 point for each card discarded from the research action on this card"
+        "Score 1 point for each card discarded during the Research action performed using this card."
       ],
       [
         "Research",
@@ -1019,7 +1059,7 @@
     "effects": [
       [
         "Special",
-        "Reduce the level of 1 opponent's city next to a mountain. Score 1 point for each different good type in the city"
+        "Reduce the level of one opponent's city adjacent to a mountain. Score 1 point for each different type of good in that city."
       ],
       [
         "Research",
@@ -1033,7 +1073,7 @@
     "effects": [
       [
         "Special",
-        "Reduce the level of 1 city next to an opponent's river. Score 1 point for each different good type in the city"
+        "Reduce the level of one city adjacent to an opponent's river. Score 1 point for each different type of good in that city."
       ],
       [
         "Research",
@@ -1047,7 +1087,7 @@
     "effects": [
       [
         "Transport",
-        "3 transport actions"
+        "Perform 3 Transport actions."
       ],
       [
         "Research",
@@ -1061,7 +1101,7 @@
     "effects": [
       [
         "Special",
-        "Take an upgrade from another player and give them one of yours in return; you must have an upgrade to perform this action"
+        "Take one Upgrade from another player and give that player one of your Upgrades in return. You must have at least one Upgrade to perform this action."
       ]
     ]
   },
@@ -1071,7 +1111,7 @@
     "effects": [
       [
         "Special",
-        "Destroy 1 segment; it cannot be a bridge or tunnel. Score 1 point for each remaining segment in the link"
+        "Destroy one segment. It cannot be a bridge or tunnel. Score 1 point for each remaining segment in that link."
       ]
     ]
   },
@@ -1081,7 +1121,7 @@
     "effects": [
       [
         "Special",
-        "Destroy 1 bridge; score 1 point for each remaining segment in the link"
+        "Destroy one bridge. Score 1 point for each remaining segment in that link."
       ],
       [
         "Research",
@@ -1095,7 +1135,7 @@
     "effects": [
       [
         "Special",
-        "Destroy 1 tunnel; score 1 point for each remaining segment in the link"
+        "Destroy one tunnel. Score 1 point for each remaining segment in that link."
       ],
       [
         "Research",
@@ -1109,7 +1149,7 @@
     "effects": [
       [
         "Special",
-        "Remove half of all food, rounded down, from 1 plains city; score 1 point per food removed"
+        "Remove half the Food, rounded down, from one plains city. Score 1 point for each Food removed."
       ]
     ]
   },
@@ -1119,7 +1159,7 @@
     "effects": [
       [
         "Special",
-        "Remove half of all water, rounded down, from an ice-field city; score 1 point per water removed"
+        "Remove half the Water, rounded down, from one ice-field city. Score 1 point for each Water removed."
       ]
     ]
   },
@@ -1129,7 +1169,7 @@
     "effects": [
       [
         "Special",
-        "Remove half of all metal, rounded down, from a highlands city; score 1 point per metal removed"
+        "Remove half the Metal, rounded down, from one highlands city. Score 1 point for each Metal removed."
       ]
     ]
   },
@@ -1139,7 +1179,7 @@
     "effects": [
       [
         "Special",
-        "Remove half of all hydrocarbon, rounded down, from a basin city; score 1 point per hydrocarbon removed"
+        "Remove half the Hydrocarbons, rounded down, from one basin city. Score 1 point for each Hydrocarbon removed."
       ]
     ]
   },
@@ -1149,7 +1189,7 @@
     "effects": [
       [
         "Build",
-        "2 build actions; can only be used to build bridges or tunnels"
+        "Perform 2 Build actions. These actions can only be used to build bridges or tunnels."
       ],
       [
         "Research",
@@ -1163,7 +1203,7 @@
     "effects": [
       [
         "Special",
-        "All other players decrease the charge by 1 on any of their action cards or basic actions"
+        "Each other player must decrease the charge on one of their action cards or basic actions by 1."
       ],
       [
         "Research",
@@ -1177,11 +1217,11 @@
     "effects": [
       [
         "Manufacture",
-        "1 manufacture action"
+        "Perform 1 Manufacture action."
       ],
       [
         "Growth",
-        "1 growth action"
+        "Perform 1 Grow action."
       ],
       [
         "Research",
@@ -1195,7 +1235,7 @@
     "effects": [
       [
         "Upgrade",
-        "When building, you may build a segment making the same connection as another player"
+        "Whenever you perform a Build action, you may build a segment that creates the same connection as a segment belonging to another player."
       ]
     ]
   },
@@ -1205,7 +1245,7 @@
     "effects": [
       [
         "Upgrade",
-        "Other players cannot target you with the special actions of red cards"
+        "Other players cannot target you with the special actions of red cards."
       ]
     ]
   },
@@ -1215,7 +1255,7 @@
     "effects": [
       [
         "Upgrade",
-        "Produce 1 metal in any of your wasteland cities for every point scored with red cards. If you have no wasteland cities, ignore this."
+        "Whenever you score points with red cards, produce 1 Metal in each of your cities on wasteland spaces. If you have no cities on wasteland spaces, ignore this effect."
       ]
     ]
   },
@@ -1225,7 +1265,7 @@
     "effects": [
       [
         "Upgrade",
-        "You may use ideas symbols as command symbols when charging"
+        "You may use Ideas symbols as Command symbols when charging."
       ]
     ]
   },
@@ -1235,7 +1275,7 @@
     "effects": [
       [
         "Upgrade",
-        "You may use money symbols as equipment or weapons symbols when charging"
+        "You may use Money symbols as either Equipment symbols or Weapons symbols when charging."
       ]
     ]
   }
