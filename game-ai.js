@@ -1,4 +1,4 @@
-import{ACTIONS,DICE,chargeSymbols,productionAt,placementPlayer,findTransportRoute,assignCardSymbol,assignSymbol}from"./game-engine.js";
+import{ACTIONS,DICE,chargeSymbols,cardChargeDefinition,cardChargeTotal,cardChargeThreshold,cardChargeOptions,productionAt,placementPlayer,findTransportRoute,assignCardSymbol,assignSymbol}from"./game-engine.js";
 const SYMBOL_WEIGHT={Population:3,Labor:2,Ideas:2,Money:2,Leadership:2,Nature:2,Science:2,Engineering:2,Industry:2,Command:1,Equipment:1,Weapons:1};
 export function choosePlacement(g,board){
  const pi=placementPlayer(g),existing=g.players[pi].cities||[],existingTypes=new Set();
@@ -27,7 +27,7 @@ function aiActionAvailable(g,pi,name){
 }
 function aiCardPriority(card){const types=(card.effects||[]).map(x=>x[0]);return Math.max(0,...types.map(t=>({Growth:8,Produce:7,Manufacture:6,Transport:5,Build:4,Special:5,Research:3,Upgrade:2}[t]||0)))}
 export function chooseDice(g,playerIndex=1){
- const pool=g.dicePool,p=g.players[playerIndex],allocated=Object.values(p.charge).filter(n=>n>0).length+(p.hand||[]).filter(card=>(card.chargeSteps?.length||0)>0).length;let best=null;
+ const pool=g.dicePool,p=g.players[playerIndex],allocated=Object.values(p.charge).filter(n=>n>0).length+(p.hand||[]).filter(card=>cardChargeTotal(card)>0).length;let best=null;
  for(let i=0;i<pool.length;i++)for(let j=i+1;j<pool.length;j++){
   const faces=[...DICE[pool[i]],...DICE[pool[j]]];let score=0;
   for(const[name,def]of Object.entries(ACTIONS)){const have=p.charge[name]||0,need=def.charge-have;if(need<=0||(!have&&allocated>=10)||!aiActionAvailable(g,playerIndex,name))continue;const n=faces.filter(symbol=>chargeSymbols(p,symbol).some(s=>def.symbols.includes(s))).length;const priority=({Grow:8,Produce:7,Build:6,Transport:5,Manufacture:5,Research:3}[name]||1)+have/def.charge*5;score+=Math.min(need,n)*priority}
