@@ -1,0 +1,16 @@
+name: Prototype tests
+on:
+  push:
+    branches: [playable-game-prototype]
+  pull_request:
+    branches: [playable-game-prototype]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check game-engine.js && node --check game-ai.js && node --check game-ui.js
+      - run: npm test

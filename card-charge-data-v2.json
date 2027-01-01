@@ -1,0 +1,1102 @@
+{
+  "version": 2,
+  "description": "Balance-pass draft (v5). Each card/action has its own single charge cube, which moves up that card/action's charge track; cubes are not shared or reallocated. Only explicitly listed symbols charge a card. Cards always include at least one symbol from their own color die; white-die symbols may also be listed. White cards are among the easiest cards to charge and may list more thematically appropriate off-color symbols; any off-color symbol is worth +1 only. Other cards may occasionally list off-color symbols when thematically appropriate, also worth +1 only. Thresholds reflect card effect value; cards are intended to outperform basic actions, which are fallback options. Simulation and balance checks should use the six-die pool and two-dice-per-round selection.",
+  "symbolCodes": {
+    "P": "Population",
+    "I": "Ideas",
+    "L": "Labor",
+    "M": "Money",
+    "D": "Leadership",
+    "N": "Nature",
+    "S": "Science",
+    "E": "Engineering",
+    "Y": "Industry",
+    "C": "Command",
+    "Q": "Equipment",
+    "W": "Weapons"
+  },
+  "actions": {
+    "Produce": {
+      "charge": 6,
+      "symbols": {
+        "Population": 1,
+        "Labor": 2
+      }
+    },
+    "Manufacture": {
+      "charge": 5,
+      "symbols": {
+        "Ideas": 2,
+        "Money": 1
+      }
+    },
+    "Build": {
+      "charge": 5,
+      "symbols": {
+        "Labor": 1,
+        "Money": 2
+      }
+    },
+    "Transport": {
+      "charge": 5,
+      "symbols": {
+        "Ideas": 1,
+        "Leadership": 2
+      }
+    },
+    "Grow": {
+      "charge": 6,
+      "symbols": {
+        "Population": 2,
+        "Leadership": 1
+      }
+    },
+    "Research": {
+      "charge": 4,
+      "symbols": {
+        "Nature": 1,
+        "Science": 1,
+        "Engineering": 1,
+        "Industry": 1,
+        "Command": 1,
+        "Equipment": 1,
+        "Weapons": 1
+      }
+    }
+  },
+  "cards": [
+    {
+      "name": "Automated Production Plant",
+      "color": "White",
+      "charge": 6,
+      "symbols": {
+        "Ideas": 2,
+        "Money": 2,
+        "Leadership": 1,
+        "Industry": 1,
+        "Nature": 1
+      }
+    },
+    {
+      "name": "Industrial Fabricator",
+      "color": "White",
+      "charge": 4,
+      "symbols": {
+        "Population": 1,
+        "Labor": 2,
+        "Industry": 1,
+        "Engineering": 1
+      }
+    },
+    {
+      "name": "Research Computer",
+      "color": "White",
+      "charge": 4,
+      "symbols": {
+        "Ideas": 2,
+        "Leadership": 1,
+        "Science": 1,
+        "Engineering": 1
+      }
+    },
+    {
+      "name": "Construction Printer",
+      "color": "White",
+      "charge": 5,
+      "symbols": {
+        "Labor": 2,
+        "Money": 1,
+        "Engineering": 1,
+        "Industry": 1,
+        "Population": 1,
+        "Ideas": 1
+      }
+    },
+    {
+      "name": "Cargo Transporter",
+      "color": "White",
+      "charge": 4,
+      "symbols": {
+        "Money": 1,
+        "Leadership": 2,
+        "Industry": 1,
+        "Science": 1
+      }
+    },
+    {
+      "name": "Colony Habitat",
+      "color": "White",
+      "charge": 4,
+      "symbols": {
+        "Population": 2,
+        "Leadership": 1,
+        "Nature": 1,
+        "Science": 1
+      }
+    },
+    {
+      "name": "Terraforming Laboratory",
+      "color": "White",
+      "charge": 4,
+      "symbols": {
+        "Population": 1,
+        "Labor": 1,
+        "Money": 1,
+        "Nature": 1,
+        "Science": 1
+      }
+    },
+    {
+      "name": "Mobile Refinery",
+      "color": "White",
+      "charge": 7,
+      "symbols": {
+        "Population": 1,
+        "Labor": 3,
+        "Money": 2,
+        "Industry": 1,
+        "Engineering": 1
+      }
+    },
+    {
+      "name": "Construction Robot",
+      "color": "White",
+      "charge": 4,
+      "symbols": {
+        "Ideas": 1,
+        "Money": 1,
+        "Labor": 1,
+        "Engineering": 1,
+        "Industry": 1
+      }
+    },
+    {
+      "name": "Cargo Processing Station",
+      "color": "White",
+      "charge": 5,
+      "symbols": {
+        "Labor": 1,
+        "Leadership": 2,
+        "Industry": 1,
+        "Engineering": 1,
+        "Population": 1,
+        "Ideas": 1
+      }
+    },
+    {
+      "name": "Resource Extraction Rig",
+      "color": "White",
+      "charge": 5,
+      "symbols": {
+        "Ideas": 1,
+        "Labor": 2,
+        "Nature": 1,
+        "Engineering": 1
+      }
+    },
+    {
+      "name": "River Survey Drone",
+      "color": "White",
+      "charge": 5,
+      "symbols": {
+        "Ideas": 2,
+        "Labor": 1,
+        "Nature": 1,
+        "Science": 1
+      }
+    },
+    {
+      "name": "Geological Survey Rover",
+      "color": "White",
+      "charge": 5,
+      "symbols": {
+        "Ideas": 2,
+        "Money": 1,
+        "Engineering": 1,
+        "Science": 1,
+        "Labor": 1,
+        "Leadership": 1
+      }
+    },
+    {
+      "name": "Utility Vehicle",
+      "color": "White",
+      "charge": 4,
+      "symbols": {
+        "Population": 1,
+        "Labor": 2,
+        "Leadership": 1,
+        "Industry": 1,
+        "Engineering": 1
+      }
+    },
+    {
+      "name": "Automated Factory",
+      "color": "White",
+      "charge": 6,
+      "symbols": {
+        "Ideas": 2,
+        "Leadership": 1,
+        "Population": 1,
+        "Industry": 1,
+        "Engineering": 1
+      }
+    },
+    {
+      "name": "Research Institute",
+      "color": "White",
+      "charge": 5,
+      "symbols": {
+        "Population": 1,
+        "Ideas": 2,
+        "Science": 1,
+        "Nature": 1
+      }
+    },
+    {
+      "name": "Technical Training Center",
+      "color": "White",
+      "charge": 4,
+      "symbols": {
+        "Ideas": 1,
+        "Labor": 1,
+        "Population": 1,
+        "Science": 1,
+        "Engineering": 1
+      }
+    },
+    {
+      "name": "Employment Center",
+      "color": "White",
+      "charge": 4,
+      "symbols": {
+        "Ideas": 1,
+        "Labor": 2,
+        "Industry": 1,
+        "Nature": 1
+      }
+    },
+    {
+      "name": "Business School",
+      "color": "White",
+      "charge": 4,
+      "symbols": {
+        "Ideas": 2,
+        "Money": 1,
+        "Industry": 1,
+        "Science": 1
+      }
+    },
+    {
+      "name": "Immigration Center",
+      "color": "White",
+      "charge": 4,
+      "symbols": {
+        "Ideas": 1,
+        "Leadership": 2,
+        "Nature": 1,
+        "Science": 1
+      }
+    },
+    {
+      "name": "Automated Harvester",
+      "color": "Green",
+      "charge": 6,
+      "symbols": {
+        "Nature": 2,
+        "Labor": 1
+      }
+    },
+    {
+      "name": "Ultrasonic Purification",
+      "color": "Green",
+      "charge": 5,
+      "symbols": {
+        "Nature": 2,
+        "Population": 1
+      }
+    },
+    {
+      "name": "Mining Mech",
+      "color": "Green",
+      "charge": 6,
+      "symbols": {
+        "Nature": 2,
+        "Population": 1,
+        "Labor": 2,
+        "Engineering": 1
+      }
+    },
+    {
+      "name": "Hydrocarbon Extractor",
+      "color": "Green",
+      "charge": 5,
+      "symbols": {
+        "Nature": 2,
+        "Labor": 1
+      }
+    },
+    {
+      "name": "Vertical Farming",
+      "color": "Green",
+      "charge": 5,
+      "symbols": {
+        "Nature": 2,
+        "Population": 1,
+        "Labor": 2
+      }
+    },
+    {
+      "name": "Water Purification Plant",
+      "color": "Green",
+      "charge": 5,
+      "symbols": {
+        "Nature": 2,
+        "Population": 1
+      }
+    },
+    {
+      "name": "Heavy Excavator",
+      "color": "Green",
+      "charge": 5,
+      "symbols": {
+        "Nature": 2,
+        "Labor": 1
+      }
+    },
+    {
+      "name": "Deep-Bore Extractor",
+      "color": "Green",
+      "charge": 5,
+      "symbols": {
+        "Nature": 2,
+        "Labor": 1,
+        "Engineering": 1
+      }
+    },
+    {
+      "name": "Automated Mining Rover",
+      "color": "Green",
+      "charge": 5,
+      "symbols": {
+        "Nature": 2,
+        "Labor": 1
+      }
+    },
+    {
+      "name": "Pontoon Boats",
+      "color": "Green",
+      "charge": 5,
+      "symbols": {
+        "Nature": 2,
+        "Population": 1
+      }
+    },
+    {
+      "name": "Resource Distribution Network",
+      "color": "Green",
+      "charge": 6,
+      "symbols": {
+        "Nature": 3,
+        "Population": 1
+      }
+    },
+    {
+      "name": "Ice Drill",
+      "color": "Green",
+      "charge": 4,
+      "symbols": {
+        "Nature": 2,
+        "Labor": 1
+      }
+    },
+    {
+      "name": "Strip Mine",
+      "color": "Green",
+      "charge": 4,
+      "symbols": {
+        "Nature": 2,
+        "Population": 1
+      }
+    },
+    {
+      "name": "Water Condensing Tower",
+      "color": "Green",
+      "charge": 4,
+      "symbols": {
+        "Nature": 2,
+        "Population": 1,
+        "Labor": 2
+      }
+    },
+    {
+      "name": "Highland Greenhouse",
+      "color": "Green",
+      "charge": 4,
+      "symbols": {
+        "Nature": 2,
+        "Population": 1,
+        "Labor": 2
+      }
+    },
+    {
+      "name": "Advanced Agricultural Research",
+      "color": "Green",
+      "charge": 6,
+      "symbols": {
+        "Nature": 1,
+        "Population": 1,
+        "Labor": 1
+      }
+    },
+    {
+      "name": "Fiber Composite Pipes",
+      "color": "Green",
+      "charge": 6,
+      "symbols": {
+        "Nature": 2,
+        "Labor": 1
+      }
+    },
+    {
+      "name": "Advanced Metallurgy",
+      "color": "Green",
+      "charge": 6,
+      "symbols": {
+        "Nature": 1,
+        "Population": 1,
+        "Labor": 1
+      }
+    },
+    {
+      "name": "Advanced Geology",
+      "color": "Green",
+      "charge": 6,
+      "symbols": {
+        "Nature": 1,
+        "Population": 1,
+        "Labor": 1
+      }
+    },
+    {
+      "name": "Environmental Studies",
+      "color": "Green",
+      "charge": 4,
+      "symbols": {
+        "Nature": 2,
+        "Population": 1
+      }
+    },
+    {
+      "name": "Advanced Fabricator",
+      "color": "Blue",
+      "charge": 5,
+      "symbols": {
+        "Engineering": 2,
+        "Ideas": 1,
+        "Money": 1,
+        "Leadership": 1
+      }
+    },
+    {
+      "name": "Factory Robots",
+      "color": "Blue",
+      "charge": 6,
+      "symbols": {
+        "Engineering": 2,
+        "Ideas": 1,
+        "Population": 1,
+        "Labor": 1
+      }
+    },
+    {
+      "name": "Supercomputer",
+      "color": "Blue",
+      "charge": 4,
+      "symbols": {
+        "Science": 2,
+        "Money": 1
+      }
+    },
+    {
+      "name": "Molecular Assembler",
+      "color": "Blue",
+      "charge": 4,
+      "symbols": {
+        "Science": 2,
+        "Engineering": 2,
+        "Money": 1
+      }
+    },
+    {
+      "name": "Universal Fabricator",
+      "color": "Blue",
+      "charge": 4,
+      "symbols": {
+        "Science": 2,
+        "Money": 1
+      }
+    },
+    {
+      "name": "Hightech Production Line",
+      "color": "Blue",
+      "charge": 6,
+      "symbols": {
+        "Science": 3,
+        "Ideas": 1,
+        "Engineering": 1,
+        "Money": 1
+      }
+    },
+    {
+      "name": "Industrial Replicator",
+      "color": "Blue",
+      "charge": 5,
+      "symbols": {
+        "Engineering": 2,
+        "Ideas": 1,
+        "Money": 1
+      }
+    },
+    {
+      "name": "Mobile Research Lab",
+      "color": "Blue",
+      "charge": 4,
+      "symbols": {
+        "Science": 2,
+        "Ideas": 1
+      }
+    },
+    {
+      "name": "Engineering Workstation",
+      "color": "Blue",
+      "charge": 4,
+      "symbols": {
+        "Engineering": 1,
+        "Ideas": 1,
+        "Money": 1,
+        "Leadership": 1
+      }
+    },
+    {
+      "name": "Cargo Rocket",
+      "color": "Blue",
+      "charge": 5,
+      "symbols": {
+        "Science": 2,
+        "Engineering": 2,
+        "Money": 1
+      }
+    },
+    {
+      "name": "Colony Deployment Module",
+      "color": "Blue",
+      "charge": 4,
+      "symbols": {
+        "Engineering": 2,
+        "Money": 1
+      }
+    },
+    {
+      "name": "Bridge Construction Vehicle",
+      "color": "Blue",
+      "charge": 5,
+      "symbols": {
+        "Engineering": 2,
+        "Ideas": 1,
+        "Money": 1,
+        "Leadership": 1,
+        "Industry": 1
+      }
+    },
+    {
+      "name": "Single Shield Tbm",
+      "color": "Blue",
+      "charge": 6,
+      "symbols": {
+        "Engineering": 2,
+        "Money": 1,
+        "Labor": 1,
+        "Leadership": 1,
+        "Industry": 1
+      }
+    },
+    {
+      "name": "Androids",
+      "color": "Blue",
+      "charge": 6,
+      "symbols": {
+        "Science": 2,
+        "Engineering": 2,
+        "Ideas": 1
+      }
+    },
+    {
+      "name": "Smart Cargo Scanner",
+      "color": "Blue",
+      "charge": 5,
+      "symbols": {
+        "Engineering": 2,
+        "Ideas": 1,
+        "Money": 1,
+        "Leadership": 1
+      }
+    },
+    {
+      "name": "Manufacturing Optimizer",
+      "color": "Blue",
+      "charge": 6,
+      "symbols": {
+        "Science": 2,
+        "Ideas": 1,
+        "Money": 1,
+        "Population": 1
+      }
+    },
+    {
+      "name": "Labor Assistants",
+      "color": "Blue",
+      "charge": 4,
+      "symbols": {
+        "Science": 2,
+        "Ideas": 1
+      }
+    },
+    {
+      "name": "Engineering Lab",
+      "color": "Blue",
+      "charge": 4,
+      "symbols": {
+        "Engineering": 1,
+        "Ideas": 1,
+        "Money": 1,
+        "Population": 1
+      }
+    },
+    {
+      "name": "Gripper Tbm",
+      "color": "Blue",
+      "charge": 5,
+      "symbols": {
+        "Engineering": 2,
+        "Ideas": 1,
+        "Money": 1,
+        "Leadership": 1
+      }
+    },
+    {
+      "name": "Bridge Building Drones",
+      "color": "Blue",
+      "charge": 5,
+      "symbols": {
+        "Engineering": 2,
+        "Ideas": 1,
+        "Money": 1,
+        "Leadership": 1
+      }
+    },
+    {
+      "name": "Cargo Copters",
+      "color": "Yellow",
+      "charge": 5,
+      "symbols": {
+        "Industry": 2,
+        "Population": 1,
+        "Money": 1
+      }
+    },
+    {
+      "name": "Cargo Truck",
+      "color": "Yellow",
+      "charge": 6,
+      "symbols": {
+        "Industry": 2,
+        "Labor": 1,
+        "Population": 1,
+        "Money": 1
+      }
+    },
+    {
+      "name": "Cargo Shuttle",
+      "color": "Yellow",
+      "charge": 5,
+      "symbols": {
+        "Industry": 2,
+        "Population": 1,
+        "Labor": 2
+      }
+    },
+    {
+      "name": "Maglev Train",
+      "color": "Yellow",
+      "charge": 6,
+      "symbols": {
+        "Industry": 3,
+        "Labor": 2,
+        "Money": 1
+      }
+    },
+    {
+      "name": "Construction Fabricator",
+      "color": "Yellow",
+      "charge": 5,
+      "symbols": {
+        "Industry": 2,
+        "Population": 1,
+        "Money": 1
+      }
+    },
+    {
+      "name": "Construction Walker",
+      "color": "Yellow",
+      "charge": 6,
+      "symbols": {
+        "Industry": 2,
+        "Labor": 1,
+        "Population": 1,
+        "Money": 1,
+        "Engineering": 1
+      }
+    },
+    {
+      "name": "Mobile Factory",
+      "color": "Yellow",
+      "charge": 6,
+      "symbols": {
+        "Industry": 2,
+        "Population": 1,
+        "Money": 1
+      }
+    },
+    {
+      "name": "Automated Construction Plant",
+      "color": "Yellow",
+      "charge": 7,
+      "symbols": {
+        "Industry": 3,
+        "Money": 1
+      }
+    },
+    {
+      "name": "Industrial Cargo Train",
+      "color": "Yellow",
+      "charge": 5,
+      "symbols": {
+        "Industry": 2,
+        "Labor": 1
+      }
+    },
+    {
+      "name": "Biochemical Processing Plant",
+      "color": "Yellow",
+      "charge": 4,
+      "symbols": {
+        "Industry": 2,
+        "Population": 1
+      }
+    },
+    {
+      "name": "Industrial Complex",
+      "color": "Yellow",
+      "charge": 5,
+      "symbols": {
+        "Industry": 2,
+        "Labor": 2,
+        "Money": 1
+      }
+    },
+    {
+      "name": "Orbital Manufacturing Platform",
+      "color": "Yellow",
+      "charge": 7,
+      "symbols": {
+        "Industry": 3,
+        "Labor": 1
+      }
+    },
+    {
+      "name": "Recycling Facility",
+      "color": "Yellow",
+      "charge": 5,
+      "symbols": {
+        "Industry": 2,
+        "Population": 1
+      }
+    },
+    {
+      "name": "Colony Support Vehicle",
+      "color": "Yellow",
+      "charge": 5,
+      "symbols": {
+        "Industry": 2,
+        "Labor": 1
+      }
+    },
+    {
+      "name": "Wasteland Factory",
+      "color": "Yellow",
+      "charge": 5,
+      "symbols": {
+        "Industry": 2,
+        "Population": 1
+      }
+    },
+    {
+      "name": "High-Speed Cargo Vehicle",
+      "color": "Yellow",
+      "charge": 5,
+      "symbols": {
+        "Industry": 1,
+        "Leadership": 1,
+        "Money": 1,
+        "Ideas": 1
+      }
+    },
+    {
+      "name": "Construction Drone",
+      "color": "Yellow",
+      "charge": 6,
+      "symbols": {
+        "Industry": 2,
+        "Money": 1,
+        "Population": 1,
+        "Labor": 1,
+        "Engineering": 1
+      }
+    },
+    {
+      "name": "Bridge-Laying Vehicle",
+      "color": "Yellow",
+      "charge": 5,
+      "symbols": {
+        "Industry": 2,
+        "Labor": 1
+      }
+    },
+    {
+      "name": "Hydroshield Tbm",
+      "color": "Yellow",
+      "charge": 5,
+      "symbols": {
+        "Industry": 1,
+        "Labor": 1,
+        "Money": 1,
+        "Ideas": 1
+      }
+    },
+    {
+      "name": "Industrial Control Center",
+      "color": "Yellow",
+      "charge": 4,
+      "symbols": {
+        "Industry": 2,
+        "Money": 1
+      }
+    },
+    {
+      "name": "Military Planning",
+      "color": "Red",
+      "charge": 5,
+      "symbols": {
+        "Command": 2,
+        "Population": 1,
+        "Leadership": 2
+      }
+    },
+    {
+      "name": "Artillery",
+      "color": "Red",
+      "charge": 5,
+      "symbols": {
+        "Equipment": 2,
+        "Weapons": 2,
+        "Leadership": 1,
+        "Population": 1
+      }
+    },
+    {
+      "name": "Coastal Bombardment",
+      "color": "Red",
+      "charge": 4,
+      "symbols": {
+        "Equipment": 2,
+        "Leadership": 1,
+        "Command": 1,
+        "Population": 1
+      }
+    },
+    {
+      "name": "Military Logistics",
+      "color": "Red",
+      "charge": 5,
+      "symbols": {
+        "Command": 2,
+        "Population": 1,
+        "Leadership": 2
+      }
+    },
+    {
+      "name": "Espionage",
+      "color": "Red",
+      "charge": 6,
+      "symbols": {
+        "Command": 3,
+        "Weapons": 2,
+        "Population": 1
+      }
+    },
+    {
+      "name": "Carpet Bombing",
+      "color": "Red",
+      "charge": 5,
+      "symbols": {
+        "Equipment": 2,
+        "Leadership": 1,
+        "Command": 1,
+        "Population": 1
+      }
+    },
+    {
+      "name": "Attack Boats",
+      "color": "Red",
+      "charge": 4,
+      "symbols": {
+        "Equipment": 2,
+        "Population": 1
+      }
+    },
+    {
+      "name": "Demolition Team",
+      "color": "Red",
+      "charge": 4,
+      "symbols": {
+        "Command": 2,
+        "Weapons": 3,
+        "Population": 1,
+        "Leadership": 1
+      }
+    },
+    {
+      "name": "Drone Swarm",
+      "color": "Red",
+      "charge": 4,
+      "symbols": {
+        "Command": 2,
+        "Equipment": 1,
+        "Population": 1,
+        "Leadership": 1
+      }
+    },
+    {
+      "name": "Hover Tanks",
+      "color": "Red",
+      "charge": 4,
+      "symbols": {
+        "Equipment": 2,
+        "Leadership": 1,
+        "Command": 1,
+        "Population": 1
+      }
+    },
+    {
+      "name": "Jetpack Soilders",
+      "color": "Red",
+      "charge": 4,
+      "symbols": {
+        "Weapons": 2,
+        "Population": 1
+      }
+    },
+    {
+      "name": "Combat Mechs",
+      "color": "Red",
+      "charge": 4,
+      "symbols": {
+        "Equipment": 2,
+        "Population": 1
+      }
+    },
+    {
+      "name": "Combat Engineers",
+      "color": "Red",
+      "charge": 4,
+      "symbols": {
+        "Command": 2,
+        "Weapons": 1,
+        "Population": 1,
+        "Leadership": 1,
+        "Industry": 1
+      }
+    },
+    {
+      "name": "Strategic Bombing",
+      "color": "Red",
+      "charge": 5,
+      "symbols": {
+        "Command": 2,
+        "Equipment": 2,
+        "Leadership": 1
+      }
+    },
+    {
+      "name": "Civic Action",
+      "color": "Red",
+      "charge": 5,
+      "symbols": {
+        "Command": 2,
+        "Leadership": 1,
+        "Population": 1,
+        "Labor": 1
+      }
+    },
+    {
+      "name": "Military Patrols",
+      "color": "Red",
+      "charge": 5,
+      "symbols": {
+        "Command": 2,
+        "Population": 1
+      }
+    },
+    {
+      "name": "Defensive Missiles",
+      "color": "Red",
+      "charge": 4,
+      "symbols": {
+        "Equipment": 1,
+        "Command": 1,
+        "Leadership": 1,
+        "Population": 1,
+        "Science": 1
+      }
+    },
+    {
+      "name": "Salvage Bots",
+      "color": "Red",
+      "charge": 5,
+      "symbols": {
+        "Command": 2,
+        "Population": 1
+      }
+    },
+    {
+      "name": "Military Academy",
+      "color": "Red",
+      "charge": 4,
+      "symbols": {
+        "Command": 2,
+        "Population": 1,
+        "Leadership": 1
+      }
+    },
+    {
+      "name": "Mercenaries",
+      "color": "Red",
+      "charge": 4,
+      "symbols": {
+        "Command": 2,
+        "Leadership": 1
+      }
+    }
+  ]
+}
