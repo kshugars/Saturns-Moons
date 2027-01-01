@@ -796,7 +796,7 @@ test("weighted card charging applies own-color and white values, but off-color i
  assert.equal(assignCardSymbol(g,0,2,0,data),6);
  assert.deepEqual(p.hand[0].chargeSteps.map(x=>x.amount),[3,2,1]);
  assert.equal(p.hand[0].faceUp,true);
- finishCharging(g);assert.deepEqual(p.completedCards,[0]);
+ g.cardChargeData=data;finishCharging(g);assert.deepEqual(p.completedCards,[0]);
 });
 test("unlisted card symbols cannot charge, while converted symbols retain their source die",()=>{
  const data={cards:[{name:"Blue Lab",color:"Blue",charge:4,symbols:{Science:2}}]};
