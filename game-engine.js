@@ -91,7 +91,7 @@ export function adjustCharge(g,playerIndex,targetType,targetIndex,delta){
   const def=cardChargeDefinition(g.cardChargeData,card.name);if(!def)throw Error("No charge definition exists for this card.");
   const before=cardChargeTotal(card),threshold=cardChargeThreshold(def),next=Math.max(0,Math.min(threshold,before+delta));if(next===before)throw Error("That card has no charge to remove or room to add.");
   if(delta>0&&before===0){const used=Object.values(p.charge).filter(n=>n>0).length+(p.hand||[]).filter(item=>cardChargeTotal(item)>0).length;if(used>=10)throw Error("All 10 charge cubes are allocated.");}
-  card.chargeSteps=card.chargeSteps||[];if(delta>0){card.chargeSteps.push({symbol:"Manual adjustment",die:"manual",amount:1});card.faceUp=true}else{let last=card.chargeSteps.pop();if(typeof last==="object"&&last.amount>1)card.chargeSteps.push({...last,amount:last.amount-1});}
+  card.chargeSteps=card.chargeSteps||[];if(delta>0){let symbol="Manual adjustment";if(Array.isArray(def)){const allowed=def[3]?.[before]||"",code=allowed[0];symbol=g.cardChargeData.codes?.[code]||symbol;card.chargeSteps.push(symbol)}else{symbol=Object.keys(def.symbols||{})[0]||symbol;card.chargeSteps.push({symbol,die:"manual",amount:1})}card.faceUp=true}else{let last=card.chargeSteps.pop();if(typeof last==="object"&&last.amount>1)card.chargeSteps.push({...last,amount:last.amount-1});}
   if(g.phase==="ready"){p.completedCards=p.completedCards||[];if(next>=threshold&&!p.completedCards.includes(targetIndex))p.completedCards.push(targetIndex);if(next<threshold)p.completedCards=p.completedCards.filter(x=>x!==targetIndex)}
   g.log.push(`${p.name}'s ${card.name} charge changes from ${before} to ${next}.`);
   return next;
