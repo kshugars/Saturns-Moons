@@ -97,6 +97,22 @@ test("production evaluation includes adjacent rivers, mountains, and ice ridges"
   assert.equal(productionAt(make("ice_ridge"),1,1).water,1);
 });
 
+test("AI favors an Enceladus geothermal site when founding a city",()=>{
+ const b={rows:1,columns:3,terrain:[["wasteland","wasteland","wasteland"]],barriers:{horizontal_edges:[],vertical_edges:[]},special_spaces:[{feature:"geothermal_zone",cells:[[1,2]]}]};
+ const g={moon:"Enceladus",moons:["Enceladus"],board:b,boards:{Enceladus:b},players:[{cities:[{moon:"Enceladus",row:1,col:1,level:1,goods:{}}]}]};
+ const choice=chooseAINewCityLocation(g,0);
+ assert.equal(choice.row,1);
+ assert.equal(choice.col,2);
+});
+test("AI values the extra manufactured good from an Enceladus geothermal city",()=>{
+ const b={rows:1,columns:2,terrain:[["wasteland","wasteland"]],barriers:{horizontal_edges:[],vertical_edges:[]},special_spaces:[{feature:"geothermal_zone",cells:[[1,1]]}]};
+ const g={moon:"Enceladus",moons:["Enceladus"],board:b,boards:{Enceladus:b},round:2,players:[{upgrades:[],upgradeUseState:{},cities:[
+  {moon:"Enceladus",row:1,col:1,level:2,goods:{metal:1,hydrocarbons:1}},
+  {moon:"Enceladus",row:1,col:2,level:2,goods:{metal:1,hydrocarbons:1}}
+ ]}]};
+ const choice=chooseAIManufacturingOption(g,0);
+ assert.equal(choice.city.col,1);
+});
 test("AI basic Manufacture converts available industrial goods into high-tech goods first",()=>{
   const g={moon:"Titan",round:2,board:{special_spaces:[]},players:[
     {upgrades:[],upgradeUseState:{},cities:[
