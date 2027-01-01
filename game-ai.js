@@ -64,7 +64,7 @@ function aiCardPrioritySpecial(card,g,pi){
  const available=(p.cities||[]).filter(c=>[1,2].includes(c.level)).length<3&&(g.moons||[g.moon]).some(moon=>{
   const b=g.boards?.[moon]||g.board;
   return [...(b.barriers?.horizontal_edges||[]),...(b.barriers?.vertical_edges||[])].some(e=>feature.includes(e.type)&&e.between.some(k=>{
-   const m=/^r(\\d+)c(\\d+)$/.exec(k);
+   const m=/^r(\d+)c(\d+)$/.exec(k);
    return m&&!g.players.some(owner=>(owner.cities||[]).some(c=>(c.moon||g.moon)===moon&&c.row===Number(m[1])&&c.col===Number(m[2])));
   }));
  });
