@@ -1,6 +1,6 @@
 export const DICE={white:["Population","Population","Ideas","Labor","Money","Leadership"],green:["Nature","Nature","Nature","Nature","Population","Labor"],blue:["Science","Science","Engineering","Engineering","Ideas","Money"],yellow:["Industry","Industry","Industry","Population","Labor","Money"],red:["Command","Command","Equipment","Weapons","Population","Leadership"]};
 export const ACTIONS={Produce:{charge:6,symbols:["Population","Labor"]},Manufacture:{charge:5,symbols:["Ideas","Money"]},Build:{charge:5,symbols:["Labor","Money"]},Transport:{charge:5,symbols:["Ideas","Leadership"]},Grow:{charge:6,symbols:["Population","Leadership"]},Research:{charge:4,symbols:["Nature","Science","Engineering","Industry","Command","Equipment","Weapons"]}};
-export const SCORE=[0,1,2,5,8,13,21];
+export const SCORE=[0,1,2,3,5,8,13];
 export const RESOURCES=["food","water","metal","hydrocarbons","industrial","hightech"];
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 export function createGame(boardData,difficulty="medium",options={}){const names=Object.keys(boardData.boards),playerCount=Math.max(2,Math.min(6,Number(options.playerCount)||2)),boardCount=playerCount===2?1:playerCount<=4?2:3,count=Math.max(boardCount,Math.min(names.length,options.moonCount||boardCount)),selected=options.moons?.length?options.moons.slice(0,names.length):shuffle(names).slice(0,count),moon=selected[0],boards=Object.fromEntries(selected.map(name=>[name,boardData.boards[name]]));if(selected.length<boardCount)throw Error(`A ${playerCount}-player game requires ${boardCount} selected boards.`);if(selected.some(name=>!boards[name]))throw Error("Unknown moon selected.");const players=Array.from({length:playerCount},(_,i)=>makePlayer(i===0?"You":`AI ${i}`,i===0));return{moon,board:boards[moon],moons:selected,boards,round:0,phase:"placement",firstPlayer:Math.floor(Math.random()*playerCount),activePlayer:null,placementIndex:0,players,dicePool:["white","white","green","blue","yellow","red"],rolled:[],chargeDone:false,difficulty,links:[],decks:null,log:[`New ${playerCount}-player game. Selected moons: ${selected.join(", ")}.`]}};
@@ -148,7 +148,7 @@ export function grow(g,pi,at,goods,options={}){
  if(Object.entries(counts).some(([k,n])=>(n>1&&!wildcards.has(k))||(c.goods[k]||0)<n))throw Error("The city does not contain the selected goods or a required distinct good.");
  if(c.level===2||c.level===4){const pairLevels=c.level===2?[3,4]:[5,6],cap=2,held=p.cities.filter(x=>pairLevels.includes(x.level)).length;if(held>=cap)throw Error("No physical city token is available for that level pair.")}
  for(const [k,n] of Object.entries(counts))c.goods[k]-=n;
- c.level++;const gained=SCORE[c.level]-SCORE[c.level-1];p.score+=gained;
+ c.level++;const gained=SCORE[c.level];p.score+=gained;
  g.log.push(p.name+" upgrades r"+at.row+"c"+at.col+" to level "+c.level+", gaining "+gained+" points.");
  return gained
 }
