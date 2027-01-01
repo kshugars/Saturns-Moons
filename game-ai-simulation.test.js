@@ -35,7 +35,7 @@ test("deterministic AI action resolver runs ordered engine actions for both play
     assert.equal(p.cities[0].level,2);
     assert.ok(p.cities[0].goods.food>=0);
   }
-  assert.ok(g.players.every(p=>p.score===2));
+  assert.ok(g.players.every(p=>p.score===3));
 });
 test("multi-round deterministic AI simulation advances without invalid state or stalled rounds",()=>{
   const g=makeSimulation();
