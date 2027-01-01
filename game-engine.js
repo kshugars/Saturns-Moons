@@ -31,7 +31,7 @@ export function research(g,pi,color,options={}){
  if(options.useEngineeringLab){p.upgradeUseState=p.upgradeUseState||{};p.upgradeUseState.EngineeringLab=g.round;g.log.push(`${p.name} uses Engineering Lab to choose a Research deck.`)}
  const drawn={...card,charge:0,chargeSteps:[],faceUp:false,activated:false};
  p.hand.push(drawn);
- g.log.push(`${p.name} researches and draws a ${color} card.`);
+ g.log.push(`${p.name} researches and draws ${drawn.name} (${color} card)${(drawn.effects||[]).some(([type])=>type==="Growth")?" [GROWTH]":""}.`);
  return drawn;
 }
 export function placementPlayer(g){const n=g.players.length,order=[...Array.from({length:n},(_,i)=>(g.firstPlayer+i)%n),...Array.from({length:n},(_,i)=>(g.firstPlayer+n-1-i)%n)];return order[g.placementIndex]}
@@ -62,7 +62,7 @@ export function assignCardSymbol(g,playerIndex,rollIndex,handIndex,chargeData){
  const used=Object.values(p.charge).filter(n=>n>0).length+(p.hand||[]).filter(x=>cardChargeTotal(x)>0).length;
  if(total===0&&used>=10)throw Error("All 10 charge cubes are allocated.");
  card.chargeSteps=card.chargeSteps||[];card.chargeSteps.push({symbol:option.symbol,die:roll.die||"unknown",amount:Math.min(option.amount,threshold-total)});card.faceUp=true;markRollUse(roll,playerIndex);
- const next=cardChargeTotal(card);g.log.push(`${p.name} assigns ${roll.symbol} from ${roll.die||"unknown"} to ${card.name} (+${option.amount}; ${next}/${threshold}).`);
+ const next=cardChargeTotal(card);g.log.push(`${p.name} assigns ${roll.symbol} from ${roll.die||"unknown"} to ${card.name}${(card.effects||[]).some(([type])=>type==="Growth")?" [GROWTH]":""} (+${option.amount}; ${next}/${threshold}).`);
  return next;
 }
 export function discardCard(g,playerIndex,handIndex){
@@ -71,7 +71,7 @@ export function discardCard(g,playerIndex,handIndex){
  p.hand.splice(handIndex,1);p.completedCards=(p.completedCards||[]).filter(i=>i!==handIndex).map(i=>i>handIndex?i-1:i);
  const deck=g.decks?.[card.color];
  if(deck)deck.push({...card,charge:0,chargeSteps:[],faceUp:false,activated:false});
- g.log.push(`${p.name} discards ${card.name} to the bottom of the ${card.color} deck.`);
+ g.log.push(`${p.name} discards ${card.name}${(card.effects||[]).some(([type])=>type==="Growth")?" [GROWTH]":""} (charge ${cardChargeTotal(card)}); returned to the bottom of the ${card.color} deck.`);
  return card;
 }
 
@@ -98,7 +98,7 @@ export function adjustCharge(g,playerIndex,targetType,targetIndex,delta){
  }
  throw Error("Choose an action or card.");
 }
-export function finishCharging(g){if(g.phase!=="charge")return g;g.players.forEach(p=>{p.resolvedActions=[];p.turnFinished=false;p.completedActions=Object.entries(p.charge).filter(([a,n])=>n>=(Number(g.cardChargeData?.actions?.[a]?.charge)||ACTIONS[a].charge)).map(([a])=>a);p.completedCards=(p.hand||[]).map((card,index)=>({card,index})).filter(({card})=>{const def=cardChargeDefinition(g.cardChargeData,card.name);return def&&cardChargeTotal(card)>=cardChargeThreshold(def)}).map(({index})=>index);for(const a of p.completedActions)g.log.push(`${p.name} fully charged ${a}; its cubes remain allocated until the action-resolution phase.`)});g.phase="ready";g.log.push("Charging complete.");return g}
+export function finishCharging(g){if(g.phase!=="charge")return g;g.players.forEach(p=>{p.resolvedActions=[];p.turnFinished=false;p.completedActions=Object.entries(p.charge).filter(([a,n])=>n>=(Number(g.cardChargeData?.actions?.[a]?.charge)||ACTIONS[a].charge)).map(([a])=>a);p.completedCards=(p.hand||[]).map((card,index)=>({card,index})).filter(({card})=>{const def=cardChargeDefinition(g.cardChargeData,card.name);return def&&cardChargeTotal(card)>=cardChargeThreshold(def)}).map(({index})=>index);for(const a of p.completedActions)g.log.push(`${p.name} fully charged ${a}; its cubes remain allocated until the action-resolution phase.`);p.completedCards.forEach(index=>{const card=p.hand[index];if(card)g.log.push(`${p.name} fully charged card ${card.name}${(card.effects||[]).some(([type])=>type==="Growth")?" [GROWTH]":""} (${cardChargeTotal(card)}/${cardChargeThreshold(cardChargeDefinition(g.cardChargeData,card.name))}).`)})});g.phase="ready";g.log.push("Charging complete.");return g}
 export function nextRound(g){if(g.phase!=="ready")throw Error("Finish the current charge phase first.");const contenders=g.players.map((p,i)=>({i,score:p.score,levels:[6,5,4,3,2,1].map(level=>p.cities.filter(c=>c.level===level).length)})).filter(p=>p.score>=50);if(contenders.length){const compare=(a,b)=>{if(a.score!==b.score)return b.score-a.score;for(let i=0;i<a.levels.length;i++){if(a.levels[i]!==b.levels[i])return b.levels[i]-a.levels[i]}return 0};contenders.sort(compare);g.phase="gameover";g.winner=contenders.length>1&&compare(contenders[0],contenders[1])===0?null:contenders[0].i;g.log.push(g.winner===null?"Game ends in a shared victory.":`${g.players[g.winner].name} wins with ${g.players[g.winner].score} points.`);return g}g.dicePool=["white","white","green","blue","yellow","red"];g.firstPlayer=(g.firstPlayer+1)%g.players.length;g.activePlayer=g.firstPlayer;g.round++;g.phase="roll";g.rolled=[];g.players.forEach(p=>{for(const a of p.completedActions||[])p.charge[a]=0;p.completedActions=[]});g.log.push(`Round ${g.round} begins. First player rotates.`);return g}
 export function cityAt(g,row,col,moon=g.moon){for(let i=0;i<g.players.length;i++){const c=g.players[i].cities.find(x=>(x.moon||g.moon)===moon&&x.row===row&&x.col===col);if(c)return{player:i,city:c}}return null}
 function getCity(g,pi,at){const c=g.players[pi]?.cities.find(x=>(x.moon||g.moon)===g.moon&&x.row===at.row&&x.col===at.col);if(!c)throw Error("Choose one of your own cities.");return c}
