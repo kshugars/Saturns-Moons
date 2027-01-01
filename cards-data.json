@@ -75,7 +75,7 @@
     "effects": [
       [
         "Growth",
-        "Perform 1 Grow action."
+        "Perform 3 Grow actions."
       ],
       [
         "Research",
@@ -89,7 +89,7 @@
     "effects": [
       [
         "Growth",
-        "Perform 1 Grow action."
+        "Perform 2 Grow actions."
       ],
       [
         "Research",
@@ -370,6 +370,10 @@
       [
         "Produce",
         "Perform the Produce action 4 times. Ignore all production results except Food."
+      ],
+      [
+        "Growth",
+        "Perform 1 Grow action. The city must be on plains terrain. When upgrading, the upgrade costs 1 fewer good (minimum 1)."
       ]
     ]
   },
@@ -380,6 +384,10 @@
       [
         "Produce",
         "Perform the Produce action 4 times. Ignore all production results except Water."
+      ],
+      [
+        "Growth",
+        "Perform 1 Grow action. The city must be on ice field terrain. When upgrading, the upgrade costs 1 fewer good (minimum 1)."
       ]
     ]
   },
@@ -390,6 +398,10 @@
       [
         "Produce",
         "Perform the Produce action 4 times. Ignore all production results except Metal."
+      ],
+      [
+        "Growth",
+        "Perform 1 Grow action. The city must be on highlands terrain. When upgrading, the upgrade costs 1 fewer good (minimum 1)."
       ]
     ]
   },
@@ -400,6 +412,10 @@
       [
         "Produce",
         "Perform the Produce action 4 times. Ignore all production results except Hydrocarbons."
+      ],
+      [
+        "Growth",
+        "Perform 1 Grow action. The city must be on basin terrain. When upgrading, the upgrade costs 1 fewer good (minimum 1)."
       ]
     ]
   },
@@ -971,7 +987,7 @@
       ],
       [
         "Growth",
-        "Perform 1 Grow action."
+        "Perform 2 Grow actions."
       ]
     ]
   },
@@ -986,6 +1002,10 @@
       [
         "Research",
         "1 any"
+      ],
+      [
+        "Growth",
+        "Perform 1 Grow action. The city must be on wasteland terrain. When upgrading, the upgrade costs 1 fewer good (minimum 1)."
       ]
     ]
   },
