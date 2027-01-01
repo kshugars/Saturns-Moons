@@ -39,7 +39,7 @@ export function chooseDice(g,playerIndex=1){
 export function chargeAI(g,playerIndex=1){
  const p=g.players[playerIndex],data=g.cardChargeData,rolls=g.rolled.flatMap((x,i)=>{const used=x.usesBy?.[playerIndex]??((x.usedBy||[]).includes(playerIndex)?1:0),limit=(p.upgrades||[]).includes("Androids")&&x.symbol==="Population"?2:1;return Array.from({length:Math.max(0,limit-used)},()=>({...x,index:i}))});
  for(const roll of rolls){
-  const used=Object.values(p.charge).filter(n=>n>0).length+p.hand.filter(card=>(card.chargeSteps?.length||0)>0).length;
+  const used=Object.values(p.charge).filter(n=>n>0).length+p.hand.filter(card=>cardChargeTotal(card)>0).length;
   const effective=chargeSymbols(p,roll.symbol),candidates=[];
   if(data)for(let hi=0;hi<p.hand.length;hi++){const card=p.hand[hi],def=cardChargeDefinition(data,card.name),step=cardChargeTotal(card),threshold=cardChargeThreshold(def);if(!def||step>=threshold||(!step&&used>=10))continue;if(cardChargeOptions(p,roll,def).length)candidates.push({type:"card",index:hi,score:aiCardPriority(card)+step/threshold*4)}
   for(const[name,def]of Object.entries(ACTIONS)){const have=p.charge[name]||0;if(have>=def.charge||(!have&&used>=10)||!aiActionAvailable(g,playerIndex,name)||!effective.some(s=>def.symbols.includes(s)))continue;const base=({Grow:8,Produce:7,Build:6,Transport:5,Manufacture:5,Research:3}[name]||1);candidates.push({type:"action",index:name,score:base+have/def.charge*5})}
