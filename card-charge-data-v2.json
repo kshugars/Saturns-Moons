@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "description": "Balance-pass draft (v5). Each card/action has its own single charge cube, which moves up that card/action's charge track; cubes are not shared or reallocated. Only explicitly listed symbols charge a card. Cards always include at least one symbol from their own color die; white-die symbols may also be listed. Occasionally, a thematically appropriate symbol from another colored die may be listed, but any such off-color symbol is worth +1 only. Thresholds reflect card effect value; cards are intended to outperform basic actions, which are fallback options. Simulation and balance checks should use the six-die pool and two-dice-per-round selection.",
+  "description": "Balance-pass draft (v5). Each card/action has its own single charge cube, which moves up that card/action's charge track; cubes are not shared or reallocated. Only explicitly listed symbols charge a card. Cards always include at least one symbol from their own color die; white-die symbols may also be listed. White cards are among the easiest cards to charge and may list more thematically appropriate off-color symbols; any off-color symbol is worth +1 only. Other cards may occasionally list off-color symbols when thematically appropriate, also worth +1 only. Thresholds reflect card effect value; cards are intended to outperform basic actions, which are fallback options. Simulation and balance checks should use the six-die pool and two-dice-per-round selection.",
   "symbolCodes": {
     "P": "Population",
     "I": "Ideas",
@@ -72,7 +72,9 @@
       "symbols": {
         "Ideas": 2,
         "Money": 2,
-        "Leadership": 1
+        "Leadership": 1,
+        "Industry": 1,
+        "Nature": 1
       }
     },
     {
@@ -81,7 +83,9 @@
       "charge": 4,
       "symbols": {
         "Population": 1,
-        "Labor": 2
+        "Labor": 2,
+        "Industry": 1,
+        "Engineering": 1
       }
     },
     {
@@ -90,7 +94,9 @@
       "charge": 4,
       "symbols": {
         "Ideas": 2,
-        "Leadership": 1
+        "Leadership": 1,
+        "Science": 1,
+        "Engineering": 1
       }
     },
     {
@@ -99,7 +105,9 @@
       "charge": 5,
       "symbols": {
         "Labor": 2,
-        "Money": 1
+        "Money": 1,
+        "Engineering": 1,
+        "Industry": 1
       }
     },
     {
@@ -108,7 +116,9 @@
       "charge": 4,
       "symbols": {
         "Money": 1,
-        "Leadership": 2
+        "Leadership": 2,
+        "Industry": 1,
+        "Science": 1
       }
     },
     {
@@ -117,7 +127,9 @@
       "charge": 4,
       "symbols": {
         "Population": 2,
-        "Leadership": 1
+        "Leadership": 1,
+        "Nature": 1,
+        "Science": 1
       }
     },
     {
@@ -127,7 +139,9 @@
       "symbols": {
         "Population": 1,
         "Labor": 1,
-        "Money": 1
+        "Money": 1,
+        "Nature": 1,
+        "Science": 1
       }
     },
     {
@@ -137,7 +151,9 @@
       "symbols": {
         "Population": 1,
         "Labor": 3,
-        "Money": 2
+        "Money": 2,
+        "Industry": 1,
+        "Engineering": 1
       }
     },
     {
@@ -147,7 +163,9 @@
       "symbols": {
         "Ideas": 1,
         "Money": 1,
-        "Labor": 1
+        "Labor": 1,
+        "Engineering": 1,
+        "Industry": 1
       }
     },
     {
@@ -156,7 +174,9 @@
       "charge": 5,
       "symbols": {
         "Labor": 1,
-        "Leadership": 2
+        "Leadership": 2,
+        "Industry": 1,
+        "Engineering": 1
       }
     },
     {
@@ -165,7 +185,9 @@
       "charge": 5,
       "symbols": {
         "Ideas": 1,
-        "Labor": 2
+        "Labor": 2,
+        "Nature": 1,
+        "Engineering": 1
       }
     },
     {
@@ -174,7 +196,9 @@
       "charge": 5,
       "symbols": {
         "Ideas": 2,
-        "Labor": 1
+        "Labor": 1,
+        "Nature": 1,
+        "Science": 1
       }
     },
     {
@@ -183,7 +207,9 @@
       "charge": 5,
       "symbols": {
         "Ideas": 2,
-        "Money": 1
+        "Money": 1,
+        "Engineering": 1,
+        "Science": 1
       }
     },
     {
@@ -193,7 +219,9 @@
       "symbols": {
         "Population": 1,
         "Labor": 2,
-        "Leadership": 1
+        "Leadership": 1,
+        "Industry": 1,
+        "Engineering": 1
       }
     },
     {
@@ -203,7 +231,9 @@
       "symbols": {
         "Ideas": 2,
         "Leadership": 1,
-        "Population": 1
+        "Population": 1,
+        "Industry": 1,
+        "Engineering": 1
       }
     },
     {
@@ -212,7 +242,9 @@
       "charge": 5,
       "symbols": {
         "Population": 1,
-        "Ideas": 2
+        "Ideas": 2,
+        "Science": 1,
+        "Nature": 1
       }
     },
     {
@@ -222,7 +254,9 @@
       "symbols": {
         "Ideas": 1,
         "Labor": 1,
-        "Population": 1
+        "Population": 1,
+        "Science": 1,
+        "Engineering": 1
       }
     },
     {
@@ -231,7 +265,9 @@
       "charge": 4,
       "symbols": {
         "Ideas": 1,
-        "Labor": 2
+        "Labor": 2,
+        "Industry": 1,
+        "Nature": 1
       }
     },
     {
@@ -240,7 +276,9 @@
       "charge": 4,
       "symbols": {
         "Ideas": 2,
-        "Money": 1
+        "Money": 1,
+        "Industry": 1,
+        "Science": 1
       }
     },
     {
@@ -249,7 +287,9 @@
       "charge": 4,
       "symbols": {
         "Ideas": 1,
-        "Leadership": 2
+        "Leadership": 2,
+        "Nature": 1,
+        "Science": 1
       }
     },
     {
