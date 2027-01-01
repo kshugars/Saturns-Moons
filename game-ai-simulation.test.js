@@ -189,7 +189,9 @@ function runFullAIOnlyGame(playerCount,moons,roundLimit=5){
   }
   return game;
 }
-\ntest("AI selects a productive legal river-adjacent site for a new city",()=>{const b={rows:2,columns:3,terrain:[["wasteland","plains","highlands"],["basin","ice_fields","wasteland"]],barriers:{horizontal_edges:[{type:"river",between:["r1c1","r1c2"]},{type:"river",between:["r2c2","r2c3"]}],vertical_edges:[]}};const g={moon:"Titan",moons:["Titan"],board:b,boards:{Titan:b},players:[{cities:[{moon:"Titan",row:1,col:2,level:1,goods:{}}]},{cities:[]}]};const choice=chooseAINewCityLocation(g,0,["river","methane_river"]);assert.ok(choice);assert.equal(choice.moon,"Titan");assert.notEqual(choice.row+":"+choice.col,"1:2");assert.ok(["1:1","2:2","2:3"].includes(choice.row+":"+choice.col));});\ntest("full AI-only simulations maintain valid state across 60 rounds at every player count",()=>{
+
+test("AI selects a productive legal river-adjacent site for a new city",()=>{const b={rows:2,columns:3,terrain:[["wasteland","plains","highlands"],["basin","ice_fields","wasteland"]],barriers:{horizontal_edges:[{type:"river",between:["r1c1","r1c2"]},{type:"river",between:["r2c2","r2c3"]}],vertical_edges:[]}};const g={moon:"Titan",moons:["Titan"],board:b,boards:{Titan:b},players:[{cities:[{moon:"Titan",row:1,col:2,level:1,goods:{}}]},{cities:[]}]};const choice=chooseAINewCityLocation(g,0,["river","methane_river"]);assert.ok(choice);assert.equal(choice.moon,"Titan");assert.notEqual(choice.row+":"+choice.col,"1:2");assert.ok(["1:1","2:2","2:3"].includes(choice.row+":"+choice.col));});
+test("full AI-only simulations maintain valid state across 60 rounds at every player count",()=>{
   const originalRandom=Math.random;
   let seed=481516;
   Math.random=()=>{seed=(seed*48271)%2147483647;return seed/2147483647};
