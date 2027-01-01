@@ -15,11 +15,11 @@ export function chooseAIGrowthDecision(game,pi){
   if(goods.length<next)continue;
   const points=[0,1,2,3,5,8,13][next]-[0,1,2,3,5,8,13][city.level];
   const tokenRelease=(city.level===2||city.level===4)?4:0;
-  const value=points*2+tokenRelease+city.level*0.35;
+  const value=points*4+tokenRelease+city.level*0.4;
   if(!upgrade||value>upgrade.value)upgrade={kind:"upgrade",city,goods:goods.slice(0,next),value};
  }
  if(location){
-  const value=location.score+4+(3-lowCities)*2;
+  const value=location.score*0.15+1+(3-lowCities)*0.5;
   if(!upgrade||value>upgrade.value)return{kind:"found",location,value};
  }
  return upgrade;
