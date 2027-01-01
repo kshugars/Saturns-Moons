@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "description": "Balance-pass draft (v4). Charging rates were adjusted after Monte Carlo testing of the actual six-die pool and two-dice-per-round selection. Sparse cards gained additional thematically appropriate white-die symbols (or eligible own-die symbols) so they are not effectively unchargeable. Thresholds reflect card effect value; cards remain intended to outperform basic actions, which are fallback options. Only explicitly listed symbols charge each card. Every card has 1–4 eligible symbols and at least one +1; +3 remains rare. Legacy card-charge-data.json is unchanged. Simulation assumes random dice selection, retained partial charge, and dedicated allocation of matching results to the tested card; it does not model player competition for dice choices or choices among multiple charge targets.",
+  "description": "Balance-pass draft (v5). Each card/action has its own single charge cube, which moves up that card/action's charge track; cubes are not shared or reallocated. Only explicitly listed symbols charge a card. Cards always include at least one symbol from their own color die; white-die symbols may also be listed. Occasionally, a thematically appropriate symbol from another colored die may be listed, but any such off-color symbol is worth +1 only. Thresholds reflect card effect value; cards are intended to outperform basic actions, which are fallback options. Simulation and balance checks should use the six-die pool and two-dice-per-round selection.",
   "symbolCodes": {
     "P": "Population",
     "I": "Ideas",
@@ -277,7 +277,8 @@
       "symbols": {
         "Nature": 2,
         "Population": 1,
-        "Labor": 2
+        "Labor": 2,
+        "Engineering": 1
       }
     },
     {
@@ -323,7 +324,8 @@
       "charge": 5,
       "symbols": {
         "Nature": 2,
-        "Labor": 1
+        "Labor": 1,
+        "Engineering": 1
       }
     },
     {
@@ -557,7 +559,8 @@
         "Engineering": 2,
         "Ideas": 1,
         "Money": 1,
-        "Leadership": 1
+        "Leadership": 1,
+        "Industry": 1
       }
     },
     {
@@ -568,7 +571,8 @@
         "Engineering": 2,
         "Money": 1,
         "Labor": 1,
-        "Leadership": 1
+        "Leadership": 1,
+        "Industry": 1
       }
     },
     {
@@ -704,7 +708,8 @@
         "Industry": 2,
         "Labor": 1,
         "Population": 1,
-        "Money": 1
+        "Money": 1,
+        "Engineering": 1
       }
     },
     {
@@ -809,7 +814,8 @@
         "Industry": 2,
         "Money": 1,
         "Population": 1,
-        "Labor": 1
+        "Labor": 1,
+        "Engineering": 1
       }
     },
     {
@@ -972,7 +978,8 @@
         "Command": 2,
         "Weapons": 1,
         "Population": 1,
-        "Leadership": 1
+        "Leadership": 1,
+        "Industry": 1
       }
     },
     {
@@ -1013,7 +1020,8 @@
         "Equipment": 1,
         "Command": 1,
         "Leadership": 1,
-        "Population": 1
+        "Population": 1,
+        "Science": 1
       }
     },
     {
