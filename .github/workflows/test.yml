@@ -1,9 +1,9 @@
-name: Prototype tests
+name: Saturn's Moons tests
 on:
   push:
-    branches: [playable-game-prototype]
+    branches: [main]
   pull_request:
-    branches: [playable-game-prototype]
+    branches: [main]
 jobs:
   test:
     runs-on: ubuntu-latest
