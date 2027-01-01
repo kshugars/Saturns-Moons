@@ -363,7 +363,7 @@ test("city token limits remain player-wide across all selected moons",()=>{
 });
 
 test("AI resolves resource-producing and transport actions before growth",()=>{assert.deepEqual(orderAIActions(["Grow","Build","Manufacture","Produce","Transport"]),["Produce","Manufacture","Transport","Build","Grow"])});
-test("AI prioritizes the city with the largest point gain when growing",()=>{assert.equal(growthPriority(5),8);assert.equal(growthPriority(4),5);assert.equal(growthPriority(2),3);assert.equal(growthPriority(1),1);assert.equal(growthPriority(6),0)});
+test("AI prioritizes the city with the largest point gain when growing",()=>{assert.equal(growthPriority(5),13);assert.equal(growthPriority(4),8);assert.equal(growthPriority(2),3);assert.equal(growthPriority(1),2);assert.equal(growthPriority(6),0)});
 
 test("AI orders card effects so produced and manufactured goods can feed transport and growth",()=>{assert.deepEqual(orderAICardEffects([["Growth","grow"],["Transport","move"],["Manufacture","make"],["Produce","produce"],["Special","special"]]).map(x=>x[0]),["Produce","Manufacture","Transport","Growth","Special"])});
 
@@ -454,7 +454,7 @@ test("AI ordering helpers do not mutate the original action or effect arrays",()
 });
 
 test("growth priority matches the points awarded for the next city level",()=>{
- assert.deepEqual([0,1,2,3,4,5,6].map(growthPriority),[2,3,5,8,13,0,0]);
+ assert.deepEqual([0,1,2,3,4,5,6].map(growthPriority),[1,2,3,5,8,13,0]);
 });
 
 test("Cargo Rocket transfers a good across moons and awards the source-city point once",()=>{
