@@ -1,4 +1,4 @@
-import{ACTIONS,DICE,chargeSymbols,cardChargeDefinition,cardChargeTotal,cardChargeThreshold,cardChargeOptions,productionAt,placementPlayer,findTransportRoute,assignCardSymbol,assignSymbol}from"./game-engine.js";
+import{ACTIONS,DICE,chargeSymbols,cardChargeDefinition,cardChargeTotal,cardChargeThreshold,cardChargeOptions,productionAt,placementPlayer,cityAt,findTransportRoute,assignCardSymbol,assignSymbol}from"./game-engine.js";
 const SYMBOL_WEIGHT={Population:3,Labor:2,Ideas:2,Money:2,Leadership:2,Nature:2,Science:2,Engineering:2,Industry:2,Command:1,Equipment:1,Weapons:1};
 export function choosePlacement(g,board){
  const pi=placementPlayer(g),existing=g.players[pi].cities||[],existingTypes=new Set();
