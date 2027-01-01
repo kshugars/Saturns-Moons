@@ -453,7 +453,7 @@ test("AI ordering helpers do not mutate the original action or effect arrays",()
  assert.deepEqual(actions,actionCopy);assert.deepEqual(effects,effectCopy);
 });
 
-test("growth priority matches the score-table marginal gain at every city level",()=>{
+test("growth priority matches the points awarded for the next city level",()=>{
  assert.deepEqual([0,1,2,3,4,5,6].map(growthPriority),[2,3,5,8,13,0,0]);
 });
 
@@ -626,7 +626,7 @@ test("AI turn orchestration resolves a card-triggered action after card effects"
  const cards=resolveAICardQueue(g,0,p.completedCards,{...deps,cardChargeData:g.cardChargeData,researchDraws:()=>[],cardActionCount:()=>1});p.completedCards=cards.blocked.slice();
  assert.deepEqual(cards.pendingActions,["Grow"]);assert.equal(p.hand.length,0);
  const afterCard=resolveAIBasicActions(g,0,cards.pendingActions,deps);
- assert.deepEqual(afterCard.resolved,["Grow"]);assert.equal(p.cities[0].level,2);assert.equal(p.score,1);
+ assert.deepEqual(afterCard.resolved,["Grow"]);assert.equal(p.cities[0].level,2);assert.equal(p.score,2);
 });
 
 test("AI card queue resolves multiple cards in descending hand-index order",()=>{
