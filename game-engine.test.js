@@ -796,6 +796,7 @@ test("weighted card charging applies own-color and white values, but off-color i
  assert.equal(assignCardSymbol(g,0,2,0,data),6);
  assert.deepEqual(p.hand[0].chargeSteps.map(x=>x.amount),[3,2,1]);
  assert.equal(p.hand[0].faceUp,true);
+ finishCharging(g);assert.deepEqual(p.completedCards,[0]);
 });
 test("unlisted card symbols cannot charge, while converted symbols retain their source die",()=>{
  const data={cards:[{name:"Blue Lab",color:"Blue",charge:4,symbols:{Science:2}}]};
@@ -810,4 +811,10 @@ test("every v2 card lists at least one symbol from its own-color die",()=>{
  const data=JSON.parse(readFileSync(new URL("./card-charge-data-v2.json",import.meta.url),"utf8"));
  assert.equal(data.cards.length,100);
  for(const card of data.cards)assert.ok(Object.keys(card.symbols).some(symbol=>DICE[card.color.toLowerCase()].includes(symbol)),card.name);
+});
+
+test("basic actions use the weighted values from v2 action definitions",()=>{
+ const p={name:"P",upgrades:[],charge:Object.fromEntries(Object.keys(ACTIONS).map(k=>[k,0])),hand:[]};
+ const g={phase:"charge",players:[p],rolled:[{die:"white",symbol:"Labor"}],cardChargeData:{actions:{Produce:{charge:6,symbols:{Population:1,Labor:2}}}},log:[]};
+ assignSymbol(g,0,0,"Produce");assert.equal(p.charge.Produce,2);
 });
