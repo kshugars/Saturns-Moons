@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "description": "Revised thematic pass: symbols are restricted to the card's own die and white die; listed symbols alone charge the card. Colored-die symbols vary between +1, +2 and occasional +3 rather than always being stronger; white-die symbols are +1. Every card has at least one +1 symbol. Legacy card-charge-data.json is unchanged.",
+  "description": "Balance-pass draft (v2). Thresholds were reassessed against practical effect strength, consistency, and lasting advantage. Multi-effect flexibility alone is not treated as power. Symbols are explicitly listed per card; only those symbols charge it. Each card uses 1–4 eligible symbols from its own colored die and/or white die, includes at least one +1 symbol, and uses +3 only sparingly. The legacy card-charge-data.json remains unchanged.",
   "symbolCodes": {
     "P": "Population",
     "I": "Ideas",
@@ -71,17 +71,17 @@
       "charge": 6,
       "symbols": {
         "Ideas": 2,
-        "Money": 1,
+        "Money": 2,
         "Leadership": 1
       }
     },
     {
       "name": "Industrial Fabricator",
       "color": "White",
-      "charge": 4,
+      "charge": 5,
       "symbols": {
         "Population": 1,
-        "Labor": 1
+        "Labor": 2
       }
     },
     {
@@ -89,26 +89,26 @@
       "color": "White",
       "charge": 4,
       "symbols": {
-        "Ideas": 1,
+        "Ideas": 2,
         "Leadership": 1
       }
     },
     {
       "name": "Construction Printer",
       "color": "White",
-      "charge": 4,
+      "charge": 6,
       "symbols": {
-        "Labor": 1,
+        "Labor": 2,
         "Money": 1
       }
     },
     {
       "name": "Cargo Transporter",
       "color": "White",
-      "charge": 4,
+      "charge": 5,
       "symbols": {
         "Money": 1,
-        "Leadership": 1
+        "Leadership": 2
       }
     },
     {
@@ -116,14 +116,14 @@
       "color": "White",
       "charge": 4,
       "symbols": {
-        "Population": 1,
+        "Population": 2,
         "Leadership": 1
       }
     },
     {
       "name": "Terraforming Laboratory",
       "color": "White",
-      "charge": 5,
+      "charge": 4,
       "symbols": {
         "Population": 1,
         "Labor": 1,
@@ -133,17 +133,17 @@
     {
       "name": "Mobile Refinery",
       "color": "White",
-      "charge": 6,
+      "charge": 8,
       "symbols": {
         "Population": 1,
-        "Labor": 1,
-        "Money": 1
+        "Labor": 3,
+        "Money": 2
       }
     },
     {
       "name": "Construction Robot",
       "color": "White",
-      "charge": 4,
+      "charge": 3,
       "symbols": {
         "Ideas": 1,
         "Money": 1
@@ -152,34 +152,34 @@
     {
       "name": "Cargo Processing Station",
       "color": "White",
-      "charge": 4,
+      "charge": 5,
       "symbols": {
         "Labor": 1,
-        "Leadership": 1
+        "Leadership": 2
       }
     },
     {
       "name": "Resource Extraction Rig",
       "color": "White",
-      "charge": 4,
+      "charge": 5,
       "symbols": {
         "Ideas": 1,
-        "Labor": 1
+        "Labor": 2
       }
     },
     {
       "name": "River Survey Drone",
       "color": "White",
-      "charge": 4,
+      "charge": 6,
       "symbols": {
-        "Ideas": 1,
+        "Ideas": 2,
         "Labor": 1
       }
     },
     {
       "name": "Geological Survey Rover",
       "color": "White",
-      "charge": 4,
+      "charge": 6,
       "symbols": {
         "Ideas": 2,
         "Money": 1
@@ -188,26 +188,26 @@
     {
       "name": "Utility Vehicle",
       "color": "White",
-      "charge": 5,
+      "charge": 4,
       "symbols": {
         "Population": 1,
-        "Labor": 1,
+        "Labor": 2,
         "Leadership": 1
       }
     },
     {
       "name": "Automated Factory",
       "color": "White",
-      "charge": 4,
+      "charge": 6,
       "symbols": {
-        "Ideas": 1,
+        "Ideas": 2,
         "Leadership": 1
       }
     },
     {
       "name": "Research Institute",
       "color": "White",
-      "charge": 3,
+      "charge": 7,
       "symbols": {
         "Population": 1,
         "Ideas": 2
@@ -216,7 +216,7 @@
     {
       "name": "Technical Training Center",
       "color": "White",
-      "charge": 3,
+      "charge": 6,
       "symbols": {
         "Ideas": 1
       }
@@ -224,16 +224,16 @@
     {
       "name": "Employment Center",
       "color": "White",
-      "charge": 3,
+      "charge": 6,
       "symbols": {
         "Ideas": 1,
-        "Labor": 1
+        "Labor": 2
       }
     },
     {
       "name": "Business School",
       "color": "White",
-      "charge": 3,
+      "charge": 6,
       "symbols": {
         "Ideas": 2,
         "Money": 1
@@ -242,16 +242,16 @@
     {
       "name": "Immigration Center",
       "color": "White",
-      "charge": 3,
+      "charge": 6,
       "symbols": {
         "Ideas": 1,
-        "Leadership": 1
+        "Leadership": 2
       }
     },
     {
       "name": "Automated Harvester",
       "color": "Green",
-      "charge": 4,
+      "charge": 6,
       "symbols": {
         "Nature": 2,
         "Labor": 1
@@ -260,16 +260,16 @@
     {
       "name": "Ultrasonic Purification",
       "color": "Green",
-      "charge": 4,
+      "charge": 6,
       "symbols": {
-        "Nature": 1,
-        "Population": 3
+        "Nature": 2,
+        "Population": 1
       }
     },
     {
       "name": "Mining Mech",
       "color": "Green",
-      "charge": 4,
+      "charge": 6,
       "symbols": {
         "Nature": 2,
         "Population": 1,
@@ -279,9 +279,9 @@
     {
       "name": "Hydrocarbon Extractor",
       "color": "Green",
-      "charge": 4,
+      "charge": 6,
       "symbols": {
-        "Nature": 3,
+        "Nature": 2,
         "Labor": 1
       }
     },
@@ -290,8 +290,8 @@
       "color": "Green",
       "charge": 6,
       "symbols": {
-        "Nature": 1,
-        "Population": 2,
+        "Nature": 2,
+        "Population": 1,
         "Labor": 2
       }
     },
@@ -318,14 +318,14 @@
       "color": "Green",
       "charge": 6,
       "symbols": {
-        "Nature": 1,
-        "Labor": 3
+        "Nature": 2,
+        "Labor": 1
       }
     },
     {
       "name": "Automated Mining Rover",
       "color": "Green",
-      "charge": 4,
+      "charge": 5,
       "symbols": {
         "Nature": 2,
         "Labor": 1
@@ -334,19 +334,19 @@
     {
       "name": "Pontoon Boats",
       "color": "Green",
-      "charge": 4,
+      "charge": 6,
       "symbols": {
-        "Nature": 3,
+        "Nature": 2,
         "Population": 1
       }
     },
     {
       "name": "Resource Distribution Network",
       "color": "Green",
-      "charge": 3,
+      "charge": 7,
       "symbols": {
-        "Nature": 1,
-        "Population": 2
+        "Nature": 3,
+        "Population": 1
       }
     },
     {
@@ -372,8 +372,8 @@
       "color": "Green",
       "charge": 5,
       "symbols": {
-        "Nature": 1,
-        "Population": 3,
+        "Nature": 2,
+        "Population": 1,
         "Labor": 2
       }
     },
@@ -390,7 +390,7 @@
     {
       "name": "Advanced Agricultural Research",
       "color": "Green",
-      "charge": 5,
+      "charge": 8,
       "symbols": {
         "Nature": 1
       }
@@ -398,16 +398,16 @@
     {
       "name": "Fiber Composite Pipes",
       "color": "Green",
-      "charge": 6,
+      "charge": 8,
       "symbols": {
-        "Nature": 1,
-        "Labor": 2
+        "Nature": 2,
+        "Labor": 1
       }
     },
     {
       "name": "Advanced Metallurgy",
       "color": "Green",
-      "charge": 4,
+      "charge": 8,
       "symbols": {
         "Nature": 1
       }
@@ -415,7 +415,7 @@
     {
       "name": "Advanced Geology",
       "color": "Green",
-      "charge": 3,
+      "charge": 8,
       "symbols": {
         "Nature": 1
       }
@@ -423,16 +423,16 @@
     {
       "name": "Environmental Studies",
       "color": "Green",
-      "charge": 4,
+      "charge": 7,
       "symbols": {
-        "Nature": 1,
-        "Population": 3
+        "Nature": 2,
+        "Population": 1
       }
     },
     {
       "name": "Advanced Fabricator",
       "color": "Blue",
-      "charge": 4,
+      "charge": 6,
       "symbols": {
         "Engineering": 2,
         "Ideas": 1
@@ -441,16 +441,16 @@
     {
       "name": "Factory Robots",
       "color": "Blue",
-      "charge": 3,
+      "charge": 7,
       "symbols": {
-        "Engineering": 1,
-        "Ideas": 3
+        "Engineering": 2,
+        "Ideas": 1
       }
     },
     {
       "name": "Supercomputer",
       "color": "Blue",
-      "charge": 3,
+      "charge": 5,
       "symbols": {
         "Science": 2,
         "Money": 1
@@ -459,17 +459,17 @@
     {
       "name": "Molecular Assembler",
       "color": "Blue",
-      "charge": 4,
+      "charge": 5,
       "symbols": {
-        "Science": 3,
-        "Engineering": 1,
+        "Science": 2,
+        "Engineering": 2,
         "Money": 1
       }
     },
     {
       "name": "Universal Fabricator",
       "color": "Blue",
-      "charge": 7,
+      "charge": 6,
       "symbols": {
         "Science": 2,
         "Money": 1
@@ -480,33 +480,33 @@
       "color": "Blue",
       "charge": 7,
       "symbols": {
-        "Science": 1,
+        "Science": 3,
         "Ideas": 1
       }
     },
     {
       "name": "Industrial Replicator",
       "color": "Blue",
-      "charge": 4,
+      "charge": 6,
       "symbols": {
         "Engineering": 2,
         "Ideas": 1,
-        "Money": 2
+        "Money": 1
       }
     },
     {
       "name": "Mobile Research Lab",
       "color": "Blue",
-      "charge": 4,
+      "charge": 5,
       "symbols": {
-        "Science": 1,
-        "Ideas": 3
+        "Science": 2,
+        "Ideas": 1
       }
     },
     {
       "name": "Engineering Workstation",
       "color": "Blue",
-      "charge": 3,
+      "charge": 4,
       "symbols": {
         "Engineering": 1
       }
@@ -514,10 +514,10 @@
     {
       "name": "Cargo Rocket",
       "color": "Blue",
-      "charge": 3,
+      "charge": 6,
       "symbols": {
-        "Science": 3,
-        "Engineering": 1,
+        "Science": 2,
+        "Engineering": 2,
         "Money": 1
       }
     },
@@ -533,16 +533,16 @@
     {
       "name": "Bridge Construction Vehicle",
       "color": "Blue",
-      "charge": 3,
+      "charge": 6,
       "symbols": {
-        "Engineering": 1,
+        "Engineering": 2,
         "Ideas": 1
       }
     },
     {
       "name": "Single Shield Tbm",
       "color": "Blue",
-      "charge": 4,
+      "charge": 7,
       "symbols": {
         "Engineering": 2,
         "Money": 1
@@ -551,17 +551,17 @@
     {
       "name": "Androids",
       "color": "Blue",
-      "charge": 5,
+      "charge": 7,
       "symbols": {
-        "Science": 1,
-        "Engineering": 3,
+        "Science": 2,
+        "Engineering": 2,
         "Ideas": 1
       }
     },
     {
       "name": "Smart Cargo Scanner",
       "color": "Blue",
-      "charge": 4,
+      "charge": 6,
       "symbols": {
         "Engineering": 2,
         "Ideas": 1
@@ -570,16 +570,16 @@
     {
       "name": "Manufacturing Optimizer",
       "color": "Blue",
-      "charge": 6,
+      "charge": 8,
       "symbols": {
-        "Science": 3,
+        "Science": 2,
         "Ideas": 1
       }
     },
     {
       "name": "Labor Assistants",
       "color": "Blue",
-      "charge": 5,
+      "charge": 6,
       "symbols": {
         "Science": 2,
         "Ideas": 1
@@ -588,7 +588,7 @@
     {
       "name": "Engineering Lab",
       "color": "Blue",
-      "charge": 4,
+      "charge": 7,
       "symbols": {
         "Engineering": 1
       }
@@ -596,7 +596,7 @@
     {
       "name": "Gripper Tbm",
       "color": "Blue",
-      "charge": 6,
+      "charge": 7,
       "symbols": {
         "Engineering": 2,
         "Ideas": 1
@@ -605,35 +605,35 @@
     {
       "name": "Bridge Building Drones",
       "color": "Blue",
-      "charge": 6,
+      "charge": 7,
       "symbols": {
-        "Engineering": 1,
-        "Ideas": 3
+        "Engineering": 2,
+        "Ideas": 1
       }
     },
     {
       "name": "Cargo Copters",
       "color": "Yellow",
-      "charge": 5,
+      "charge": 6,
       "symbols": {
         "Industry": 2,
-        "Population": 2,
+        "Population": 1,
         "Money": 1
       }
     },
     {
       "name": "Cargo Truck",
       "color": "Yellow",
-      "charge": 3,
+      "charge": 6,
       "symbols": {
-        "Industry": 1,
-        "Labor": 3
+        "Industry": 2,
+        "Labor": 1
       }
     },
     {
       "name": "Cargo Shuttle",
       "color": "Yellow",
-      "charge": 4,
+      "charge": 5,
       "symbols": {
         "Industry": 2,
         "Population": 1,
@@ -643,7 +643,7 @@
     {
       "name": "Maglev Train",
       "color": "Yellow",
-      "charge": 6,
+      "charge": 7,
       "symbols": {
         "Industry": 3,
         "Labor": 2,
@@ -653,11 +653,11 @@
     {
       "name": "Construction Fabricator",
       "color": "Yellow",
-      "charge": 3,
+      "charge": 6,
       "symbols": {
-        "Industry": 1,
-        "Population": 2,
-        "Money": 2
+        "Industry": 2,
+        "Population": 1,
+        "Money": 1
       }
     },
     {
@@ -672,26 +672,26 @@
     {
       "name": "Mobile Factory",
       "color": "Yellow",
-      "charge": 3,
+      "charge": 6,
       "symbols": {
         "Industry": 2,
-        "Population": 2,
+        "Population": 1,
         "Money": 1
       }
     },
     {
       "name": "Automated Construction Plant",
       "color": "Yellow",
-      "charge": 7,
+      "charge": 8,
       "symbols": {
-        "Industry": 1,
-        "Money": 3
+        "Industry": 3,
+        "Money": 1
       }
     },
     {
       "name": "Industrial Cargo Train",
       "color": "Yellow",
-      "charge": 3,
+      "charge": 5,
       "symbols": {
         "Industry": 2,
         "Labor": 1
@@ -700,35 +700,35 @@
     {
       "name": "Biochemical Processing Plant",
       "color": "Yellow",
-      "charge": 3,
+      "charge": 5,
       "symbols": {
-        "Industry": 3,
+        "Industry": 2,
         "Population": 1
       }
     },
     {
       "name": "Industrial Complex",
       "color": "Yellow",
-      "charge": 3,
+      "charge": 6,
       "symbols": {
-        "Industry": 1,
+        "Industry": 2,
         "Labor": 2,
-        "Money": 2
+        "Money": 1
       }
     },
     {
       "name": "Orbital Manufacturing Platform",
       "color": "Yellow",
-      "charge": 2,
+      "charge": 8,
       "symbols": {
-        "Industry": 2,
+        "Industry": 3,
         "Labor": 1
       }
     },
     {
       "name": "Recycling Facility",
       "color": "Yellow",
-      "charge": 5,
+      "charge": 6,
       "symbols": {
         "Industry": 2,
         "Population": 1
@@ -737,16 +737,16 @@
     {
       "name": "Colony Support Vehicle",
       "color": "Yellow",
-      "charge": 4,
+      "charge": 5,
       "symbols": {
-        "Industry": 1,
-        "Labor": 3
+        "Industry": 2,
+        "Labor": 1
       }
     },
     {
       "name": "Wasteland Factory",
       "color": "Yellow",
-      "charge": 3,
+      "charge": 6,
       "symbols": {
         "Industry": 2,
         "Population": 1
@@ -755,7 +755,7 @@
     {
       "name": "High-Speed Cargo Vehicle",
       "color": "Yellow",
-      "charge": 3,
+      "charge": 7,
       "symbols": {
         "Industry": 1
       }
@@ -763,16 +763,16 @@
     {
       "name": "Construction Drone",
       "color": "Yellow",
-      "charge": 3,
+      "charge": 8,
       "symbols": {
-        "Industry": 1,
-        "Money": 2
+        "Industry": 2,
+        "Money": 1
       }
     },
     {
       "name": "Bridge-Laying Vehicle",
       "color": "Yellow",
-      "charge": 4,
+      "charge": 7,
       "symbols": {
         "Industry": 2,
         "Labor": 1
@@ -781,7 +781,7 @@
     {
       "name": "Hydroshield Tbm",
       "color": "Yellow",
-      "charge": 4,
+      "charge": 7,
       "symbols": {
         "Industry": 1
       }
@@ -789,10 +789,10 @@
     {
       "name": "Industrial Control Center",
       "color": "Yellow",
-      "charge": 5,
+      "charge": 7,
       "symbols": {
-        "Industry": 1,
-        "Money": 3
+        "Industry": 2,
+        "Money": 1
       }
     },
     {
@@ -801,24 +801,24 @@
       "charge": 6,
       "symbols": {
         "Command": 2,
-        "Population": 2,
-        "Leadership": 1
+        "Population": 1,
+        "Leadership": 2
       }
     },
     {
       "name": "Artillery",
       "color": "Red",
-      "charge": 5,
+      "charge": 6,
       "symbols": {
-        "Equipment": 1,
-        "Weapons": 3,
-        "Leadership": 2
+        "Equipment": 2,
+        "Weapons": 2,
+        "Leadership": 1
       }
     },
     {
       "name": "Coastal Bombardment",
       "color": "Red",
-      "charge": 4,
+      "charge": 5,
       "symbols": {
         "Equipment": 2,
         "Leadership": 1
@@ -827,21 +827,21 @@
     {
       "name": "Military Logistics",
       "color": "Red",
-      "charge": 4,
+      "charge": 6,
       "symbols": {
-        "Command": 3,
-        "Population": 2,
-        "Leadership": 1
+        "Command": 2,
+        "Population": 1,
+        "Leadership": 2
       }
     },
     {
       "name": "Espionage",
       "color": "Red",
-      "charge": 7,
+      "charge": 8,
       "symbols": {
-        "Command": 1,
+        "Command": 3,
         "Weapons": 2,
-        "Population": 2
+        "Population": 1
       }
     },
     {
@@ -865,18 +865,18 @@
     {
       "name": "Demolition Team",
       "color": "Red",
-      "charge": 7,
+      "charge": 6,
       "symbols": {
-        "Command": 1,
+        "Command": 2,
         "Weapons": 3,
-        "Population": 2,
+        "Population": 1,
         "Leadership": 1
       }
     },
     {
       "name": "Drone Swarm",
       "color": "Red",
-      "charge": 4,
+      "charge": 5,
       "symbols": {
         "Command": 2,
         "Equipment": 1
@@ -885,9 +885,9 @@
     {
       "name": "Hover Tanks",
       "color": "Red",
-      "charge": 4,
+      "charge": 5,
       "symbols": {
-        "Equipment": 3,
+        "Equipment": 2,
         "Leadership": 1
       }
     },
@@ -896,14 +896,14 @@
       "color": "Red",
       "charge": 5,
       "symbols": {
-        "Weapons": 1,
-        "Population": 2
+        "Weapons": 2,
+        "Population": 1
       }
     },
     {
       "name": "Combat Mechs",
       "color": "Red",
-      "charge": 4,
+      "charge": 5,
       "symbols": {
         "Equipment": 2,
         "Population": 1
@@ -912,7 +912,7 @@
     {
       "name": "Combat Engineers",
       "color": "Red",
-      "charge": 2,
+      "charge": 5,
       "symbols": {
         "Command": 2,
         "Weapons": 1
@@ -921,17 +921,17 @@
     {
       "name": "Strategic Bombing",
       "color": "Red",
-      "charge": 3,
+      "charge": 6,
       "symbols": {
-        "Command": 1,
-        "Equipment": 3,
-        "Leadership": 2
+        "Command": 2,
+        "Equipment": 2,
+        "Leadership": 1
       }
     },
     {
       "name": "Civic Action",
       "color": "Red",
-      "charge": 3,
+      "charge": 5,
       "symbols": {
         "Command": 2,
         "Leadership": 1
@@ -940,16 +940,16 @@
     {
       "name": "Military Patrols",
       "color": "Red",
-      "charge": 3,
+      "charge": 7,
       "symbols": {
-        "Command": 3,
+        "Command": 2,
         "Population": 1
       }
     },
     {
       "name": "Defensive Missiles",
       "color": "Red",
-      "charge": 4,
+      "charge": 7,
       "symbols": {
         "Equipment": 1
       }
@@ -957,7 +957,7 @@
     {
       "name": "Salvage Bots",
       "color": "Red",
-      "charge": 2,
+      "charge": 7,
       "symbols": {
         "Command": 2,
         "Population": 1
@@ -966,20 +966,20 @@
     {
       "name": "Military Academy",
       "color": "Red",
-      "charge": 5,
+      "charge": 7,
       "symbols": {
         "Command": 2,
-        "Population": 2,
+        "Population": 1,
         "Leadership": 1
       }
     },
     {
       "name": "Mercenaries",
       "color": "Red",
-      "charge": 5,
+      "charge": 7,
       "symbols": {
-        "Command": 1,
-        "Leadership": 3
+        "Command": 2,
+        "Leadership": 1
       }
     }
   ]
