@@ -2,7 +2,7 @@ import test from "node:test";
 import {readFileSync} from "node:fs";
 import assert from "node:assert/strict";
 import {orderAIActions,orderAICardEffects,choosePlacement,chooseDice,chargeAI} from "./game-ai.js";
-import {finishCharging,nextRound,produce,manufacture,grow,ACTIONS,findTransportRoute,createGame,initializeDecks,placementPlayer,placeCity,beginRoll,buildSegment} from "./game-engine.js";
+import {finishCharging,nextRound,produce,manufacture,grow,ACTIONS,findTransportRoute,createGame,initializeDecks,placementPlayer,placeCity,beginRoll,buildSegment,productionAt} from "./game-engine.js";
 import {chooseAIProductionCity,chooseAINewCityLocation,chooseAIGrowthDecision,chooseAIManufacturingOption,resolveAICardQueue,resolveAIBasicActions,resolveAIBuildAction,resolveAIHandLimit} from "./game-ai-resolver.js";
 
 const board={rows:1,columns:2,terrain:[["plains","highlands"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
@@ -73,6 +73,28 @@ test("AI production selects a city whose output fills a missing resource instead
   const chosen=chooseAIProductionCity(g,0);
   assert.equal(chosen.row,1);
   assert.equal(chosen.col,2);
+});
+
+
+test("AI selects the better crater resource and applies that choice when producing",()=>{
+  const board={rows:1,columns:1,terrain:[["crater"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
+  const g={moon:"Rhea",moons:["Rhea"],board,boards:{Rhea:board},round:1,players:[{name:"AI",upgrades:[],upgradeUseState:{},cities:[{moon:"Rhea",row:1,col:1,level:1,goods:{metal:5,hydrocarbons:0}}],resolvedActions:[]}],log:[]};
+  resolveAIBasicActions(g,0,["Produce"],{withMoon:(moon,fn)=>fn(),aiBuildAction:()=>false,completeAction:()=>{}});
+  assert.equal(g.players[0].cities[0].goods.hydrocarbons,1);
+  assert.equal(g.players[0].cities[0].goods.metal,5);
+});
+test("AI selects the better geyser resource and applies that choice when producing",()=>{
+  const board={rows:1,columns:1,terrain:[["geyser"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
+  const g={moon:"Enceladus",moons:["Enceladus"],board,boards:{Enceladus:board},round:1,players:[{name:"AI",upgrades:[],upgradeUseState:{},cities:[{moon:"Enceladus",row:1,col:1,level:1,goods:{food:5,water:0}}],resolvedActions:[]}],log:[]};
+  resolveAIBasicActions(g,0,["Produce"],{withMoon:(moon,fn)=>fn(),aiBuildAction:()=>false,completeAction:()=>{}});
+  assert.equal(g.players[0].cities[0].goods.water,1);
+  assert.equal(g.players[0].cities[0].goods.food,5);
+});
+test("production evaluation includes adjacent rivers, mountains, and ice ridges",()=>{
+  const make=(type)=>({rows:1,columns:1,terrain:[["wasteland"]],barriers:{horizontal_edges:[{type,between:["r1c1","r1c2"]}],vertical_edges:[]}});
+  assert.equal(productionAt(make("river"),1,1).water,1);
+  assert.equal(productionAt(make("mountain"),1,1).metal,1);
+  assert.equal(productionAt(make("ice_ridge"),1,1).water,1);
 });
 
 test("AI basic Manufacture converts available industrial goods into high-tech goods first",()=>{
