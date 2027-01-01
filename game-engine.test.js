@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {growthPriority,orderAIActions,orderAICardEffects} from "./game-ai.js";
 import {resolveAICard,resolveAICardQueue,resolveAIBasicActions,resolveAIHandLimit} from "./game-ai-resolver.js";
-import {ACTIONS,productionAt,cityAt,produce,manufacture,grow,nextRound,buildSegment,transport,findLinkPath,finishCharging,initializeDecks,research,assignCardSymbol,assignSymbol,discardCard,downgradeCity,destroySegment,raidGoods,exchangeUpgrade,adjustCharge,chargeSymbols,awardRedCardPoints,manufactureCardEffect,produceCardEffect,transportViaRiver,transportDirect,produceMoonFeature,manufactureRepeated,createGame,transportAcrossMoons,manufactureOnMoon,placementPlayer,placeCity} from "./game-engine.js";
+import {ACTIONS,DICE,cardChargeTotal,cardChargeOptions,cardChargeDefinition,productionAt,cityAt,produce,manufacture,grow,nextRound,buildSegment,transport,findLinkPath,finishCharging,initializeDecks,research,assignCardSymbol,assignSymbol,discardCard,downgradeCity,destroySegment,raidGoods,exchangeUpgrade,adjustCharge,chargeSymbols,awardRedCardPoints,manufactureCardEffect,produceCardEffect,transportViaRiver,transportDirect,produceMoonFeature,manufactureRepeated,createGame,transportAcrossMoons,manufactureOnMoon,placementPlayer,placeCity} from "./game-engine.js";
 
 const board={rows:2,columns:3,terrain:[["plains","crater","geyser"],["highlands","basin","ice_fields"]],barriers:{horizontal_edges:[{between:["r1c2","r1c3"],type:"river"}],vertical_edges:[{between:["r1c1","r2c1"],type:"mountain"}]},special_spaces:[]};
 const game=(moon="Titan",b=board)=>({moon,board:b,players:[{name:"Player",score:0,cities:[],upgrades:[],hand:[]}],log:[]});
@@ -785,4 +785,29 @@ test("Research Institute converts Population into Ideas while charging",()=>{
  const g={phase:"charge",players:[{...p,charge:{Produce:0,Manufacture:0,Build:0,Transport:0,Grow:0,Research:0},hand:[]}],rolled:[{die:"white",symbol:"Population"}],log:[]};
  assignSymbol(g,0,0,"Manufacture");
  assert.equal(g.players[0].charge.Manufacture,1);
+});
+
+test("weighted card charging applies own-color and white values, but off-color is always one",()=>{
+ const data={cards:[{name:"Weighted",color:"Blue",charge:6,symbols:{Science:3,Ideas:2,Population:2}}]};
+ const p={upgrades:[],charge:Object.fromEntries(Object.keys(ACTIONS).map(k=>[k,0])),hand:[{name:"Weighted",color:"Blue",chargeSteps:[],faceUp:false}]};
+ const g={phase:"charge",players:[p],rolled:[{die:"blue",symbol:"Science"},{die:"white",symbol:"Ideas"},{die:"red",symbol:"Population"}],log:[]};
+ assert.equal(assignCardSymbol(g,0,0,0,data),3);
+ assert.equal(assignCardSymbol(g,0,1,0,data),5);
+ assert.equal(assignCardSymbol(g,0,2,0,data),6);
+ assert.deepEqual(p.hand[0].chargeSteps.map(x=>x.amount),[3,2,1]);
+ assert.equal(p.hand[0].faceUp,true);
+});
+test("unlisted card symbols cannot charge, while converted symbols retain their source die",()=>{
+ const data={cards:[{name:"Blue Lab",color:"Blue",charge:4,symbols:{Science:2}}]};
+ const p={upgrades:["Labor Assistants"],charge:Object.fromEntries(Object.keys(ACTIONS).map(k=>[k,0])),hand:[{name:"Blue Lab",color:"Blue",chargeSteps:[],faceUp:false}]};
+ const g={phase:"charge",players:[p],rolled:[{die:"green",symbol:"Nature"},{die:"green",symbol:"Labor"}],log:[]};
+ assert.throws(()=>assignCardSymbol(g,0,0,0,data),/cannot charge/);
+ assert.equal(assignCardSymbol(g,0,1,0,data),1);
+ assert.equal(p.hand[0].chargeSteps[0].symbol,"Science");
+ assert.equal(p.hand[0].chargeSteps[0].die,"green");
+});
+test("every v2 card lists at least one symbol from its own-color die",()=>{
+ const data=JSON.parse(readFileSync(new URL("./card-charge-data-v2.json",import.meta.url),"utf8"));
+ assert.equal(data.cards.length,100);
+ for(const card of data.cards)assert.ok(Object.keys(card.symbols).some(symbol=>DICE[card.color.toLowerCase()].includes(symbol)),card.name);
 });
