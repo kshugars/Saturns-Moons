@@ -25,7 +25,63 @@ function aiActionAvailable(g,pi,name){
  if(name==="Research")return Object.values(g.decks||{}).some(deck=>deck?.length);
  return false;
 }
-function aiCardPriority(card,g,pi){const types=(card.effects||[]).map(x=>x[0]);let score=Math.max(0,...types.map(t=>({Growth:8,Produce:7,Manufacture:6,Transport:5,Build:4,Special:5,Research:3,Upgrade:2}[t]||0)));if(["River Survey Drone","Geological Survey Rover"].includes(card.name)&&g&&Number.isInteger(pi)){const p=g.players[pi],feature=card.name==="River Survey Drone"?["river","methane_river"]:["mountain"],available=(p.cities||[]).filter(c=>[1,2].includes(c.level)).length<3&&(g.moons||[g.moon]).some(moon=>{const b=g.boards?.[moon]||g.board;return [...(b.barriers?.horizontal_edges||[]),...(b.barriers?.vertical_edges||[])].some(e=>feature.includes(e.type)&&e.between.some(k=>{const m=/^r(\d+)c(\d+)$/.exec(k);return m&&!g.players.some(owner=>(owner.cities||[]).some(c=>(c.moon||g.moon)===moon&&c.row===Number(m[1])&&c.col===Number(m[2])))}))});if(available)score+=7;else score=0}return score}
+function aiCardPriority(card,g,pi){
+ const p=g?.players?.[pi],effects=card.effects||[];
+ if(!p)return 0;
+ const production=chooseAIProductionPlan(g,pi),manufacturing=chooseAIManufacturingOption(g,pi);
+ const growth=chooseAIGrowthDecision(g,pi),transport=aiTransportCandidates(g,pi)[0];
+ const typeValue=(type,description="")=>{
+  const d=String(description).toLowerCase();
+  if(type==="Growth"){
+   if(d.includes("new city")||d.includes("found"))return growth?.kind==="found"?18: growth?.kind==="upgrade"?11:1;
+   return growth?.kind==="upgrade"?19:growth?.kind==="found"?15:2;
+  }
+  if(type==="Produce"){
+   if(!production)return 0;
+   return Math.max(2,Math.min(20,production.value*0.8));
+  }
+  if(type==="Manufacture"){
+   if(!manufacturing)return 0;
+   const city=manufacturing.city,recipe=manufacturing.recipe;
+   const stock=city.goods?.[recipe]||0;
+   return Math.max(2,Math.min(20,manufacturing.value*1.25+(recipe==="hightech"?3:0)-stock));
+  }
+  if(type==="Transport")return transport?Math.max(2,Math.min(18,transport.value*2+5)):1;
+  if(type==="Build")return aiActionAvailable(g,pi,"Build")?12:2;
+  if(type==="Research")return Object.values(g.decks||{}).some(deck=>deck?.length)?7:0;
+  if(type==="Upgrade")return 8;
+  if(type==="Special"){
+   if(card.name==="River Survey Drone"||card.name==="Geological Survey Rover")return aiCardPrioritySpecial(card,g,pi);
+   return 6;
+  }
+  return 0;
+ };
+ const values=effects.map(([type,description])=>typeValue(type,description));
+ // Cards with several compatible effects have extra value because one charge track
+ // unlocks a sequence of useful follow-up actions in a single resolution.
+ const positive=values.filter(v=>v>0).sort((a,b)=>b-a);
+ if(!positive.length)return 0;
+ let score=positive[0]+positive.slice(1,3).reduce((n,v)=>n+v*0.28,0);
+ if(positive.length>1)score+=2;
+ const total=cardChargeTotal(card),def=cardChargeDefinition(g.cardChargeData,card.name),threshold=cardChargeThreshold(def);
+ const remaining=Math.max(0,threshold-total);
+ // Favor cards that can be completed soon, without allowing progress alone to
+ // outweigh a materially better card or a useful basic action.
+ score+=threshold?Math.max(0,4-remaining)*0.8:0;
+ if(total>0)score+=1.5;
+ return score;
+}
+function aiCardPrioritySpecial(card,g,pi){
+ const p=g.players[pi],feature=card.name==="River Survey Drone"?["river","methane_river"]:["mountain"];
+ const available=(p.cities||[]).filter(c=>[1,2].includes(c.level)).length<3&&(g.moons||[g.moon]).some(moon=>{
+  const b=g.boards?.[moon]||g.board;
+  return [...(b.barriers?.horizontal_edges||[]),...(b.barriers?.vertical_edges||[])].some(e=>feature.includes(e.type)&&e.between.some(k=>{
+   const m=/^r(\\d+)c(\\d+)$/.exec(k);
+   return m&&!g.players.some(owner=>(owner.cities||[]).some(c=>(c.moon||g.moon)===moon&&c.row===Number(m[1])&&c.col===Number(m[2])));
+  }));
+ });
+ return available?17:0;
+}
 export function chooseDice(g,playerIndex=1){
  const pool=g.dicePool,p=g.players[playerIndex],allocated=Object.values(p.charge).filter(n=>n>0).length+(p.hand||[]).filter(card=>cardChargeTotal(card)>0).length;let best=null;
  for(let i=0;i<pool.length;i++)for(let j=i+1;j<pool.length;j++){
