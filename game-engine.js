@@ -78,7 +78,7 @@ export function discardCard(g,playerIndex,handIndex){
 export function adjustCharge(g,playerIndex,targetType,targetIndex,delta){
  const p=g.players[playerIndex];if(!p||![-1,1].includes(delta))throw Error("Invalid charge adjustment.");
  if(targetType==="action"){
-  const def=ACTIONS[targetIndex];if(!def)throw Error("Choose a valid basic action.");
+  const legacy=ACTIONS[targetIndex],dataDef=g.cardChargeData?.actions?.[targetIndex],def=legacy?{...legacy,charge:Number(dataDef?.charge)||legacy.charge}:null;if(!def)throw Error("Choose a valid basic action.");
   const before=p.charge[targetIndex]||0;if(delta>0&&before===0){const used=Object.values(p.charge).filter(n=>n>0).length+(p.hand||[]).filter(card=>cardChargeTotal(card)>0).length;if(used>=10)throw Error("All 10 charge cubes are allocated.");}const next=Math.max(0,Math.min(def.charge,before+delta));
   if(next===before)throw Error("That action has no charge to remove or room to add.");
   p.charge[targetIndex]=next;
