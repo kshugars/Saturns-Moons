@@ -28,45 +28,33 @@ function aiActionAvailable(g,pi,name){
 function aiCardPriority(card,g,pi){
  const p=g?.players?.[pi],effects=card.effects||[];
  if(!p)return 0;
- const production=chooseAIProductionPlan(g,pi),manufacturing=chooseAIManufacturingOption(g,pi);
- const growth=chooseAIGrowthDecision(g,pi),transport=aiTransportCandidates(g,pi)[0];
+ const cities=p.cities||[];
+ const readyUpgrade=cities.some(c=>c.level<6&&Object.values(c.goods||{}).filter(n=>n>0).length>=c.level+1);
+ const lowCities=cities.filter(c=>[1,2].includes(c.level)).length;
+ const canFound=lowCities<3&&(g.moons||[g.moon]).some(moon=>{const b=g.boards?.[moon]||g.board;return b?.terrain?.some(row=>row.some((_,i)=>true))&&Array.from({length:b.rows},(_,r)=>r).some(r=>Array.from({length:b.columns},(_,c)=>c).some(c=>!cityAt(g,r+1,c+1,moon)))});
+ const productionValue=Math.max(0,...cities.map(c=>{const b=g.boards?.[c.moon||g.moon]||g.board;try{return Object.entries(productionAt(b,c.row,c.col)).reduce((n,[k,v])=>n+v*(Math.max(0,4-(c.goods?.[k]||0))),0)}catch{return 0}}));
+ const manufactureValue=cities.reduce((best,c)=>Math.max(best,((c.goods?.metal||0)>0&&(c.goods?.hydrocarbons||0)>0?8:0)+((c.goods?.industrial||0)>0&&(c.goods?.hydrocarbons||0)>0?13:0)),0);
+ const growthValue=readyUpgrade?18:canFound?13:1;
+ const transportValue=aiActionAvailable(g,pi,"Transport")?13:1;
+ const buildValue=aiActionAvailable(g,pi,"Build")?11:1;
  const typeValue=(type,description="")=>{
   const d=String(description).toLowerCase();
-  if(type==="Growth"){
-   if(d.includes("new city")||d.includes("found"))return growth?.kind==="found"?18: growth?.kind==="upgrade"?11:1;
-   return growth?.kind==="upgrade"?19:growth?.kind==="found"?15:2;
-  }
-  if(type==="Produce"){
-   if(!production)return 0;
-   return Math.max(2,Math.min(20,production.value*0.8));
-  }
-  if(type==="Manufacture"){
-   if(!manufacturing)return 0;
-   const city=manufacturing.city,recipe=manufacturing.recipe;
-   const stock=city.goods?.[recipe]||0;
-   return Math.max(2,Math.min(20,manufacturing.value*1.25+(recipe==="hightech"?3:0)-stock));
-  }
-  if(type==="Transport")return transport?Math.max(2,Math.min(18,transport.value*2+5)):1;
-  if(type==="Build")return aiActionAvailable(g,pi,"Build")?12:2;
+  if(type==="Growth")return d.includes("new city")?(canFound?17:1):growthValue;
+  if(type==="Produce")return Math.min(19,3+productionValue*0.65);
+  if(type==="Manufacture")return Math.min(19,3+manufactureValue);
+  if(type==="Transport")return transportValue;
+  if(type==="Build")return buildValue;
   if(type==="Research")return Object.values(g.decks||{}).some(deck=>deck?.length)?7:0;
   if(type==="Upgrade")return 8;
-  if(type==="Special"){
-   if(card.name==="River Survey Drone"||card.name==="Geological Survey Rover")return aiCardPrioritySpecial(card,g,pi);
-   return 6;
-  }
+  if(type==="Special")return (card.name==="River Survey Drone"||card.name==="Geological Survey Rover")?aiCardPrioritySpecial(card,g,pi):6;
   return 0;
  };
- const values=effects.map(([type,description])=>typeValue(type,description));
- // Cards with several compatible effects have extra value because one charge track
- // unlocks a sequence of useful follow-up actions in a single resolution.
- const positive=values.filter(v=>v>0).sort((a,b)=>b-a);
- if(!positive.length)return 0;
- let score=positive[0]+positive.slice(1,3).reduce((n,v)=>n+v*0.28,0);
- if(positive.length>1)score+=2;
- const total=cardChargeTotal(card),def=cardChargeDefinition(g.cardChargeData,card.name),threshold=cardChargeThreshold(def);
- const remaining=Math.max(0,threshold-total);
- // Favor cards that can be completed soon, without allowing progress alone to
- // outweigh a materially better card or a useful basic action.
+ const values=effects.map(([type,description])=>typeValue(type,description)).filter(v=>v>0).sort((a,b)=>b-a);
+ if(!values.length)return 0;
+ // A single card can create a short action sequence. Credit secondary effects,
+ // but keep the strongest immediately useful effect dominant.
+ let score=values[0]+values.slice(1,3).reduce((n,v)=>n+v*0.28,0)+(values.length>1?2:0);
+ const total=cardChargeTotal(card),def=cardChargeDefinition(g.cardChargeData,card.name),threshold=cardChargeThreshold(def),remaining=Math.max(0,threshold-total);
  score+=threshold?Math.max(0,4-remaining)*0.8:0;
  if(total>0)score+=1.5;
  return score;
