@@ -1,5 +1,13 @@
 export const DICE={white:["Population","Population","Ideas","Labor","Money","Leadership"],green:["Nature","Nature","Nature","Nature","Population","Labor"],blue:["Science","Science","Engineering","Engineering","Ideas","Money"],yellow:["Industry","Industry","Industry","Population","Labor","Money"],red:["Command","Command","Equipment","Weapons","Population","Leadership"]};
 export const ACTIONS={Produce:{charge:6,symbols:["Population","Labor"]},Manufacture:{charge:5,symbols:["Ideas","Money"]},Build:{charge:5,symbols:["Labor","Money"]},Transport:{charge:5,symbols:["Ideas","Leadership"]},Grow:{charge:6,symbols:["Population","Leadership"]},Research:{charge:4,symbols:["Nature","Science","Engineering","Industry","Command","Equipment","Weapons"]}};
+export function cardChargeDefinition(data,name){return data?.cards?.find(row=>Array.isArray(row)?row[0]===name:row.name===name)||null}
+export function cardChargeTotal(card){return (card?.chargeSteps||[]).reduce((sum,step)=>sum+(typeof step==="number"?step:typeof step==="string"?1:Number(step.amount)||0),0)}
+export function cardChargeThreshold(def){return Array.isArray(def)?Number(def[1])||0:Number(def?.charge)||0}
+export function cardChargeOptions(player,roll,def){
+ const symbols=chargeSymbols(player,roll.symbol),listed=Array.isArray(def)?null:def?.symbols||{};
+ if(Array.isArray(def)){const step=cardChargeTotal({chargeSteps:player?._chargeSteps||[]}),allowed=def[3]?.[step]||"";return Object.entries(player?._chargeData?.codes||{}).filter(([code,value])=>allowed.includes(code)&&symbols.includes(value)).map(([,symbol])=>({symbol,amount:1}))}
+ return symbols.filter(symbol=>Object.prototype.hasOwnProperty.call(listed,symbol)).map(symbol=>({symbol,amount:(roll.die===String(def.color||"").toLowerCase()||roll.die==="white")?Number(listed[symbol])||1:1}));
+}
 export const SCORE=[0,1,2,3,5,8,13];
 export const RESOURCES=["food","water","metal","hydrocarbons","industrial","hightech"];
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -38,22 +46,24 @@ export function chargeSymbols(player,symbol){
 function rollUseCount(roll,playerIndex){return roll.usesBy?.[playerIndex]??((roll.usedBy||[]).includes(playerIndex)?1:0)}
 function rollUseLimit(player,roll){return (player.upgrades||[]).includes("Androids")&&roll.symbol==="Population"?2:1}
 function markRollUse(roll,playerIndex){roll.usesBy=roll.usesBy||{};roll.usesBy[playerIndex]=rollUseCount(roll,playerIndex)+1;roll.usedBy=roll.usedBy||[];if(!roll.usedBy.includes(playerIndex))roll.usedBy.push(playerIndex)}
-export function assignSymbol(g,playerIndex,rollIndex,action){if(g.phase!=="charge")throw Error("Charging is not active.");const p=g.players[playerIndex],roll=g.rolled[rollIndex];if(!roll)throw Error("Invalid die result.");roll.usedBy=roll.usedBy||[];if(rollUseCount(roll,playerIndex)>=rollUseLimit(p,roll))throw Error("You have used this die result the maximum number of times.");const def=ACTIONS[action];if(!def||!chargeSymbols(p,roll.symbol).some(s=>def.symbols.includes(s)))throw Error("That symbol cannot charge this action.");if(p.charge[action]>=def.charge)throw Error("That action is already fully charged.");const used=Object.values(p.charge).filter(n=>n>0).length+(p.hand||[]).filter(x=>(x.chargeSteps?.length||0)>0).length;if((p.charge[action]||0)===0&&used>=10)throw Error("All 10 charge cubes are allocated.");p.charge[action]++;markRollUse(roll,playerIndex);g.log.push(`${p.name} assigns ${roll.symbol} to ${action} (${p.charge[action]}/${def.charge}).`);return g}
+export function assignSymbol(g,playerIndex,rollIndex,action){if(g.phase!=="charge")throw Error("Charging is not active.");const p=g.players[playerIndex],roll=g.rolled[rollIndex];if(!roll)throw Error("Invalid die result.");roll.usedBy=roll.usedBy||[];if(rollUseCount(roll,playerIndex)>=rollUseLimit(p,roll))throw Error("You have used this die result the maximum number of times.");const legacy=ACTIONS[action],def=g.cardChargeData?.actions?.[action],symbols=def?.symbols||Object.fromEntries(legacy?.symbols.map(s=>[s,1])||[]),threshold=Number(def?.charge)||legacy?.charge;if(!legacy||!Object.keys(symbols).some(s=>chargeSymbols(p,roll.symbol).includes(s)))throw Error("That symbol cannot charge this action.");if(p.charge[action]>=threshold)throw Error("That action is already fully charged.");const used=Object.values(p.charge).filter(n=>n>0).length+(p.hand||[]).filter(x=>cardChargeTotal(x)>0).length;if((p.charge[action]||0)===0&&used>=10)throw Error("All 10 charge cubes are allocated.");const symbol=chargeSymbols(p,roll.symbol).find(s=>Object.prototype.hasOwnProperty.call(symbols,s)),amount=Number(symbols[symbol])||1;p.charge[action]=Math.min(threshold,p.charge[action]+amount);markRollUse(roll,playerIndex);g.log.push(`${p.name} assigns ${roll.symbol} to ${action} (+${amount}; ${p.charge[action]}/${threshold}).`);return g}
 
 export function assignCardSymbol(g,playerIndex,rollIndex,handIndex,chargeData){
  if(g.phase!=="charge")throw Error("Charging is not active.");
  const p=g.players[playerIndex],roll=g.rolled[rollIndex],card=p.hand[handIndex];
  if(!roll||!card)throw Error("Invalid die result or card.");
  roll.usedBy=roll.usedBy||[];if(rollUseCount(roll,playerIndex)>=rollUseLimit(p,roll))throw Error("You have used this die result the maximum number of times.");
- const def=chargeData.cards.find(row=>row[0]===card.name);if(!def)throw Error("No charge definition exists for this card.");
- const step=card.chargeSteps?.length||0,allowed=def[3][step]||"";
- const effective=chargeSymbols(p,roll.symbol);const code=Object.entries(chargeData.codes).find(([c,symbol])=>effective.includes(symbol)&&allowed.includes(c))?.[0];
- if(!code||!allowed.includes(code))throw Error("That symbol cannot charge the next step of this card.");
- const used=Object.values(p.charge).filter(n=>n>0).length+(p.hand||[]).filter(x=>(x.chargeSteps?.length||0)>0).length;
- if(step===0&&used>=10)throw Error("All 10 charge cubes are allocated.");
- card.chargeSteps=card.chargeSteps||[];card.chargeSteps.push(roll.symbol);card.faceUp=true;markRollUse(roll,playerIndex);
- g.log.push(`${p.name} assigns ${roll.symbol} to ${card.name} (${card.chargeSteps.length}/${def[1]}).`);
- return card.chargeSteps.length;
+ const def=cardChargeDefinition(chargeData,card.name);if(!def)throw Error("No charge definition exists for this card.");
+ const total=cardChargeTotal(card),threshold=cardChargeThreshold(def);if(total>=threshold)throw Error("That card is already fully charged.");
+ let options;
+ if(Array.isArray(def)){const legacyPlayer={...p,_chargeSteps:card.chargeSteps||[],_chargeData:chargeData};options=cardChargeOptions(legacyPlayer,roll,def)}
+ else options=cardChargeOptions(p,roll,def);
+ const option=options[0];if(!option)throw Error("That symbol cannot charge this card.");
+ const used=Object.values(p.charge).filter(n=>n>0).length+(p.hand||[]).filter(x=>cardChargeTotal(x)>0).length;
+ if(total===0&&used>=10)throw Error("All 10 charge cubes are allocated.");
+ card.chargeSteps=card.chargeSteps||[];card.chargeSteps.push({symbol:option.symbol,die:roll.die||"unknown",amount:Math.min(option.amount,threshold-total)});card.faceUp=true;markRollUse(roll,playerIndex);
+ const next=cardChargeTotal(card);g.log.push(`${p.name} assigns ${roll.symbol} from ${roll.die||"unknown"} to ${card.name} (+${option.amount}; ${next}/${threshold}).`);
+ return next;
 }
 export function discardCard(g,playerIndex,handIndex){
  const p=g.players[playerIndex],card=p.hand[handIndex];
@@ -69,7 +79,7 @@ export function adjustCharge(g,playerIndex,targetType,targetIndex,delta){
  const p=g.players[playerIndex];if(!p||![-1,1].includes(delta))throw Error("Invalid charge adjustment.");
  if(targetType==="action"){
   const def=ACTIONS[targetIndex];if(!def)throw Error("Choose a valid basic action.");
-  const before=p.charge[targetIndex]||0;if(delta>0&&before===0){const used=Object.values(p.charge).filter(n=>n>0).length+(p.hand||[]).filter(card=>(card.chargeSteps?.length||0)>0).length;if(used>=10)throw Error("All 10 charge cubes are allocated.");}const next=Math.max(0,Math.min(def.charge,before+delta));
+  const before=p.charge[targetIndex]||0;if(delta>0&&before===0){const used=Object.values(p.charge).filter(n=>n>0).length+(p.hand||[]).filter(card=>cardChargeTotal(card)>0).length;if(used>=10)throw Error("All 10 charge cubes are allocated.");}const next=Math.max(0,Math.min(def.charge,before+delta));
   if(next===before)throw Error("That action has no charge to remove or room to add.");
   p.charge[targetIndex]=next;
   if(g.phase==="ready"){p.completedActions=p.completedActions||[];if(next>=def.charge&&!p.completedActions.includes(targetIndex))p.completedActions.push(targetIndex);if(next<def.charge)p.completedActions=p.completedActions.filter(x=>x!==targetIndex)}
@@ -78,17 +88,17 @@ export function adjustCharge(g,playerIndex,targetType,targetIndex,delta){
  }
  if(targetType==="card"){
   const card=p.hand[targetIndex];if(!card)throw Error("Choose a card in that player's hand.");
-  const def=g.cardChargeData?.cards?.find(row=>row[0]===card.name);if(!def)throw Error("No charge definition exists for this card.");
-  const before=card.chargeSteps?.length||0;if(delta>0&&before===0){const used=Object.values(p.charge).filter(n=>n>0).length+(p.hand||[]).filter(item=>(item.chargeSteps?.length||0)>0).length;if(used>=10)throw Error("All 10 charge cubes are allocated.");}const next=Math.max(0,Math.min(def[1],before+delta));
-  if(next===before)throw Error("That card has no charge to remove or room to add.");
-  card.chargeSteps=card.chargeSteps||[];if(delta>0){const allowed=def[3][before]||"",symbol=Object.entries(g.cardChargeData.codes).find(([code])=>allowed.includes(code))?.[1];if(!symbol)throw Error("No legal symbol is defined for the next card charge step.");card.chargeSteps.push(symbol);card.faceUp=true}else card.chargeSteps.pop();
-  if(g.phase==="ready"){p.completedCards=p.completedCards||[];if(next>=def[1]&&!p.completedCards.includes(targetIndex))p.completedCards.push(targetIndex);if(next<def[1])p.completedCards=p.completedCards.filter(x=>x!==targetIndex)}
+  const def=cardChargeDefinition(g.cardChargeData,card.name);if(!def)throw Error("No charge definition exists for this card.");
+  const before=cardChargeTotal(card),threshold=cardChargeThreshold(def),next=Math.max(0,Math.min(threshold,before+delta));if(next===before)throw Error("That card has no charge to remove or room to add.");
+  if(delta>0&&before===0){const used=Object.values(p.charge).filter(n=>n>0).length+(p.hand||[]).filter(item=>cardChargeTotal(item)>0).length;if(used>=10)throw Error("All 10 charge cubes are allocated.");}
+  card.chargeSteps=card.chargeSteps||[];if(delta>0){card.chargeSteps.push({symbol:"Manual adjustment",die:"manual",amount:1});card.faceUp=true}else{let last=card.chargeSteps.pop();if(typeof last==="object"&&last.amount>1)card.chargeSteps.push({...last,amount:last.amount-1});}
+  if(g.phase==="ready"){p.completedCards=p.completedCards||[];if(next>=threshold&&!p.completedCards.includes(targetIndex))p.completedCards.push(targetIndex);if(next<def[1])p.completedCards=p.completedCards.filter(x=>x!==targetIndex)}
   g.log.push(`${p.name}'s ${card.name} charge changes from ${before} to ${next}.`);
   return next;
  }
  throw Error("Choose an action or card.");
 }
-export function finishCharging(g){if(g.phase!=="charge")return g;g.players.forEach(p=>{p.resolvedActions=[];p.turnFinished=false;p.completedActions=Object.entries(p.charge).filter(([a,n])=>n>=ACTIONS[a].charge).map(([a])=>a);p.completedCards=(p.hand||[]).map((card,index)=>({card,index})).filter(({card})=>{const def=g.cardChargeData?.cards?.find(row=>row[0]===card.name);return def&&(card.chargeSteps?.length||0)>=def[1]}).map(({index})=>index);for(const a of p.completedActions)g.log.push(`${p.name} fully charged ${a}; its cubes remain allocated until the action-resolution phase.`)});g.phase="ready";g.log.push("Charging complete.");return g}
+export function finishCharging(g){if(g.phase!=="charge")return g;g.players.forEach(p=>{p.resolvedActions=[];p.turnFinished=false;p.completedActions=Object.entries(p.charge).filter(([a,n])=>n>=ACTIONS[a].charge).map(([a])=>a);p.completedCards=(p.hand||[]).map((card,index)=>({card,index})).filter(({card})=>{const def=cardChargeDefinition(g.cardChargeData,card.name);return def&&cardChargeTotal(card)>=cardChargeThreshold(def)}).map(({index})=>index);for(const a of p.completedActions)g.log.push(`${p.name} fully charged ${a}; its cubes remain allocated until the action-resolution phase.`)});g.phase="ready";g.log.push("Charging complete.");return g}
 export function nextRound(g){if(g.phase!=="ready")throw Error("Finish the current charge phase first.");const contenders=g.players.map((p,i)=>({i,score:p.score,levels:[6,5,4,3,2,1].map(level=>p.cities.filter(c=>c.level===level).length)})).filter(p=>p.score>=50);if(contenders.length){const compare=(a,b)=>{if(a.score!==b.score)return b.score-a.score;for(let i=0;i<a.levels.length;i++){if(a.levels[i]!==b.levels[i])return b.levels[i]-a.levels[i]}return 0};contenders.sort(compare);g.phase="gameover";g.winner=contenders.length>1&&compare(contenders[0],contenders[1])===0?null:contenders[0].i;g.log.push(g.winner===null?"Game ends in a shared victory.":`${g.players[g.winner].name} wins with ${g.players[g.winner].score} points.`);return g}g.dicePool=["white","white","green","blue","yellow","red"];g.firstPlayer=(g.firstPlayer+1)%g.players.length;g.activePlayer=g.firstPlayer;g.round++;g.phase="roll";g.rolled=[];g.players.forEach(p=>{for(const a of p.completedActions||[])p.charge[a]=0;p.completedActions=[]});g.log.push(`Round ${g.round} begins. First player rotates.`);return g}
 export function cityAt(g,row,col,moon=g.moon){for(let i=0;i<g.players.length;i++){const c=g.players[i].cities.find(x=>(x.moon||g.moon)===moon&&x.row===row&&x.col===col);if(c)return{player:i,city:c}}return null}
 function getCity(g,pi,at){const c=g.players[pi]?.cities.find(x=>(x.moon||g.moon)===g.moon&&x.row===at.row&&x.col===at.col);if(!c)throw Error("Choose one of your own cities.");return c}
