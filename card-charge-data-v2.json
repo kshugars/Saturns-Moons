@@ -107,7 +107,9 @@
         "Labor": 2,
         "Money": 1,
         "Engineering": 1,
-        "Industry": 1
+        "Industry": 1,
+        "Population": 1,
+        "Ideas": 1
       }
     },
     {
@@ -176,7 +178,9 @@
         "Labor": 1,
         "Leadership": 2,
         "Industry": 1,
-        "Engineering": 1
+        "Engineering": 1,
+        "Population": 1,
+        "Ideas": 1
       }
     },
     {
@@ -209,7 +213,9 @@
         "Ideas": 2,
         "Money": 1,
         "Engineering": 1,
-        "Science": 1
+        "Science": 1,
+        "Labor": 1,
+        "Leadership": 1
       }
     },
     {
