@@ -41,7 +41,7 @@ export function chargeAI(g,playerIndex=1){
  for(const roll of rolls){
   const used=Object.values(p.charge).filter(n=>n>0).length+p.hand.filter(card=>cardChargeTotal(card)>0).length;
   const effective=chargeSymbols(p,roll.symbol),candidates=[];
-  if(data)for(let hi=0;hi<p.hand.length;hi++){const card=p.hand[hi],def=cardChargeDefinition(data,card.name),step=cardChargeTotal(card),threshold=cardChargeThreshold(def);if(!def||step>=threshold||(!step&&used>=10))continue;if(cardChargeOptions(p,roll,def).length)candidates.push({type:"card",index:hi,score:aiCardPriority(card)+step/threshold*4)}
+  if(data)for(let hi=0;hi<p.hand.length;hi++){const card=p.hand[hi],def=cardChargeDefinition(data,card.name),step=cardChargeTotal(card),threshold=cardChargeThreshold(def);if(!def||step>=threshold||(!step&&used>=10))continue;if(cardChargeOptions(p,roll,def).length)candidates.push({type:"card",index:hi,score:aiCardPriority(card)+step/threshold*4})}
   for(const[name,def]of Object.entries(ACTIONS)){const have=p.charge[name]||0;if(have>=def.charge||(!have&&used>=10)||!aiActionAvailable(g,playerIndex,name)||!effective.some(s=>def.symbols.includes(s)))continue;const base=({Grow:8,Produce:7,Build:6,Transport:5,Manufacture:5,Research:3}[name]||1);candidates.push({type:"action",index:name,score:base+have/def.charge*5})}
   candidates.sort((a,b)=>b.score-a.score);
   const target=candidates[0];if(!target)continue;
