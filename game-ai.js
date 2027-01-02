@@ -84,7 +84,8 @@ export function aiActionPriority(g,pi,name,routeFinders=new Map()){
     if(!recipe.input.every(k=>(goods[k]||0)>0))continue;
     const stock=goods[recipe.output]||0;
     let value=stock===0?recipe.base:stock===1?recipe.base*0.65:stock===2?recipe.base*0.3:stock===3?1:0;
-    if(upgradeReady&&recipe.input.some(k=>(goods[k]||0)===1))value*=0.35;
+    const nearUpgrade=city.level<6&&city.level!==2&&city.level!==4&&distinct>=Math.max(0,city.level-1);
+    if((upgradeReady||nearUpgrade)&&recipe.input.some(k=>(goods[k]||0)<=1))value=0;
     else if(city.level<6&&stock===0&&distinct<city.level+1)value+=2;
     best=Math.max(best,value);
    }
