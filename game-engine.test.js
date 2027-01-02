@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {growthPriority,orderAIActions,orderAICardEffects} from "./game-ai.js";
 import {resolveAICard,resolveAICardQueue,resolveAIBasicActions,resolveAIHandLimit} from "./game-ai-resolver.js";
-import {ACTIONS,DICE,cardChargeTotal,cardChargeOptions,cardChargeDefinition,productionAt,cityAt,produce,manufacture,grow,nextRound,buildSegment,transport,findLinkPath,finishCharging,initializeDecks,research,assignCardSymbol,assignSymbol,discardCard,downgradeCity,destroySegment,raidGoods,exchangeUpgrade,adjustCharge,chargeSymbols,awardRedCardPoints,manufactureCardEffect,produceCardEffect,transportViaRiver,transportDirect,produceMoonFeature,manufactureRepeated,createGame,transportAcrossMoons,manufactureOnMoon,placementPlayer,placeCity} from "./game-engine.js";
+import {ACTIONS,DICE,cardChargeTotal,cardChargeOptions,cardChargeDefinition,productionAt,cityAt,produce,manufacture,grow,nextRound,buildSegment,transport,findLinkPath,finishCharging,initializeDecks,research,assignCardSymbol,assignSymbol,discardCard,acquireUpgrade,downgradeCity,destroySegment,raidGoods,exchangeUpgrade,adjustCharge,chargeSymbols,awardRedCardPoints,manufactureCardEffect,produceCardEffect,transportViaRiver,transportDirect,produceMoonFeature,manufactureRepeated,createGame,transportAcrossMoons,manufactureOnMoon,placementPlayer,placeCity} from "./game-engine.js";
 
 const board={rows:2,columns:3,terrain:[["plains","crater","geyser"],["highlands","basin","ice_fields"]],barriers:{horizontal_edges:[{between:["r1c2","r1c3"],type:"river"}],vertical_edges:[{between:["r1c1","r2c1"],type:"mountain"}]},special_spaces:[]};
 const game=(moon="Titan",b=board)=>({moon,board:b,players:[{name:"Player",score:0,cities:[],upgrades:[],hand:[]}],log:[]});
@@ -865,4 +865,22 @@ test("basic actions use the weighted values from v2 action definitions",()=>{
  const p={name:"P",upgrades:[],charge:Object.fromEntries(Object.keys(ACTIONS).map(k=>[k,0])),hand:[]};
  const g={phase:"charge",players:[p],rolled:[{die:"white",symbol:"Labor"}],cardChargeData:{actions:{Produce:{charge:6,symbols:{Population:1,Labor:2}}}},log:[]};
  assignSymbol(g,0,0,"Produce");assert.equal(p.charge.Produce,2);
+});
+
+test("an upgrade can only be owned by one player at a time",()=>{
+ const g={players:[{name:"A",upgrades:[]},{name:"B",upgrades:[]}],log:[]};
+ assert.deepEqual(acquireUpgrade(g,0,"Military Patrols"),{acquired:true,alreadyOwned:false});
+ assert.deepEqual(acquireUpgrade(g,1,"Military Patrols"),{acquired:false,ownerIndex:0});
+ assert.deepEqual(g.players.map(p=>p.upgrades),[["Military Patrols"],[]]);
+});
+test("an upgrade card stays in hand after activation and only returns when replaced",()=>{
+ const card={name:"Research Institute",color:"White",effects:[["Upgrade","Permanent upgrade"]],chargeSteps:[{symbol:"Ideas",amount:1}],faceUp:true};
+ const p={name:"AI",upgrades:[],hand:[card]};
+ const g={players:[p],decks:{White:[]},log:[]};
+ const result=resolveAICard(g,0,0,{cardChargeData:{},researchDraws:()=>[],cardActionCount:()=>1,withMoon:(_moon,fn)=>fn(),aiBuildAction:()=>false});
+ assert.equal(result,true);
+ assert.deepEqual(p.upgrades,["Research Institute"]);
+ assert.equal(p.hand[0],card);
+ assert.equal(g.decks.White.length,0);
+ assert.equal(card.chargeSteps.length,0);
 });
