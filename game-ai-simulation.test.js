@@ -31,7 +31,7 @@ test("deterministic AI action resolver runs ordered engine actions for both play
   const g=makeSimulation();finishCharging(g);
   for(const pi of [0,1])resolveDeterministicAITurn(g,pi);
   for(const p of g.players){
-    assert.deepEqual(p.resolvedActions,["Produce","Manufacture","Grow"]);
+    assert.deepEqual(p.resolvedActions,["Produce","Grow","Manufacture"]);
     assert.equal(p.cities[0].level,2);
     assert.ok(p.cities[0].goods.food>=0);
   }
