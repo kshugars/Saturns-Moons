@@ -75,7 +75,7 @@ function aiCardPriority(card,g,pi){
   if(type==="Transport")return transportValue;
   if(type==="Build")return buildValue;
   if(type==="Research")return Object.values(g.decks||{}).some(deck=>deck?.length)?7:0;
-  if(type==="Upgrade")return 8;
+  if(type==="Upgrade")return aiUpgradeRetentionValue(card.name,g,pi);
   if(type==="Special")return (card.name==="River Survey Drone"||card.name==="Geological Survey Rover")?aiCardPrioritySpecial(card,g,pi):6;
   return 0;
  };
