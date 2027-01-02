@@ -125,4 +125,4 @@ export function chargeAI(g,playerIndex=1){
 export function growthPriority(level){const points=[0,1,2,3,5,8,13];return points[level+1]||0}
 export function orderAIActions(actions){const priority={Produce:0,Manufacture:1,Transport:2,Research:3,Build:4,Grow:5};return [...actions].sort((a,b)=>(priority[a]??6)-(priority[b]??6))}
 
-export function orderAICardEffects(effects){const priority={Produce:0,Manufacture:1,Transport:2,Growth:3,Build:4,Research:5,Upgrade:6,Special:7};return effects.map((effect,index)=>({effect,index})).sort((a,b)=>(priority[a.effect[0]]??8)-(priority[b.effect[0]]??8)||a.index-b.index).map(x=>x.effect)}
+export function orderAICardEffects(effects){const priority={Build:0,Produce:1,Transport:2,Manufacture:3,Growth:4,Grow:4,Special:5,Research:6,Upgrade:7};return effects.map((effect,index)=>({effect,index})).sort((a,b)=>(priority[a.effect[0]]??8)-(priority[b.effect[0]]??8)||a.index-b.index).map(x=>x.effect)}
