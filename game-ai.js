@@ -6,10 +6,11 @@ export function choosePlacement(g,board){
  let best=null;
  for(let r=0;r<board.rows;r++)for(let c=0;c<board.columns;c++){
   const placed=g.players.flatMap(p=>p.cities.filter(x=>(x.moon||g.moon)===g.moon));if(placed.length>=4||placed.some(x=>x.row===r+1&&x.col===c+1)||placed.some(x=>Math.abs(x.row-(r+1))+Math.abs(x.col-(c+1))===1))continue;
-  const terrain=board.terrain[r][c];let score=terrain==="plains"||terrain==="ice_fields"||terrain==="highlands"||terrain==="basin"?4:terrain==="crater"||terrain==="geyser"?2:0;
+  const terrain=board.terrain[r][c];let score=terrain==="plains"||terrain==="ice_fields"||terrain==="highlands"||terrain==="basin"?4:terrain==="crater"?3.5:terrain==="geyser"?2.5:0;
   for(const e of [...(board.barriers.horizontal_edges||[]),...(board.barriers.vertical_edges||[])])if(e.between.some(s=>s===`r${r+1}c${c+1}`))score+=({river:1,mountain:1,methane_river:1,ice_ridge:1}[e.type]||0);
-  const output=productionAt(board,r+1,c+1),types=Object.entries(output).filter(([,n])=>n>0).map(([k])=>k),newTypes=types.filter(k=>!existingTypes.has(k)).length;
-  score+=types.length*2+newTypes*3;
+  let output={},outputScore=-Infinity;for(const craterChoice of ["highlands","basin"])for(const geyserChoice of ["plains","ice_fields"]){try{const candidate=productionAt(board,r+1,c+1,craterChoice,geyserChoice);const value=Object.entries(candidate).reduce((n,[k,v])=>n+v*(existingTypes.has(k)?1.5:4),0);if(value>outputScore){outputScore=value;output=candidate}}catch{}}
+  const types=Object.entries(output).filter(([,n])=>n>0).map(([k])=>k),newTypes=types.filter(k=>!existingTypes.has(k)).length;
+  score+=types.length*2+newTypes*3+outputScore*0.45;
   if(existing.length&&newTypes===0)score-=1.5;
   score+=Math.random()*.4;if(!best||score>best.score)best={row:r+1,col:c+1,score};
  }
@@ -21,7 +22,7 @@ function aiActionAvailable(g,pi,name){
  if(name==="Grow"){const canUpgrade=cities.some(city=>{if(city.level>=6)return false;const distinct=Object.values(city.goods||{}).filter(n=>n>0).length;if(distinct<city.level+1)return false;if(city.level===2&&cities.filter(x=>x.level===3||x.level===4).length>=2)return false;if(city.level===4&&cities.filter(x=>x.level===5||x.level===6).length>=2)return false;return true});const lowCities=cities.filter(city=>[1,2].includes(city.level)).length;if(lowCities>=3)return canUpgrade;return canUpgrade||(g.moons||[g.moon]).some(moon=>{const board=g.boards?.[moon]||g.board;if(!board?.terrain)return false;for(let row=1;row<=board.rows;row++)for(let col=1;col<=board.columns;col++)if(!cityAt(g,row,col,moon))return true;return false})}
  if(name==="Manufacture")return cities.some(city=>{const missing=recipe=>recipe.reduce((n,k)=>n+Math.max(0,1-(city.goods?.[k]||0)),0),optimizer=(p.upgrades||[]).includes("Manufacturing Optimizer")&&p.upgradeUseState?.ManufacturingOptimizer!==g.round;return missing(["metal","hydrocarbons"])===0||missing(["industrial","hydrocarbons"])===0||optimizer&&(missing(["metal","hydrocarbons"])<=1||missing(["industrial","hydrocarbons"])<=1)});
  if(name==="Build")return cities.some(source=>g.players.some(op=>(op.cities||[]).some(dest=>dest!==source&&(dest.moon||g.moon)===(source.moon||g.moon))));
- if(name==="Transport")return g.players.some(op=>(op.cities||[]).some(source=>Object.values(source.goods||{}).some(n=>n>0)&&g.players.some(destOwner=>(destOwner.cities||[]).some(dest=>dest!==source&&(dest.moon||g.moon)===(source.moon||g.moon)&&(()=>{try{return !!findTransportRoute(g,{row:source.row,col:source.col},{row:dest.row,col:dest.col},(p.upgrades||[]).includes("High-Speed Cargo Vehicle")?2:1,source.moon||g.moon)}catch{return false}})()))));
+ if(name==="Transport"){const useful=(resource,dest)=>{const stock=dest.goods?.[resource]||0,distinct=Object.values(dest.goods||{}).filter(n=>n>0).length,upgradeNeed=dest.level<6&&distinct<dest.level+1&&stock===0;return upgradeNeed?6:stock===0?4:stock===1?2:stock===2?0.5:-2};return g.players.some((owner,oi)=>(owner.cities||[]).some(source=>Object.entries(source.goods||{}).some(([resource,n])=>n>0&&g.players.some((destOwner,di)=>(destOwner.cities||[]).some(dest=>dest!==source&&(dest.moon||g.moon)===(source.moon||g.moon)&&di===playerIndex&&useful(resource,dest)>0&&(()=>{try{return !!findTransportRoute(g,{row:source.row,col:source.col},{row:dest.row,col:dest.col},(p.upgrades||[]).includes("High-Speed Cargo Vehicle")?2:1,source.moon||g.moon)}catch{return false}})())))));}
  if(name==="Research")return Object.values(g.decks||{}).some(deck=>deck?.length);
  return false;
 }
@@ -35,7 +36,7 @@ function aiCardPriority(card,g,pi){
  const productionValue=Math.max(0,...cities.map(c=>{const b=g.boards?.[c.moon||g.moon]||g.board;try{return Object.entries(productionAt(b,c.row,c.col)).reduce((n,[k,v])=>n+v*(Math.max(0,4-(c.goods?.[k]||0))),0)}catch{return 0}}));
  const manufactureValue=cities.reduce((best,c)=>Math.max(best,((c.goods?.metal||0)>0&&(c.goods?.hydrocarbons||0)>0?8:0)+((c.goods?.industrial||0)>0&&(c.goods?.hydrocarbons||0)>0?13:0)),0);
  const growthValue=readyUpgrade?18:canFound?13:1;
- const transportValue=aiActionAvailable(g,pi,"Transport")?13:1;
+ const transportValue=aiActionAvailable(g,pi,"Transport")?11:0;
  const buildValue=aiActionAvailable(g,pi,"Build")?11:1;
  const typeValue=(type,description="")=>{
   const d=String(description).toLowerCase();
