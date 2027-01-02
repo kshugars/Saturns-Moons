@@ -159,6 +159,36 @@ test("discarded cards return to the bottom of their matching deck",()=>{
  assert.equal(g.decks.Green[1].name,"Test card");
 });
 
+test("owned upgrade cards stay in hand and cannot be charged again",()=>{
+ const data={codes:{P:"Population"},cards:[["Research Institute",1,"P",["P"]]]};
+ const p={name:"P",upgrades:["Research Institute"],charge:Object.fromEntries(Object.keys(ACTIONS).map(k=>[k,0])),hand:[{name:"Research Institute",chargeSteps:[{symbol:"Population",amount:1}],faceUp:true}]};
+ const g={phase:"charge",rolled:[{die:"white",symbol:"Population"}],players:[p],cardChargeData:data,log:[]};
+ assert.throws(()=>assignCardSymbol(g,0,0,0,data),/Permanent upgrade cards cannot be charged/);
+ finishCharging(g);
+ assert.deepEqual(p.completedCards,[]);
+ assert.equal(p.hand.length,1);
+});
+test("AI hand limit protects owned upgrade cards without reducing the normal hand below four",()=>{
+ const p={name:"AI",upgrades:["Research Institute"],hand:[
+  {name:"Research Institute",chargeSteps:[]},
+  ...["A","B","C","D","E"].map(name=>({name,chargeSteps:[]}))
+ ]};
+ const g={players:[p],decks:{},log:[]};
+ resolveAIHandLimit(g,0,{});
+ assert.equal(p.hand.length,5);
+ assert.ok(p.hand.some(card=>card.name==="Research Institute"));
+ assert.equal(p.hand.filter(card=>card.name!=="Research Institute").length,4);
+});
+test("AI keeps an acquired upgrade card in hand as a permanent upgrade",()=>{
+ const card={name:"Research Institute",color:"White",effects:[["Upgrade","Permanent upgrade"]],chargeSteps:[{symbol:"Ideas",amount:1}],faceUp:true};
+ const p={name:"AI",upgrades:[],hand:[card],completedCards:[0]};
+ const g={players:[p],decks:{White:[]},log:[]};
+ resolveAICard(g,0,0,{cardChargeData:{},researchDraws:()=>[],cardActionCount:()=>1,withMoon:(_moon,fn)=>fn(),aiBuildAction:()=>false});
+ assert.deepEqual(p.upgrades,["Research Institute"]);
+ assert.equal(p.hand.length,1);
+ assert.equal(p.hand[0],card);
+ assert.equal(card.chargeSteps.length,0);
+});
 test("special effects downgrade cities, destroy segments, raid goods, and exchange upgrades",()=>{
  const g={players:[{name:"A",score:0,cities:[],upgrades:["Research Institute"]},{name:"B",score:0,cities:[],upgrades:["Gripper Tbm"]}],links:[],log:[]};
  const low=city(g,1,1,1),target={row:2,col:2,level:3,goods:{food:5,water:2}};g.players[1].cities.push(target);
