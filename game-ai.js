@@ -185,7 +185,7 @@ export function aiUpgradeRetentionValue(name,g,pi){
   "Fertilizer Spreader":production("food")?9:1,"Water Booster Pump":production("water")?9:1,"Metal Smelter":production("metal")?9:1,"Deep Drilling Rig":production("hydrocarbons")?9:1,
   "Ecology Laboratory":7,"Androids":8,"Cargo Inspection Scanner":g.players.some((op,i)=>i!==pi&&(op.cities||[]).some(c=>(c.goods?.hightech||0)>0))?7:2,
   "Factory Automation System":cities.some(c=>(c.goods?.metal||0)>0&&(c.goods?.hydrocarbons||0)>0||(c.goods?.industrial||0)>0&&(c.goods?.hydrocarbons||0)>0)?9:4,
-  "Robotic Labor Crew":7,"Engineering Lab":7,"Gripper Tunnel Boring Machine":edges.some(edge=>edge.type==="mountain")?7:2,
+  "Laboratory Technicians":7,"Engineering Lab":7,"Gripper Tunnel Boring Machine":edges.some(edge=>edge.type==="mountain")?7:2,
   "Bridge Building Drones":edges.some(edge=>["river","methane_river"].includes(edge.type))?7:2,
   "High-Speed Cargo Vehicle":(g.links||[]).some(link=>link.owner===pi)?9:3,
   "Construction Drone":8,"Bridge-Laying Vehicle":edges.some(edge=>["river","methane_river"].includes(edge.type))?7:2,
