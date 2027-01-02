@@ -214,6 +214,10 @@ export function exchangeUpgrade(g,playerIndex,opponentIndex,ownUpgrade,theirUpgr
  const a=p.upgrades||[],b=op.upgrades||[],ai=a.indexOf(ownUpgrade),bi=b.indexOf(theirUpgrade);
  if(ai<0||bi<0)throw Error("Both players must hold the selected upgrades.");
  [a[ai],b[bi]]=[b[bi],a[ai]];
+ const ownCardIndex=p.hand?.findIndex(card=>card.name===ownUpgrade)??-1,theirCardIndex=op.hand?.findIndex(card=>card.name===theirUpgrade)??-1;
+ const ownCard=ownCardIndex>=0?p.hand.splice(ownCardIndex,1)[0]:null,theirCard=theirCardIndex>=0?op.hand.splice(theirCardIndex,1)[0]:null;
+ if(theirCard){theirCard.charge=0;theirCard.chargeSteps=[];theirCard.faceUp=false;theirCard.activated=true;p.hand.push(theirCard)}
+ if(ownCard){ownCard.charge=0;ownCard.chargeSteps=[];ownCard.faceUp=false;ownCard.activated=true;op.hand.push(ownCard)}
  g.log.push(`${p.name} exchanges ${ownUpgrade} with ${op.name}'s ${theirUpgrade}.`);
  return true;
 }
