@@ -228,18 +228,17 @@ function runFullAIOnlyGame(playerCount,moons,roundLimit=5){
   return game;
 }
 
-test("basic Grow founds a productive third city when that is more valuable than an upgrade",()=>{
+test("basic Grow upgrades a ready city instead of expanding before using available goods",()=>{
  const b={rows:2,columns:3,terrain:[["plains","highlands","basin"],["ice_fields","wasteland","plains"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
  const g={moon:"Titan",moons:["Titan"],board:b,boards:{Titan:b},round:2,links:[],log:[],players:[{cities:[
   {moon:"Titan",row:1,col:1,level:1,goods:{food:1,water:1}},
   {moon:"Titan",row:2,col:1,level:1,goods:{food:1,water:1}}
  ],score:2,upgrades:[]}]};
  const decision=chooseAIGrowthDecision(g,0);
- assert.equal(decision.kind,"found");
+ assert.equal(decision.kind,"upgrade");
  resolveAIBasicActions(g,0,["Grow"],{withMoon:(moon,fn)=>fn(),aiBuildAction:()=>false,completeAction:()=>{}});
- assert.equal(g.players[0].cities.length,3);
- assert.equal(g.players[0].cities.filter(c=>c.level===1).length,3);
- assert.ok(g.log.some(x=>x.includes("builds a new level-1 city")));
+ assert.equal(g.players[0].cities.length,2);
+ assert.equal(g.players[0].cities.filter(c=>c.level===2).length,1);
 });
 test("basic Grow upgrades to release a low-level city token when all three are occupied",()=>{
  const b={rows:1,columns:4,terrain:[["plains","highlands","basin","ice_fields"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
