@@ -270,13 +270,16 @@ function syncGoodLots(g){
 
 export function transportAcrossMoons(g,pi,fromMoon,from,toMoon,to,resource,options={}){if(fromMoon===toMoon)throw Error("Cargo Rocket must move goods between different moons.");if(!(g.moons||[g.moon]).includes(fromMoon)||!(g.moons||[g.moon]).includes(toMoon))throw Error("Choose moons included in this game.");const start=cityAt(g,from.row,from.col,fromMoon),end=cityAt(g,to.row,to.col,toMoon);if(!start||!end)throw Error("Transport endpoints must both contain cities.");if(!RESOURCES.includes(resource))throw Error("Choose a valid good.");syncGoodLots(g);const resolutionKey=options.resolutionKey??`basic-${g.round||0}-${pi}`;if(g.transportResolutionKey!==resolutionKey){g.transportResolutionKey=resolutionKey;g.goodLots.forEach(x=>x.visited=[])}const target=`${toMoon}:${nodeKey(to)}`,lot=g.goodLots.find(x=>x.player===start.player&&(x.moon||g.moon)===fromMoon&&x.row===from.row&&x.col===from.col&&x.resource===resource&&(!options.goodId||x.id===options.goodId)&&!x.visited.includes(target));if(!lot)throw Error("No eligible good of that type is available at the starting city.");const originWasPresent=lot.visited.length===0;start.city.goods[resource]--;end.city.goods[resource]=(end.city.goods[resource]||0)+1;lot.player=end.player;lot.moon=toMoon;lot.row=to.row;lot.col=to.col;lot.visited.push(`${fromMoon}:${nodeKey(from)}`,target);if(originWasPresent)g.players[start.player].score++;g.log.push(`${g.players[pi].name} transports 1 ${resource} from ${fromMoon} to ${toMoon} by Cargo Rocket.`);return{resource,path:[],fromMoon,toMoon,startCityOwner:start.player,goodId:lot.id}}
 export function manufactureOnMoon(g,pi,moon,options={}){if(!(g.moons||[g.moon]).includes(moon))throw Error("Choose a moon included in this game.");const previous=g.moon;g.moon=moon;g.board=g.boards?.[moon]||g.board;const results=[];try{for(const city of g.players[pi].cities.filter(c=>(c.moon||previous)===moon)){results.push(...manufactureRepeated(g,pi,{row:city.row,col:city.col},options).map(result=>({...result,city:{row:city.row,col:city.col}})))}}finally{g.moon=previous;g.board=g.boards?.[previous]||g.board}return results}
-export function findTransportRoute(g,from,to,maxLinks,moon=g.moon){
+export function createTransportRouteFinder(g,moon=g.moon){
  const cities=g.players.flatMap(p=>p.cities).filter(c=>(c.moon||moon)===moon),key=pt=>nodeKey(pt),adj=new Map();
  for(const a of cities)for(const b of cities){if(key(a)===key(b))continue;try{const path=findLinkPath(g,null,a,b,moon),ak=key(a);if(!adj.has(ak))adj.set(ak,[]);adj.get(ak).push({to:b,path})}catch{}}
- const queue=[{at:from,paths:[],visited:new Set([key(from)])}];
- while(queue.length){const cur=queue.shift();if(key(cur.at)===key(to))return cur.paths.flat();if(cur.paths.length>=maxLinks)continue;for(const edge of adj.get(key(cur.at))||[]){const k=key(edge.to);if(cur.visited.has(k))continue;const visited=new Set(cur.visited);visited.add(k);queue.push({at:edge.to,paths:[...cur.paths,edge.path],visited})}}
- throw Error("There is no complete link route within your transport range.");
+ return(from,to,maxLinks)=>{
+  const queue=[{at:from,paths:[],visited:new Set([key(from)])}];let head=0;
+  while(head<queue.length){const cur=queue[head++];if(key(cur.at)===key(to))return cur.paths.flat();if(cur.paths.length>=maxLinks)continue;for(const edge of adj.get(key(cur.at))||[]){const k=key(edge.to);if(cur.visited.has(k))continue;const visited=new Set(cur.visited);visited.add(k);queue.push({at:edge.to,paths:[...cur.paths,edge.path],visited})}}
+  throw Error("There is no complete link route within your transport range.");
+ };
 }
+export function findTransportRoute(g,from,to,maxLinks,moon=g.moon){return createTransportRouteFinder(g,moon)(from,to,maxLinks)}
 export function transport(g,pi,from,to,resource,options={}){
  const moon=options.moon||g.moon,start=cityAt(g,from.row,from.col,moon),end=cityAt(g,to.row,to.col,moon);
  if(!start||!end)throw Error("Transport endpoints must both contain cities on the same moon.");
