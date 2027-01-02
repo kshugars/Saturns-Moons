@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "description": "Simplified charge rules: every card has 1–4 distinct symbols and at least one symbol from its own color die. Cards with 3 or 4 symbols may have at most one off-color symbol, worth exactly +1 charge. Each own-color symbol is worth 1–3 charge. Symbols are selected to fit the card's theme.",
+  "description": "Each card has 1–4 distinct charge symbols, at least one from its own color die, and at least one symbol worth +1 charge. Cards with 3 or 4 symbols may have at most one off-color symbol, worth exactly +1. Cards with 2 symbols may also have one off-color symbol, but it must be from the white die and is worth exactly +1. Own-color symbols are worth 1–3 charge; symbol combinations are varied to fit each card's theme.",
   "symbolCodes": {
     "P": "Population",
     "I": "Ideas",
@@ -111,7 +111,7 @@
       "color": "White",
       "charge": 3,
       "symbols": {
-        "Money": 2,
+        "Money": 1,
         "Leadership": 2
       }
     },
@@ -120,7 +120,7 @@
       "color": "White",
       "charge": 3,
       "symbols": {
-        "Population": 2,
+        "Population": 1,
         "Leadership": 2
       }
     },
@@ -178,7 +178,7 @@
       "color": "White",
       "charge": 4,
       "symbols": {
-        "Ideas": 2,
+        "Ideas": 1,
         "Labor": 2
       }
     },
@@ -392,7 +392,7 @@
       "color": "Green",
       "charge": 4,
       "symbols": {
-        "Nature": 2,
+        "Nature": 1,
         "Labor": 2
       }
     },
@@ -401,7 +401,7 @@
       "color": "Green",
       "charge": 4,
       "symbols": {
-        "Nature": 2,
+        "Nature": 1,
         "Labor": 2
       }
     },
@@ -420,7 +420,7 @@
       "color": "Green",
       "charge": 4,
       "symbols": {
-        "Nature": 2,
+        "Nature": 1,
         "Labor": 2
       }
     },
@@ -479,7 +479,7 @@
       "color": "Blue",
       "charge": 2,
       "symbols": {
-        "Science": 2
+        "Science": 1
       }
     },
     {
@@ -487,7 +487,7 @@
       "color": "Blue",
       "charge": 4,
       "symbols": {
-        "Science": 2,
+        "Science": 1,
         "Engineering": 2
       }
     },
@@ -526,7 +526,7 @@
       "color": "Blue",
       "charge": 3,
       "symbols": {
-        "Science": 2,
+        "Science": 1,
         "Ideas": 2
       }
     },
@@ -544,7 +544,7 @@
       "color": "Blue",
       "charge": 4,
       "symbols": {
-        "Money": 2,
+        "Money": 1,
         "Science": 2,
         "Engineering": 2
       }
@@ -594,7 +594,7 @@
       "color": "Blue",
       "charge": 3,
       "symbols": {
-        "Engineering": 2,
+        "Engineering": 1,
         "Ideas": 2
       }
     },
@@ -603,7 +603,7 @@
       "color": "Blue",
       "charge": 4,
       "symbols": {
-        "Science": 2,
+        "Science": 1,
         "Ideas": 2
       }
     },
@@ -612,7 +612,7 @@
       "color": "Blue",
       "charge": 2,
       "symbols": {
-        "Science": 2
+        "Science": 1
       }
     },
     {
@@ -839,7 +839,7 @@
       "color": "Yellow",
       "charge": 3,
       "symbols": {
-        "Industry": 2,
+        "Industry": 1,
         "Money": 2
       }
     },
@@ -848,7 +848,7 @@
       "color": "Red",
       "charge": 4,
       "symbols": {
-        "Command": 2,
+        "Command": 1,
         "Leadership": 2
       }
     },
@@ -857,7 +857,7 @@
       "color": "Red",
       "charge": 4,
       "symbols": {
-        "Equipment": 2,
+        "Equipment": 1,
         "Weapons": 2
       }
     },
@@ -875,7 +875,7 @@
       "color": "Red",
       "charge": 4,
       "symbols": {
-        "Command": 2,
+        "Command": 1,
         "Leadership": 2
       }
     },
@@ -884,7 +884,7 @@
       "color": "Red",
       "charge": 4,
       "symbols": {
-        "Command": 3,
+        "Command": 1,
         "Weapons": 2
       }
     },
@@ -902,7 +902,7 @@
       "color": "Red",
       "charge": 3,
       "symbols": {
-        "Equipment": 2,
+        "Equipment": 1,
         "Population": 2
       }
     },
@@ -911,7 +911,7 @@
       "color": "Red",
       "charge": 3,
       "symbols": {
-        "Weapons": 3,
+        "Weapons": 1,
         "Command": 2
       }
     },
@@ -938,7 +938,7 @@
       "color": "Red",
       "charge": 2,
       "symbols": {
-        "Weapons": 2
+        "Weapons": 1
       }
     },
     {
@@ -946,7 +946,7 @@
       "color": "Red",
       "charge": 2,
       "symbols": {
-        "Equipment": 2
+        "Equipment": 1
       }
     },
     {
@@ -954,7 +954,7 @@
       "color": "Red",
       "charge": 3,
       "symbols": {
-        "Weapons": 2,
+        "Weapons": 1,
         "Command": 2
       }
     },
@@ -963,7 +963,7 @@
       "color": "Red",
       "charge": 4,
       "symbols": {
-        "Command": 2,
+        "Command": 1,
         "Equipment": 2
       }
     },
@@ -982,7 +982,7 @@
       "color": "Red",
       "charge": 3,
       "symbols": {
-        "Command": 2,
+        "Command": 1,
         "Population": 2
       }
     },
@@ -991,7 +991,7 @@
       "color": "Red",
       "charge": 2,
       "symbols": {
-        "Equipment": 2
+        "Equipment": 1
       }
     },
     {
@@ -999,7 +999,7 @@
       "color": "Red",
       "charge": 3,
       "symbols": {
-        "Command": 2,
+        "Command": 1,
         "Population": 2
       }
     },
@@ -1017,7 +1017,7 @@
       "color": "Red",
       "charge": 3,
       "symbols": {
-        "Command": 2,
+        "Command": 1,
         "Leadership": 2
       }
     }
