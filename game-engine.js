@@ -31,7 +31,7 @@ export function research(g,pi,color,options={}){
  // A unique upgrade may never be drawn while its card is held or its benefit is active.
  for(let i=deck.length-1;i>=0;i--){const name=deck[i]?.name;if(name&&deck[i]?.effects?.some(([type])=>type==="Upgrade")&&g.players.some(owner=>(owner.upgrades||[]).includes(name)||(owner.hand||[]).some(held=>held.name===name))){g.log.push(`Removed stale duplicate ${name} from the ${color} deck; its unique card is already held or active.`);deck.splice(i,1)}}
  const card=deck.pop();
- if(!card)throw Error(`The ${color} deck has no available card to draw.`);
+ if(!card)throw Error(`The ${color} deck is empty; no available card can be drawn.`);
  if(options.useEngineeringLab){p.upgradeUseState=p.upgradeUseState||{};p.upgradeUseState.EngineeringLab=g.round;g.log.push(`${p.name} uses Engineering Lab to choose a Research deck.`)}
  const drawn={...card,charge:0,chargeSteps:[],faceUp:false,activated:false};
  p.hand.push(drawn);
