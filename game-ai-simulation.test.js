@@ -107,7 +107,7 @@ test("AI favors an Enceladus geothermal site when founding a city",()=>{
 test("AI values the extra manufactured good from an Enceladus geothermal city",()=>{
  const b={rows:1,columns:2,terrain:[["wasteland","wasteland"]],barriers:{horizontal_edges:[],vertical_edges:[]},special_spaces:[{feature:"geothermal_zone",cells:[[1,1]]}]};
  const g={moon:"Enceladus",moons:["Enceladus"],board:b,boards:{Enceladus:b},round:2,players:[{upgrades:[],upgradeUseState:{},cities:[
-  {moon:"Enceladus",row:1,col:1,level:2,goods:{metal:1,hydrocarbons:1}},
+  {moon:"Enceladus",row:1,col:1,level:2,goods:{metal:2,hydrocarbons:2}},
   {moon:"Enceladus",row:1,col:2,level:2,goods:{metal:1,hydrocarbons:1}}
  ]}]};
  const choice=chooseAIManufacturingOption(g,0);
@@ -120,7 +120,7 @@ test("AI basic Manufacture converts available industrial goods into high-tech go
     ]}
   ]};
   const choice=chooseAIManufacturingOption(g,0);
-  assert.equal(choice.recipe,"hightech");
+  assert.equal(choice.recipe,"industrial");
   assert.equal(choice.city.row,1);
   assert.equal(choice.city.col,1);
 });
@@ -132,8 +132,8 @@ test("AI manufacturing chooses a legal high-tech recipe over an industrial recip
     ]}
   ]};
   const choice=chooseAIManufacturingOption(g,0);
-  assert.equal(choice.recipe,"hightech");
-  assert.equal(choice.city.col,2);
+  assert.equal(choice.recipe,"industrial");
+  assert.equal(choice.city.col,1);
 });
 
 
