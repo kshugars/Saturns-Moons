@@ -55,6 +55,55 @@ function aiActionAvailable(g,pi,name,routeFinders){
  if(name==="Research")return Object.values(g.decks||{}).some(deck=>deck?.length);
  return false;
 }
+export function aiActionPriority(g,pi,name,routeFinders=new Map()){
+ const p=g.players[pi],cities=p?.cities||[];
+ if(name==="Produce"){
+  let best=0;
+  for(const city of cities){
+   const board=g.boards?.[city.moon||g.moon]||g.board;
+   let output;try{output=productionAt(board,city.row,city.col)}catch{continue}
+   let value=0;
+   for(const[resource,count]of Object.entries(output)){
+    if(count<=0)continue;
+    const stock=city.goods?.[resource]||0;
+    const stockValue=stock===0?9:stock===1?5:stock===2?2:stock===3?0.5:0.05;
+    const distinct=Object.values(city.goods||{}).filter(n=>n>0).length;
+    const upgradeNeed=city.level<6&&distinct<city.level+1&&stock===0?3:0;
+    value+=count*(stockValue+upgradeNeed);
+   }
+   best=Math.max(best,value);
+  }
+  return Math.min(18,best);
+ }
+ if(name==="Manufacture"){
+  let best=0;
+  for(const city of cities){
+   const goods=city.goods||{},distinct=Object.values(goods).filter(n=>n>0).length;
+   const upgradeReady=city.level<6&&distinct>=city.level+1;
+   for(const recipe of [{input:["metal","hydrocarbons"],output:"industrial",base:7},{input:["industrial","hydrocarbons"],output:"hightech",base:11}]){
+    if(!recipe.input.every(k=>(goods[k]||0)>0))continue;
+    const stock=goods[recipe.output]||0;
+    let value=stock===0?recipe.base:stock===1?recipe.base*0.65:stock===2?recipe.base*0.3:stock===3?1:0;
+    if(upgradeReady&&recipe.input.some(k=>(goods[k]||0)===1))value*=0.35;
+    else if(city.level<6&&stock===0&&distinct<city.level+1)value+=2;
+    best=Math.max(best,value);
+   }
+  }
+  return Math.min(18,best);
+ }
+ if(name==="Grow"){
+  const ready=cities.filter(city=>city.level<6&&Object.values(city.goods||{}).filter(n=>n>0).length>=city.level+1&&!(city.level===2&&cities.filter(x=>[3,4].includes(x.level)).length>=2)&&!(city.level===4&&cities.filter(x=>[5,6].includes(x.level)).length>=2));
+  if(ready.length){
+   const points=[0,1,2,3,5,8,13];
+   return Math.max(...ready.map(city=>14+(points[city.level+1]-points[city.level])*2));
+  }
+  return aiActionAvailable(g,pi,"Grow",routeFinders)?5:0;
+ }
+ if(name==="Transport")return aiActionAvailable(g,pi,name,routeFinders)?8:0;
+ if(name==="Build")return aiActionAvailable(g,pi,name,routeFinders)?7:0;
+ if(name==="Research")return aiActionAvailable(g,pi,name,routeFinders)?3:0;
+ return 0;
+}
 function aiCardPriority(card,g,pi){
  const p=g?.players?.[pi],effects=card.effects||[];
  if(!p)return 0;
@@ -104,7 +153,7 @@ export function chooseDice(g,playerIndex=1){
  const routeFinders=new Map(),pool=g.dicePool,p=g.players[playerIndex],allocated=Object.values(p.charge).filter(n=>n>0).length+(p.hand||[]).filter(card=>cardChargeTotal(card)>0).length;let best=null;
  for(let i=0;i<pool.length;i++)for(let j=i+1;j<pool.length;j++){
   const faces=[...DICE[pool[i]],...DICE[pool[j]]];let score=0;
-  for(const[name,def]of Object.entries(ACTIONS)){const threshold=Number(g.cardChargeData?.actions?.[name]?.charge)||def.charge,have=p.charge[name]||0,need=threshold-have;if(need<=0||(!have&&allocated>=10)||!aiActionAvailable(g,playerIndex,name,routeFinders))continue;const n=faces.filter(symbol=>chargeSymbols(p,symbol).some(s=>def.symbols.includes(s))).length;const priority=({Grow:8,Produce:7,Build:6,Transport:5,Manufacture:5,Research:3}[name]||1)+have/threshold*5;score+=Math.min(need,n)*priority}
+  for(const[name,def]of Object.entries(ACTIONS)){const threshold=Number(g.cardChargeData?.actions?.[name]?.charge)||def.charge,have=p.charge[name]||0,need=threshold-have;if(need<=0||(!have&&allocated>=10)||!aiActionAvailable(g,playerIndex,name,routeFinders))continue;const n=faces.filter(symbol=>chargeSymbols(p,symbol).some(s=>def.symbols.includes(s))).length;const priority=aiActionPriority(g,playerIndex,name,routeFinders)+have/threshold*5;score+=Math.min(need,n)*priority}
   for(const card of p.hand||[]){const def=cardChargeDefinition(g.cardChargeData,card.name),step=cardChargeTotal(card),threshold=cardChargeThreshold(def);if(!def||step>=threshold||(!step&&allocated>=10))continue;const can=pool.slice(i,j+1).some(die=>DICE[die].some(symbol=>cardChargeOptions(p,{symbol,die},def).length));if(can)score+=aiCardPriority(card,g,playerIndex)+step/threshold*4}
   if(!best||score>best.score)best={dice:[pool[i],pool[j]],score};
  }
@@ -116,14 +165,14 @@ export function chargeAI(g,playerIndex=1){
   const used=Object.values(p.charge).filter(n=>n>0).length+p.hand.filter(card=>cardChargeTotal(card)>0).length;
   const effective=chargeSymbols(p,roll.symbol),candidates=[];
   if(data)for(let hi=0;hi<p.hand.length;hi++){const card=p.hand[hi],def=cardChargeDefinition(data,card.name),step=cardChargeTotal(card),threshold=cardChargeThreshold(def);if(!def||(p.upgrades||[]).includes(card.name)||step>=threshold||(!step&&used>=10))continue;if(cardChargeOptions(p,roll,def).length)candidates.push({type:"card",index:hi,score:aiCardPriority(card,g,playerIndex)+step/threshold*4})}
-  for(const[name,def]of Object.entries(ACTIONS)){const threshold=Number(data?.actions?.[name]?.charge)||def.charge,have=p.charge[name]||0;if(have>=threshold||(!have&&used>=10)||!aiActionAvailable(g,playerIndex,name)||!effective.some(s=>def.symbols.includes(s)))continue;const base=({Grow:8,Produce:7,Build:6,Transport:5,Manufacture:5,Research:3}[name]||1);candidates.push({type:"action",index:name,score:base+have/threshold*5})}
+  for(const[name,def]of Object.entries(ACTIONS)){const threshold=Number(data?.actions?.[name]?.charge)||def.charge,have=p.charge[name]||0;if(have>=threshold||(!have&&used>=10)||!aiActionAvailable(g,playerIndex,name)||!effective.some(s=>def.symbols.includes(s)))continue;const base=aiActionPriority(g,playerIndex,name,routeFinders);candidates.push({type:"action",index:name,score:base+have/threshold*5})}
   candidates.sort((a,b)=>b.score-a.score);
   const target=candidates[0];if(!target)continue;
   try{if(target.type==="card")assignCardSymbol(g,playerIndex,roll.index,target.index,data);else assignSymbol(g,playerIndex,roll.index,target.index)}catch{}
  }
 }
 export function growthPriority(level){const points=[0,1,2,3,5,8,13];return points[level+1]||0}
-export function orderAIActions(actions){const priority={Produce:0,Manufacture:1,Transport:2,Research:3,Build:4,Grow:5};return [...actions].sort((a,b)=>(priority[a]??6)-(priority[b]??6))}
+export function orderAIActions(actions){const priority={Produce:0,Transport:1,Grow:2,Manufacture:3,Build:4,Research:5};return [...actions].sort((a,b)=>(priority[a]??6)-(priority[b]??6))}
 
 export function aiUpgradeRetentionValue(name,g,pi){
  const p=g.players[pi],cities=p.cities||[],allCities=g.players.flatMap(player=>player.cities||[]),boards=Object.values(g.boards||{[g.moon]:g.board});
