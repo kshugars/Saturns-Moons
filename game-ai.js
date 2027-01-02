@@ -19,7 +19,7 @@ export function choosePlacement(g,board){
 }
 function hasLegalBuildOpportunity(g,pi){
  const p=g.players[pi];if(!p)return false;
- const military=(p.upgrades||[]).includes("Military Patrols"),bridge=(p.upgrades||[]).includes("Bridge Building Drones")||military,tunnel=(p.upgrades||[]).includes("Gripper Tbm")||military;
+ const military=(p.upgrades||[]).includes("Military Patrols"),bridge=(p.upgrades||[]).includes("Bridge Building Drones")||military,tunnel=(p.upgrades||[]).includes("Gripper Tunnel Boring Machine")||military;
  const key=pt=>`r${pt.row}c${pt.col}`;
  for(const moon of g.moons||[g.moon]){
   const board=g.boards?.[moon]||g.board;if(!board?.terrain)continue;
@@ -126,7 +126,7 @@ function aiCardPriority(card,g,pi){
   if(type==="Build")return buildValue;
   if(type==="Research")return Object.values(g.decks||{}).some(deck=>deck?.length)?7:0;
   if(type==="Upgrade")return aiUpgradeRetentionValue(card.name,g,pi);
-  if(type==="Special")return (card.name==="River Survey Drone"||card.name==="Geological Survey Rover")?aiCardPrioritySpecial(card,g,pi):6;
+  if(type==="Special")return (card.name==="River Mapping Drone"||card.name==="Geological Survey Rover")?aiCardPrioritySpecial(card,g,pi):6;
   return 0;
  };
  const values=effects.map(([type,description])=>typeValue(type,description)).filter(v=>v>0).sort((a,b)=>b-a);
@@ -140,7 +140,7 @@ function aiCardPriority(card,g,pi){
  return score;
 }
 function aiCardPrioritySpecial(card,g,pi){
- const p=g.players[pi],feature=card.name==="River Survey Drone"?["river","methane_river"]:["mountain"];
+ const p=g.players[pi],feature=card.name==="River Mapping Drone"?["river","methane_river"]:["mountain"];
  const available=(p.cities||[]).filter(c=>[1,2].includes(c.level)).length<3&&(g.moons||[g.moon]).some(moon=>{
   const b=g.boards?.[moon]||g.board;
   return [...(b.barriers?.horizontal_edges||[]),...(b.barriers?.vertical_edges||[])].some(e=>feature.includes(e.type)&&e.between.some(k=>{
@@ -181,19 +181,19 @@ export function aiUpgradeRetentionValue(name,g,pi){
  const owns=(n)=>(p.upgrades||[]).includes(n);
  const production=resource=>cities.some(city=>{try{return (productionAt(g.boards?.[city.moon||g.moon]||g.board,city.row,city.col)[resource]||0)>0}catch{return false}});
  const values={
-  "Research Institute":6,"Technical Training Center":7,"Employment Center":7,"Business School":7,"Immigration Center":8,
-  "Advanced Agricultural Research":production("food")?9:1,"Fiber Composite Pipes":production("water")?9:1,"Advanced Metallurgy":production("metal")?9:1,"Advanced Geology":production("hydrocarbons")?9:1,
-  "Environmental Studies":7,"Androids":8,"Smart Cargo Scanner":g.players.some((op,i)=>i!==pi&&(op.cities||[]).some(c=>(c.goods?.hightech||0)>0))?7:2,
-  "Manufacturing Optimizer":cities.some(c=>(c.goods?.metal||0)>0&&(c.goods?.hydrocarbons||0)>0||(c.goods?.industrial||0)>0&&(c.goods?.hydrocarbons||0)>0)?9:4,
-  "Labor Assistants":7,"Engineering Lab":7,"Gripper Tbm":edges.some(edge=>edge.type==="mountain")?7:2,
+  "Research Laboratory":6,"Technical Training Facility":7,"Workforce Training Center":7,"Commercial Training Center":7,"Population Processing Center":8,
+  "Fertilizer Spreader":production("food")?9:1,"Water Booster Pump":production("water")?9:1,"Metal Smelter":production("metal")?9:1,"Deep Drilling Rig":production("hydrocarbons")?9:1,
+  "Ecology Laboratory":7,"Androids":8,"Cargo Inspection Scanner":g.players.some((op,i)=>i!==pi&&(op.cities||[]).some(c=>(c.goods?.hightech||0)>0))?7:2,
+  "Factory Automation System":cities.some(c=>(c.goods?.metal||0)>0&&(c.goods?.hydrocarbons||0)>0||(c.goods?.industrial||0)>0&&(c.goods?.hydrocarbons||0)>0)?9:4,
+  "Robotic Labor Crew":7,"Engineering Lab":7,"Gripper Tunnel Boring Machine":edges.some(edge=>edge.type==="mountain")?7:2,
   "Bridge Building Drones":edges.some(edge=>["river","methane_river"].includes(edge.type))?7:2,
   "High-Speed Cargo Vehicle":(g.links||[]).some(link=>link.owner===pi)?9:3,
   "Construction Drone":8,"Bridge-Laying Vehicle":edges.some(edge=>["river","methane_river"].includes(edge.type))?7:2,
-  "Hydroshield Tbm":edges.some(edge=>edge.type==="mountain")?7:2,"Industrial Control Center":7,
+  "Hydroshield Tunnel Boring Machine":edges.some(edge=>edge.type==="mountain")?7:2,"Factory Control Station":7,
   "Military Patrols":edges.length?5:1,
-  "Defensive Missiles":g.players.reduce((n,op,i)=>n+(i!==pi?(op.hand||[]).filter(card=>card.color==="Red").length:0),0)>0?9:4,
+  "Missile Defense Battery":g.players.reduce((n,op,i)=>n+(i!==pi?(op.hand||[]).filter(card=>card.color==="Red").length:0),0)>0?9:4,
   "Salvage Bots":cities.some(c=>(g.boards?.[c.moon||g.moon]||g.board).terrain?.[c.row-1]?.[c.col-1]==="wasteland")?7:1,
-  "Military Academy":6,"Mercenaries":6
+  "Military Training Facility":6,"Mercenaries":6
  };
  return values[name]??4;
 }
