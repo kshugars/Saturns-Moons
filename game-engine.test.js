@@ -917,3 +917,28 @@ test("AI Carpet Bombing recognizes the card's written-out one and destroys a seg
  assert.equal(g.links.length,1);
  assert.equal(players[0].score,1);
 });
+
+test("research skips stale upgrade duplicates while another player owns or holds the unique card",()=>{
+ const upgrade={name:"Research Institute",color:"White",effects:[["Upgrade","Permanent upgrade"]]};
+ const ordinary={name:"Ordinary Research",color:"White",effects:[]};
+ const g={players:[{name:"Owner",upgrades:["Research Institute"],hand:[upgrade]},{name:"Researcher",upgrades:[],hand:[]}],decks:{White:[ordinary,{...upgrade}]},log:[]};
+ const drawn=research(g,1,"White");
+ assert.equal(drawn.name,"Ordinary Research");
+ assert.equal(g.decks.White.length,0);
+ assert.ok(g.log.some(line=>line.includes("Removed stale duplicate Research Institute")));
+});
+test("discarding a stale duplicate upgrade never returns it to the deck",()=>{
+ const stale={name:"Business School",color:"White",effects:[["Upgrade","Permanent upgrade"]]};
+ const g={players:[{name:"Owner",upgrades:["Business School"],hand:[]},{name:"Other",upgrades:[],hand:[stale]}],decks:{White:[]},log:[]};
+ discardCard(g,1,0);
+ assert.equal(g.players[1].hand.length,0);
+ assert.equal(g.decks.White.length,0);
+ assert.match(g.log.at(-1),/stale duplicate Business School/);
+});
+test("an active upgrade card cannot be discarded before its upgrade is replaced",()=>{
+ const active={name:"Engineering Lab",color:"Blue",effects:[["Upgrade","Permanent upgrade"]]};
+ const g={players:[{name:"Owner",upgrades:["Engineering Lab"],hand:[active]}],decks:{Blue:[]},log:[]};
+ assert.throws(()=>discardCard(g,0,0),/permanent upgrade is still active/);
+ assert.equal(g.players[0].hand[0],active);
+ assert.equal(g.decks.Blue.length,0);
+});
