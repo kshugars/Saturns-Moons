@@ -212,8 +212,9 @@ export function acquireUpgrade(g,playerIndex,upgradeName){
  const player=g.players[playerIndex];
  if(!player)throw Error("Choose a valid player.");
  player.upgrades=player.upgrades||[];
+ if(!(player.hand||[]).some(card=>card.name===upgradeName))throw Error(`Cannot acquire ${upgradeName}: its physical card is not in this player's hand.`);
  const ownerIndex=g.players.findIndex((candidate,index)=>index!==playerIndex&&(candidate.upgrades||[]).includes(upgradeName));
- if(ownerIndex>=0)return{acquired:false,ownerIndex};
+ if(ownerIndex>=0)throw Error(`Upgrade invariant violated: ${g.players[ownerIndex].name} owns ${upgradeName}, but another copy is in ${player.name}'s hand.`);
  if(player.upgrades.includes(upgradeName))return{acquired:true,alreadyOwned:true};
  player.upgrades.push(upgradeName);
  return{acquired:true,alreadyOwned:false};
@@ -226,14 +227,16 @@ export function exchangeUpgrade(g,playerIndex,opponentIndex,ownUpgrade,theirUpgr
  if(ai<0||bi<0)throw Error("Both players must hold the selected upgrades.");
  if(ownUpgrade===theirUpgrade)throw Error("The two upgrades must be different.");
  if(g.players.some((player,index)=>index!==playerIndex&&index!==opponentIndex&&(player.upgrades||[]).some(name=>name===ownUpgrade||name===theirUpgrade)))throw Error("An upgrade involved in this exchange is already owned by another player.");
- [a[ai],b[bi]]=[b[bi],a[ai]];
  const ownCardIndex=p.hand?.findIndex(card=>card.name===ownUpgrade)??-1,theirCardIndex=op.hand?.findIndex(card=>card.name===theirUpgrade)??-1;
- if(ownCardIndex>=0)p.completedCards=(p.completedCards||[]).filter(i=>i!==ownCardIndex).map(i=>i>ownCardIndex?i-1:i);
- if(theirCardIndex>=0)op.completedCards=(op.completedCards||[]).filter(i=>i!==theirCardIndex).map(i=>i>theirCardIndex?i-1:i);
- const ownCard=ownCardIndex>=0?p.hand.splice(ownCardIndex,1)[0]:null,theirCard=theirCardIndex>=0?op.hand.splice(theirCardIndex,1)[0]:null;
- if(theirCard){theirCard.charge=0;theirCard.chargeSteps=[];theirCard.faceUp=false;theirCard.activated=true;p.hand.push(theirCard)}
- if(ownCard){ownCard.charge=0;ownCard.chargeSteps=[];ownCard.faceUp=false;ownCard.activated=true;op.hand.push(ownCard)}
- g.log.push(`${p.name} exchanges ${ownUpgrade} with ${op.name}'s ${theirUpgrade}.`);
+ if(ownCardIndex<0||theirCardIndex<0)throw Error("Both physical upgrade cards must be in their owners' hands; no upgrade was exchanged.");
+ const ownCard=p.hand[ownCardIndex],theirCard=op.hand[theirCardIndex];
+ p.completedCards=(p.completedCards||[]).filter(i=>i!==ownCardIndex).map(i=>i>ownCardIndex?i-1:i);
+ op.completedCards=(op.completedCards||[]).filter(i=>i!==theirCardIndex).map(i=>i>theirCardIndex?i-1:i);
+ p.hand.splice(ownCardIndex,1);op.hand.splice(theirCardIndex,1);
+ [a[ai],b[bi]]=[b[bi],a[ai]];
+ for(const card of [ownCard,theirCard]){card.charge=0;card.chargeSteps=[];card.faceUp=false;card.activated=true}
+ p.hand.push(theirCard);op.hand.push(ownCard);
+ g.log.push(`${p.name} exchanges ${ownUpgrade} with ${op.name}'s ${theirUpgrade}; both physical upgrade cards change hands.`);
  return true;
 }
 
