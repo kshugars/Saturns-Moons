@@ -1,0 +1,1041 @@
+{
+  "schema_version": "1.0-proposal",
+  "status": "design_proposal_not_live_game_data",
+  "design_basis": {
+    "physical_mats_unchanged": true,
+    "space_shape": "square",
+    "space_size_inches": 2,
+    "targets": {
+      "Titan": "5x8",
+      "Rhea": "4x7",
+      "Iapetus": "4x7",
+      "Dione": "4x7",
+      "Tethys": "4x7",
+      "Mimas": "5x4",
+      "Enceladus": "5x4"
+    },
+    "notes": "Compact remaps preserving each moon's defining terrain and barriers. Verify physical print margins and playtest before replacing board-data.json."
+  },
+  "terrain_codes": {
+    "W": "wasteland",
+    "P": "plains",
+    "I": "ice_fields",
+    "H": "highlands",
+    "B": "basin",
+    "C": "crater",
+    "G": "geyser"
+  },
+  "boards": {
+    "Titan": {
+      "rows": 5,
+      "columns": 8,
+      "terrain": [
+        [
+          "wasteland",
+          "basin",
+          "wasteland",
+          "plains",
+          "wasteland",
+          "highlands",
+          "wasteland",
+          "wasteland"
+        ],
+        [
+          "ice_fields",
+          "wasteland",
+          "wasteland",
+          "wasteland",
+          "wasteland",
+          "wasteland",
+          "basin",
+          "wasteland"
+        ],
+        [
+          "wasteland",
+          "wasteland",
+          "plains",
+          "wasteland",
+          "wasteland",
+          "wasteland",
+          "wasteland",
+          "wasteland"
+        ],
+        [
+          "wasteland",
+          "ice_fields",
+          "wasteland",
+          "highlands",
+          "wasteland",
+          "basin",
+          "wasteland",
+          "plains"
+        ],
+        [
+          "basin",
+          "wasteland",
+          "wasteland",
+          "wasteland",
+          "ice_fields",
+          "wasteland",
+          "wasteland",
+          "wasteland"
+        ]
+      ],
+      "barriers": {
+        "horizontal_edges": [
+          {
+            "orientation": "horizontal",
+            "row": 1,
+            "column": 1,
+            "between": [
+              "r1c1",
+              "r1c2"
+            ],
+            "type": "methane_river"
+          },
+          {
+            "orientation": "horizontal",
+            "row": 1,
+            "column": 2,
+            "between": [
+              "r1c2",
+              "r1c3"
+            ],
+            "type": "methane_river"
+          },
+          {
+            "orientation": "horizontal",
+            "row": 2,
+            "column": 2,
+            "between": [
+              "r2c2",
+              "r2c3"
+            ],
+            "type": "river"
+          },
+          {
+            "orientation": "horizontal",
+            "row": 3,
+            "column": 5,
+            "between": [
+              "r3c5",
+              "r3c6"
+            ],
+            "type": "methane_river"
+          },
+          {
+            "orientation": "horizontal",
+            "row": 4,
+            "column": 6,
+            "between": [
+              "r4c6",
+              "r4c7"
+            ],
+            "type": "river"
+          },
+          {
+            "orientation": "horizontal",
+            "row": 5,
+            "column": 3,
+            "between": [
+              "r5c3",
+              "r5c4"
+            ],
+            "type": "methane_river"
+          }
+        ],
+        "vertical_edges": [
+          {
+            "orientation": "vertical",
+            "row": 1,
+            "column": 2,
+            "between": [
+              "r1c2",
+              "r2c2"
+            ],
+            "type": "methane_river"
+          },
+          {
+            "orientation": "vertical",
+            "row": 2,
+            "column": 2,
+            "between": [
+              "r2c2",
+              "r3c2"
+            ],
+            "type": "methane_river"
+          },
+          {
+            "orientation": "vertical",
+            "row": 2,
+            "column": 6,
+            "between": [
+              "r2c6",
+              "r3c6"
+            ],
+            "type": "mountain"
+          },
+          {
+            "orientation": "vertical",
+            "row": 3,
+            "column": 4,
+            "between": [
+              "r3c4",
+              "r4c4"
+            ],
+            "type": "mountain"
+          },
+          {
+            "orientation": "vertical",
+            "row": 3,
+            "column": 7,
+            "between": [
+              "r3c7",
+              "r4c7"
+            ],
+            "type": "river"
+          },
+          {
+            "orientation": "vertical",
+            "row": 4,
+            "column": 1,
+            "between": [
+              "r4c1",
+              "r5c1"
+            ],
+            "type": "river"
+          },
+          {
+            "orientation": "vertical",
+            "row": 4,
+            "column": 6,
+            "between": [
+              "r4c6",
+              "r5c6"
+            ],
+            "type": "mountain"
+          }
+        ]
+      },
+      "special_spaces": []
+    },
+    "Rhea": {
+      "rows": 4,
+      "columns": 7,
+      "terrain": [
+        [
+          "crater",
+          "wasteland",
+          "ice_fields",
+          "wasteland",
+          "crater",
+          "basin",
+          "wasteland"
+        ],
+        [
+          "wasteland",
+          "crater",
+          "wasteland",
+          "wasteland",
+          "wasteland",
+          "highlands",
+          "wasteland"
+        ],
+        [
+          "wasteland",
+          "ice_fields",
+          "crater",
+          "wasteland",
+          "wasteland",
+          "wasteland",
+          "crater"
+        ],
+        [
+          "crater",
+          "wasteland",
+          "highlands",
+          "wasteland",
+          "wasteland",
+          "basin",
+          "ice_fields"
+        ]
+      ],
+      "barriers": {
+        "horizontal_edges": [
+          {
+            "orientation": "horizontal",
+            "row": 1,
+            "column": 1,
+            "between": [
+              "r1c1",
+              "r1c2"
+            ],
+            "type": "chasm"
+          },
+          {
+            "orientation": "horizontal",
+            "row": 1,
+            "column": 5,
+            "between": [
+              "r1c5",
+              "r1c6"
+            ],
+            "type": "river"
+          },
+          {
+            "orientation": "horizontal",
+            "row": 2,
+            "column": 2,
+            "between": [
+              "r2c2",
+              "r2c3"
+            ],
+            "type": "chasm"
+          },
+          {
+            "orientation": "horizontal",
+            "row": 3,
+            "column": 4,
+            "between": [
+              "r3c4",
+              "r3c5"
+            ],
+            "type": "chasm"
+          },
+          {
+            "orientation": "horizontal",
+            "row": 3,
+            "column": 6,
+            "between": [
+              "r3c6",
+              "r3c7"
+            ],
+            "type": "chasm"
+          }
+        ],
+        "vertical_edges": [
+          {
+            "orientation": "vertical",
+            "row": 1,
+            "column": 3,
+            "between": [
+              "r1c3",
+              "r2c3"
+            ],
+            "type": "chasm"
+          },
+          {
+            "orientation": "vertical",
+            "row": 2,
+            "column": 3,
+            "between": [
+              "r2c3",
+              "r3c3"
+            ],
+            "type": "chasm"
+          },
+          {
+            "orientation": "vertical",
+            "row": 2,
+            "column": 6,
+            "between": [
+              "r2c6",
+              "r3c6"
+            ],
+            "type": "river"
+          },
+          {
+            "orientation": "vertical",
+            "row": 3,
+            "column": 2,
+            "between": [
+              "r3c2",
+              "r4c2"
+            ],
+            "type": "mountain"
+          },
+          {
+            "orientation": "vertical",
+            "row": 3,
+            "column": 5,
+            "between": [
+              "r3c5",
+              "r4c5"
+            ],
+            "type": "chasm"
+          },
+          {
+            "orientation": "vertical",
+            "row": 4,
+            "column": 6,
+            "between": [
+              "r4c6",
+              "r5c6"
+            ],
+            "type": "chasm"
+          }
+        ]
+      },
+      "special_spaces": []
+    },
+    "Iapetus": {
+      "rows": 4,
+      "columns": 7,
+      "terrain": [
+        [
+          "basin",
+          "highlands",
+          "wasteland",
+          "wasteland",
+          "ice_fields",
+          "plains",
+          "wasteland"
+        ],
+        [
+          "highlands",
+          "wasteland",
+          "ice_fields",
+          "wasteland",
+          "wasteland",
+          "plains",
+          "ice_fields"
+        ],
+        [
+          "wasteland",
+          "basin",
+          "highlands",
+          "wasteland",
+          "plains",
+          "wasteland",
+          "plains"
+        ],
+        [
+          "plains",
+          "wasteland",
+          "wasteland",
+          "wasteland",
+          "ice_fields",
+          "plains",
+          "wasteland"
+        ]
+      ],
+      "barriers": {
+        "horizontal_edges": [
+          {
+            "orientation": "horizontal",
+            "row": 1,
+            "column": 3,
+            "between": [
+              "r1c3",
+              "r1c4"
+            ],
+            "type": "mountain"
+          },
+          {
+            "orientation": "horizontal",
+            "row": 2,
+            "column": 3,
+            "between": [
+              "r2c3",
+              "r2c4"
+            ],
+            "type": "mountain"
+          },
+          {
+            "orientation": "horizontal",
+            "row": 3,
+            "column": 3,
+            "between": [
+              "r3c3",
+              "r3c4"
+            ],
+            "type": "mountain"
+          },
+          {
+            "orientation": "horizontal",
+            "row": 4,
+            "column": 3,
+            "between": [
+              "r4c3",
+              "r4c4"
+            ],
+            "type": "mountain"
+          }
+        ],
+        "vertical_edges": [
+          {
+            "orientation": "vertical",
+            "row": 1,
+            "column": 4,
+            "between": [
+              "r1c4",
+              "r2c4"
+            ],
+            "type": "mountain"
+          },
+          {
+            "orientation": "vertical",
+            "row": 2,
+            "column": 4,
+            "between": [
+              "r2c4",
+              "r3c4"
+            ],
+            "type": "mountain"
+          },
+          {
+            "orientation": "vertical",
+            "row": 3,
+            "column": 4,
+            "between": [
+              "r3c4",
+              "r4c4"
+            ],
+            "type": "mountain"
+          },
+          {
+            "orientation": "vertical",
+            "row": 2,
+            "column": 2,
+            "between": [
+              "r2c2",
+              "r3c2"
+            ],
+            "type": "river"
+          },
+          {
+            "orientation": "vertical",
+            "row": 3,
+            "column": 6,
+            "between": [
+              "r3c6",
+              "r4c6"
+            ],
+            "type": "river"
+          }
+        ]
+      },
+      "special_spaces": []
+    },
+    "Dione": {
+      "rows": 4,
+      "columns": 7,
+      "terrain": [
+        [
+          "ice_fields",
+          "plains",
+          "plains",
+          "wasteland",
+          "plains",
+          "plains",
+          "ice_fields"
+        ],
+        [
+          "wasteland",
+          "plains",
+          "highlands",
+          "plains",
+          "plains",
+          "wasteland",
+          "plains"
+        ],
+        [
+          "ice_fields",
+          "plains",
+          "plains",
+          "wasteland",
+          "plains",
+          "basin",
+          "plains"
+        ],
+        [
+          "plains",
+          "wasteland",
+          "plains",
+          "plains",
+          "ice_fields",
+          "plains",
+          "wasteland"
+        ]
+      ],
+      "barriers": {
+        "horizontal_edges": [
+          {
+            "orientation": "horizontal",
+            "row": 1,
+            "column": 3,
+            "between": [
+              "r1c3",
+              "r1c4"
+            ],
+            "type": "ice_ridge"
+          },
+          {
+            "orientation": "horizontal",
+            "row": 2,
+            "column": 5,
+            "between": [
+              "r2c5",
+              "r2c6"
+            ],
+            "type": "river"
+          },
+          {
+            "orientation": "horizontal",
+            "row": 3,
+            "column": 2,
+            "between": [
+              "r3c2",
+              "r3c3"
+            ],
+            "type": "ice_ridge"
+          }
+        ],
+        "vertical_edges": [
+          {
+            "orientation": "vertical",
+            "row": 1,
+            "column": 1,
+            "between": [
+              "r1c1",
+              "r2c1"
+            ],
+            "type": "ice_ridge"
+          },
+          {
+            "orientation": "vertical",
+            "row": 1,
+            "column": 6,
+            "between": [
+              "r1c6",
+              "r2c6"
+            ],
+            "type": "ice_ridge"
+          },
+          {
+            "orientation": "vertical",
+            "row": 2,
+            "column": 3,
+            "between": [
+              "r2c3",
+              "r3c3"
+            ],
+            "type": "river"
+          },
+          {
+            "orientation": "vertical",
+            "row": 3,
+            "column": 6,
+            "between": [
+              "r3c6",
+              "r4c6"
+            ],
+            "type": "ice_ridge"
+          }
+        ]
+      },
+      "special_spaces": [
+        {
+          "feature": "geothermal_zone",
+          "cells": [
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              3,
+              5
+            ]
+          ]
+        }
+      ]
+    },
+    "Tethys": {
+      "rows": 4,
+      "columns": 7,
+      "terrain": [
+        [
+          "wasteland",
+          "plains",
+          "ice_fields",
+          "wasteland",
+          "wasteland",
+          "plains",
+          "wasteland"
+        ],
+        [
+          "basin",
+          "wasteland",
+          "wasteland",
+          "crater",
+          "crater",
+          "wasteland",
+          "highlands"
+        ],
+        [
+          "wasteland",
+          "ice_fields",
+          "wasteland",
+          "crater",
+          "crater",
+          "wasteland",
+          "wasteland"
+        ],
+        [
+          "highlands",
+          "highlands",
+          "wasteland",
+          "wasteland",
+          "ice_fields",
+          "basin",
+          "wasteland"
+        ]
+      ],
+      "barriers": {
+        "horizontal_edges": [
+          {
+            "orientation": "horizontal",
+            "row": 1,
+            "column": 3,
+            "between": [
+              "r1c3",
+              "r1c4"
+            ],
+            "type": "chasm"
+          },
+          {
+            "orientation": "horizontal",
+            "row": 1,
+            "column": 5,
+            "between": [
+              "r1c5",
+              "r1c6"
+            ],
+            "type": "river"
+          },
+          {
+            "orientation": "horizontal",
+            "row": 2,
+            "column": 2,
+            "between": [
+              "r2c2",
+              "r2c3"
+            ],
+            "type": "chasm"
+          },
+          {
+            "orientation": "horizontal",
+            "row": 2,
+            "column": 5,
+            "between": [
+              "r2c5",
+              "r2c6"
+            ],
+            "type": "chasm"
+          },
+          {
+            "orientation": "horizontal",
+            "row": 3,
+            "column": 2,
+            "between": [
+              "r3c2",
+              "r3c3"
+            ],
+            "type": "chasm"
+          },
+          {
+            "orientation": "horizontal",
+            "row": 4,
+            "column": 3,
+            "between": [
+              "r4c3",
+              "r4c4"
+            ],
+            "type": "chasm"
+          }
+        ],
+        "vertical_edges": [
+          {
+            "orientation": "vertical",
+            "row": 1,
+            "column": 4,
+            "between": [
+              "r1c4",
+              "r2c4"
+            ],
+            "type": "chasm"
+          },
+          {
+            "orientation": "vertical",
+            "row": 2,
+            "column": 4,
+            "between": [
+              "r2c4",
+              "r3c4"
+            ],
+            "type": "chasm"
+          },
+          {
+            "orientation": "vertical",
+            "row": 3,
+            "column": 6,
+            "between": [
+              "r3c6",
+              "r4c6"
+            ],
+            "type": "mountain"
+          },
+          {
+            "orientation": "vertical",
+            "row": 4,
+            "column": 1,
+            "between": [
+              "r4c1",
+              "r5c1"
+            ],
+            "type": "river"
+          }
+        ]
+      },
+      "special_spaces": []
+    },
+    "Mimas": {
+      "rows": 5,
+      "columns": 4,
+      "terrain": [
+        [
+          "ice_fields",
+          "crater",
+          "wasteland",
+          "wasteland"
+        ],
+        [
+          "wasteland",
+          "crater",
+          "crater",
+          "highlands"
+        ],
+        [
+          "wasteland",
+          "crater",
+          "crater",
+          "wasteland"
+        ],
+        [
+          "plains",
+          "wasteland",
+          "highlands",
+          "wasteland"
+        ],
+        [
+          "basin",
+          "wasteland",
+          "crater",
+          "basin"
+        ]
+      ],
+      "barriers": {
+        "horizontal_edges": [
+          {
+            "orientation": "horizontal",
+            "row": 2,
+            "column": 3,
+            "between": [
+              "r2c3",
+              "r2c4"
+            ],
+            "type": "mountain"
+          }
+        ],
+        "vertical_edges": [
+          {
+            "orientation": "vertical",
+            "row": 1,
+            "column": 2,
+            "between": [
+              "r1c2",
+              "r2c2"
+            ],
+            "type": "mountain"
+          },
+          {
+            "orientation": "vertical",
+            "row": 3,
+            "column": 4,
+            "between": [
+              "r3c4",
+              "r4c4"
+            ],
+            "type": "river"
+          },
+          {
+            "orientation": "vertical",
+            "row": 4,
+            "column": 4,
+            "between": [
+              "r4c4",
+              "r5c4"
+            ],
+            "type": "river"
+          }
+        ]
+      },
+      "special_spaces": []
+    },
+    "Enceladus": {
+      "rows": 5,
+      "columns": 4,
+      "terrain": [
+        [
+          "wasteland",
+          "ice_fields",
+          "wasteland",
+          "basin"
+        ],
+        [
+          "geyser",
+          "wasteland",
+          "highlands",
+          "wasteland"
+        ],
+        [
+          "wasteland",
+          "wasteland",
+          "geyser",
+          "wasteland"
+        ],
+        [
+          "plains",
+          "geyser",
+          "wasteland",
+          "basin"
+        ],
+        [
+          "wasteland",
+          "highlands",
+          "wasteland",
+          "plains"
+        ]
+      ],
+      "barriers": {
+        "horizontal_edges": [
+          {
+            "orientation": "horizontal",
+            "row": 1,
+            "column": 3,
+            "between": [
+              "r1c3",
+              "r1c4"
+            ],
+            "type": "river"
+          },
+          {
+            "orientation": "horizontal",
+            "row": 3,
+            "column": 1,
+            "between": [
+              "r3c1",
+              "r3c2"
+            ],
+            "type": "river"
+          },
+          {
+            "orientation": "horizontal",
+            "row": 4,
+            "column": 2,
+            "between": [
+              "r4c2",
+              "r4c3"
+            ],
+            "type": "river"
+          }
+        ],
+        "vertical_edges": [
+          {
+            "orientation": "vertical",
+            "row": 1,
+            "column": 2,
+            "between": [
+              "r1c2",
+              "r2c2"
+            ],
+            "type": "mountain"
+          },
+          {
+            "orientation": "vertical",
+            "row": 2,
+            "column": 3,
+            "between": [
+              "r2c3",
+              "r3c3"
+            ],
+            "type": "mountain"
+          },
+          {
+            "orientation": "vertical",
+            "row": 3,
+            "column": 4,
+            "between": [
+              "r3c4",
+              "r4c4"
+            ],
+            "type": "river"
+          }
+        ]
+      },
+      "special_spaces": [
+        {
+          "feature": "geothermal_zone",
+          "cells": [
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              4,
+              3
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "shared_physical_boards": [
+    {
+      "id": "mimas_enceladus_shared",
+      "members": [
+        "Mimas",
+        "Enceladus"
+      ],
+      "note": "Separate 5x4 layouts shown side by side on the reverse of Titan's mat."
+    }
+  ]
+}
