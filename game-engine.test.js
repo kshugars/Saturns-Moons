@@ -421,13 +421,14 @@ test("card integration preserves printed effect order rather than reordering for
  const g={moon:"Titan",round:4,board:b,players:[{name:"AI",score:0,upgrades:[],cities:[{row:1,col:1,level:1,goods:{metal:1,hydrocarbons:1,industrial:1}},{row:1,col:2,level:1,goods:{}}]}],links:[],log:[]};
  const [produceType,transportType,growthType,manufactureType]=orderAICardEffects([["Growth","grow"],["Transport","move"],["Manufacture","make"],["Produce","produce"]]).map(x=>x[0]);
  assert.deepEqual([produceType,transportType,growthType,manufactureType],["Growth","Transport","Manufacture","Produce"]);
- produce(g,0,{row:1,col:2});
+ // Resolve in printed order: Growth is attempted before the later effects create its ingredients.
+ assert.throws(()=>grow(g,0,{row:1,col:2},["food","industrial"]),/goods|resource|upgrade/i);
  transportDirect(g,0,{row:1,col:1},{row:1,col:2},"industrial",{resolutionKey:"combo-card"});
- grow(g,0,{row:1,col:2},["food","industrial"]);
  manufacture(g,0,{row:1,col:1},"industrial");
- assert.equal(g.players[0].cities[1].level,2);
- assert.equal(g.players[0].cities[1].goods.food,1);
- assert.equal(g.players[0].cities[1].goods.industrial,0);
+ produce(g,0,{row:1,col:2});
+ assert.equal(g.players[0].cities[1].level,1);
+ assert.equal(g.players[0].cities[1].goods.food,2);
+ assert.equal(g.players[0].cities[1].goods.industrial,1);
 });
 
 test("basic AI action ordering is executable against real engine state",()=>{
