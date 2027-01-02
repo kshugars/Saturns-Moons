@@ -193,7 +193,7 @@ export function destroySegment(g,attackerIndex,segmentIndex,kind=null){
  const linkSegments=[...component],startCount=all.length;
  g.links.splice(g.links.indexOf(target),1);
  const score=Math.max(0,linkSegments.length-1);awardRedCardPoints(g,attackerIndex,score);
- g.log.push(`${g.players[attackerIndex].name} destroys ${target.bridge?"bridge":target.tunnel?"tunnel":"link"} segment owned by ${g.players[owner].name} on ${moon} (${nodeKey(target.a)}–${nodeKey(target.b)}). The affected connected link contained ${linkSegments.length} segment(s); 1 segment was removed, ${startCount-1} remain on that moon, and the attacker scores ${score} VP.`);
+ g.log.push(`${g.players[attackerIndex].name} destroys ${target.bridge?"bridge":target.tunnel?"tunnel":"link"} segment owned by ${g.players[owner].name} on ${moon} (${nodeKey(target.a)}–${nodeKey(target.b)}). The affected connected link contained ${linkSegments.length} segment(s); 1 segment was removed, ${startCount-1} remain for that owner on that moon, and the attacker scores ${score} VP.`);
  return {destroyed:target,remainingSegments:score};
 }
 export function raidGoods(g,attackerIndex,ownerIndex,at,resource,moon=g.moon){
