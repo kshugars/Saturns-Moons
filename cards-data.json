@@ -170,7 +170,7 @@
     ]
   },
   {
-    "name": "River Survey Drone",
+    "name": "River Mapping Drone",
     "color": "White",
     "effects": [
       [
@@ -242,7 +242,7 @@
     ]
   },
   {
-    "name": "Research Institute",
+    "name": "Research Laboratory",
     "color": "White",
     "effects": [
       [
@@ -252,7 +252,7 @@
     ]
   },
   {
-    "name": "Technical Training Center",
+    "name": "Technical Training Facility",
     "color": "White",
     "effects": [
       [
@@ -262,7 +262,7 @@
     ]
   },
   {
-    "name": "Employment Center",
+    "name": "Workforce Training Center",
     "color": "White",
     "effects": [
       [
@@ -272,7 +272,7 @@
     ]
   },
   {
-    "name": "Business School",
+    "name": "Commercial Training Center",
     "color": "White",
     "effects": [
       [
@@ -282,7 +282,7 @@
     ]
   },
   {
-    "name": "Immigration Center",
+    "name": "Population Processing Center",
     "color": "White",
     "effects": [
       [
@@ -314,7 +314,7 @@
     ]
   },
   {
-    "name": "Ultrasonic Purification",
+    "name": "Ultrasonic Water Purifier",
     "color": "Green",
     "effects": [
       [
@@ -364,7 +364,7 @@
     ]
   },
   {
-    "name": "Vertical Farming",
+    "name": "Vertical Farm",
     "color": "Green",
     "effects": [
       [
@@ -522,7 +522,7 @@
     ]
   },
   {
-    "name": "Advanced Agricultural Research",
+    "name": "Fertilizer Spreader",
     "color": "Green",
     "effects": [
       [
@@ -532,7 +532,7 @@
     ]
   },
   {
-    "name": "Fiber Composite Pipes",
+    "name": "Water Booster Pump",
     "color": "Green",
     "effects": [
       [
@@ -542,7 +542,7 @@
     ]
   },
   {
-    "name": "Advanced Metallurgy",
+    "name": "Metal Smelter",
     "color": "Green",
     "effects": [
       [
@@ -552,7 +552,7 @@
     ]
   },
   {
-    "name": "Advanced Geology",
+    "name": "Deep Drilling Rig",
     "color": "Green",
     "effects": [
       [
@@ -562,7 +562,7 @@
     ]
   },
   {
-    "name": "Environmental Studies",
+    "name": "Ecology Laboratory",
     "color": "Green",
     "effects": [
       [
@@ -572,7 +572,7 @@
     ]
   },
   {
-    "name": "Advanced Fabricator",
+    "name": "High-Tech Fabrication Machine",
     "color": "Blue",
     "effects": [
       [
@@ -630,7 +630,7 @@
     ]
   },
   {
-    "name": "Hightech Production Line",
+    "name": "High-Tech Assembly Line",
     "color": "Blue",
     "effects": [
       [
@@ -650,7 +650,7 @@
     ]
   },
   {
-    "name": "Mobile Research Lab",
+    "name": "Mobile Science Laboratory",
     "color": "Blue",
     "effects": [
       [
@@ -720,7 +720,7 @@
     ]
   },
   {
-    "name": "Single Shield Tbm",
+    "name": "Single-Shield Tunnel Boring Machine",
     "color": "Blue",
     "effects": [
       [
@@ -744,7 +744,7 @@
     ]
   },
   {
-    "name": "Smart Cargo Scanner",
+    "name": "Cargo Inspection Scanner",
     "color": "Blue",
     "effects": [
       [
@@ -754,7 +754,7 @@
     ]
   },
   {
-    "name": "Manufacturing Optimizer",
+    "name": "Factory Automation System",
     "color": "Blue",
     "effects": [
       [
@@ -764,7 +764,7 @@
     ]
   },
   {
-    "name": "Labor Assistants",
+    "name": "Robotic Labor Crew",
     "color": "Blue",
     "effects": [
       [
@@ -784,7 +784,7 @@
     ]
   },
   {
-    "name": "Gripper Tbm",
+    "name": "Gripper Tunnel Boring Machine",
     "color": "Blue",
     "effects": [
       [
@@ -1040,7 +1040,7 @@
     ]
   },
   {
-    "name": "Hydroshield Tbm",
+    "name": "Hydroshield Tunnel Boring Machine",
     "color": "Yellow",
     "effects": [
       [
@@ -1050,7 +1050,7 @@
     ]
   },
   {
-    "name": "Industrial Control Center",
+    "name": "Factory Control Station",
     "color": "Yellow",
     "effects": [
       [
@@ -1060,7 +1060,7 @@
     ]
   },
   {
-    "name": "Military Planning",
+    "name": "Command Center",
     "color": "Red",
     "effects": [
       [
@@ -1116,7 +1116,7 @@
     ]
   },
   {
-    "name": "Espionage",
+    "name": "Intelligence Satellite",
     "color": "Red",
     "effects": [
       [
@@ -1184,7 +1184,7 @@
     ]
   },
   {
-    "name": "Jetpack Soilders",
+    "name": "Jetpack Soldiers",
     "color": "Red",
     "effects": [
       [
@@ -1218,7 +1218,7 @@
     ]
   },
   {
-    "name": "Strategic Bombing",
+    "name": "Bomber Squadron",
     "color": "Red",
     "effects": [
       [
@@ -1260,7 +1260,7 @@
     ]
   },
   {
-    "name": "Defensive Missiles",
+    "name": "Missile Defense Battery",
     "color": "Red",
     "effects": [
       [
@@ -1280,7 +1280,7 @@
     ]
   },
   {
-    "name": "Military Academy",
+    "name": "Military Training Facility",
     "color": "Red",
     "effects": [
       [
