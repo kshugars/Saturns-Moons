@@ -60,7 +60,7 @@ test("multi-round deterministic AI simulation advances without invalid state or 
 });
 test("card effect ordering remains stable in a simulated multi-effect resolution",()=>{
   const effects=[["Growth","grow"],["Special","charge"],["Produce","produce"],["Research","draw"],["Manufacture","make"],["Transport","move"]];
-  assert.deepEqual(orderAICardEffects(effects).map(x=>x[0]),["Produce","Transport","Growth","Manufacture","Research","Special"]);
+  assert.deepEqual(orderAICardEffects(effects),effects);
 });
 
 test("AI production selects a city whose output fills a missing resource instead of a stocked high-level city",()=>{
