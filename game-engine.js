@@ -177,7 +177,7 @@ export function downgradeCity(g,attackerIndex,ownerIndex,at,moon=g.moon){
  const currentPair=city.level<=2?[1,2]:city.level<=4?[3,4]:[5,6];
  if(currentPair[0]!==pair[0]&&owner.cities.filter(c=>pair.includes(c.level)).length>=capacity)throw Error("No physical city token is available to represent the lower level.");
  city.level=next;
- g.log.push(`${owner.name}'s city at r${at.row}c${at.col} is downgraded to level ${next}; previously earned points are retained.`);
+ g.log.push(`${owner.name}'s city at ${moon} r${at.row}c${at.col} is downgraded from level ${city.level+1} to level ${next}; previously earned points are retained.`);
  return city;
 }
 export function awardRedCardPoints(g,playerIndex,points){const p=g.players[playerIndex],n=Math.max(0,Math.floor(points||0));if(!p||!n)return 0;p.score+=n;if((p.upgrades||[]).includes("Salvage Bots")){const cities=p.cities.filter(c=>(g.boards?.[c.moon||g.moon]||g.board)?.terrain?.[c.row-1]?.[c.col-1]==="wasteland");for(let i=0;i<n&&cities.length;i++){const c=cities[i%cities.length];c.goods=c.goods||{};c.goods.metal=(c.goods.metal||0)+1}if(cities.length)g.log.push(`${p.name} produces ${Math.min(n,n)} metal in wasteland cities from Salvage Bots.`)}return n}
@@ -190,10 +190,10 @@ export function destroySegment(g,attackerIndex,segmentIndex,kind=null){
  const owner=target.owner,moon=target.moon||g.moon,all=g.links.filter(s=>s.owner===owner&&(s.moon||moon)===moon),key=p=>`r${p.row}c${p.col}`;
  const adj=new Map();for(const s of all){for(const [a,b] of [[s.a,s.b],[s.b,s.a]]){const k=key(a);if(!adj.has(k))adj.set(k,[]);adj.get(k).push(key(b));}}
  const component=new Set([target]),seenNodes=new Set(),stack=[key(target.a),key(target.b)];while(stack.length){const k=stack.pop();if(seenNodes.has(k))continue;seenNodes.add(k);const pt={row:Number(k.slice(1).split("c")[0]),col:Number(k.split("c")[1])};if(cityAt(g,pt.row,pt.col,moon))continue;for(const seg of all){if(seg===target)continue;const a=key(seg.a),b=key(seg.b);if(a===k||b===k){component.add(seg);stack.push(a===k?b:a)}}}
- const linkSegments=[...component];
+ const linkSegments=[...component],startCount=all.length;
  g.links.splice(g.links.indexOf(target),1);
  const score=Math.max(0,linkSegments.length-1);awardRedCardPoints(g,attackerIndex,score);
- g.log.push(`${g.players[attackerIndex].name} destroys an opponent's ${target.bridge?"bridge":target.tunnel?"tunnel":"link"} segment on ${moon} and scores ${score} point(s).`);
+ g.log.push(`${g.players[attackerIndex].name} destroys ${target.bridge?"bridge":target.tunnel?"tunnel":"link"} segment owned by ${g.players[owner].name} on ${moon} (${nodeKey(target.a)}–${nodeKey(target.b)}). The affected connected link contained ${linkSegments.length} segment(s); 1 segment was removed, ${startCount-1} remain on that moon, and the attacker scores ${score} VP.`);
  return {destroyed:target,remainingSegments:score};
 }
 export function raidGoods(g,attackerIndex,ownerIndex,at,resource,moon=g.moon){
@@ -203,8 +203,9 @@ export function raidGoods(g,attackerIndex,ownerIndex,at,resource,moon=g.moon){
  if((g.players[ownerIndex].upgrades||[]).includes("Defensive Missiles"))throw Error("Defensive Missiles prevents red-card special effects from targeting this player.");
  const removed=Math.floor((city.goods?.[resource]||0)/2);
  if(!removed)throw Error("There are not enough goods of that type to remove any.");
+ const before=city.goods[resource]||0;
  city.goods[resource]-=removed;awardRedCardPoints(g,attackerIndex,removed);
- g.log.push(`${g.players[attackerIndex].name} removes ${removed} ${resource} from ${g.players[ownerIndex].name}'s city and scores ${removed} point(s).`);
+ g.log.push(`${g.players[attackerIndex].name} raids ${g.players[ownerIndex].name}'s ${moon} city at r${at.row}c${at.col}: ${resource} reduced from ${before} to ${city.goods[resource]} (${removed} removed); attacker scores ${removed} VP.`);
  return removed;
 }
 export function exchangeUpgrade(g,playerIndex,opponentIndex,ownUpgrade,theirUpgrade){
