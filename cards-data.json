@@ -61,7 +61,7 @@
     "effects": [
       [
         "Transport",
-        "Perform 2 Transport actions."
+        "Perform 3 Transport actions."
       ],
       [
         "Research",
@@ -111,7 +111,7 @@
       ],
       [
         "Transport",
-        "Perform 1 Transport action."
+        "Perform 2 Transport actions."
       ],
       [
         "Research",
@@ -143,7 +143,7 @@
       ],
       [
         "Transport",
-        "Perform 2 Transport actions."
+        "Perform 3 Transport actions."
       ],
       [
         "Research",
@@ -215,7 +215,7 @@
       ],
       [
         "Transport",
-        "Perform 1 Transport action."
+        "Perform 2 Transport actions."
       ],
       [
         "Research",
@@ -341,7 +341,7 @@
       ],
       [
         "Transport",
-        "Perform 1 Transport action."
+        "Perform 2 Transport actions."
       ]
     ]
   },
@@ -439,7 +439,7 @@
     "effects": [
       [
         "Transport",
-        "Perform 2 Transport actions. Instead of moving goods along built links, move them along a river. Begin at any city adjacent to a river and move goods to any other city adjacent to the same river. A river may consist of multiple connected river segments. Normal scoring still applies when goods are removed from another player's city."
+        "Perform 3 Transport actions. Instead of moving goods along built links, move them along a river. Begin at any city adjacent to a river and move goods to any other city adjacent to the same river. A river may consist of multiple connected river segments. Normal scoring still applies when goods are removed from another player's city."
       ]
     ]
   },
@@ -655,7 +655,7 @@
     "effects": [
       [
         "Transport",
-        "Perform 1 Transport action."
+        "Perform 2 Transport actions."
       ],
       [
         "Special",
@@ -729,7 +729,7 @@
       ],
       [
         "Transport",
-        "Perform 2 Transport actions."
+        "Perform 3 Transport actions."
       ]
     ]
   },
@@ -827,7 +827,7 @@
       ],
       [
         "Transport",
-        "Perform 3 Transport actions."
+        "Perform 4 Transport actions."
       ]
     ]
   },
@@ -837,7 +837,7 @@
     "effects": [
       [
         "Transport",
-        "Perform 2 Transport actions."
+        "Perform 3 Transport actions."
       ],
       [
         "Growth",
@@ -851,7 +851,7 @@
     "effects": [
       [
         "Transport",
-        "Perform 4 Transport actions."
+        "Perform 5 Transport actions."
       ],
       [
         "Research",
@@ -921,7 +921,7 @@
       ],
       [
         "Transport",
-        "Perform 1 Transport action."
+        "Perform 2 Transport actions."
       ]
     ]
   },
@@ -983,7 +983,7 @@
       ],
       [
         "Transport",
-        "Perform 1 Transport action."
+        "Perform 2 Transport actions."
       ],
       [
         "Growth",
@@ -1107,7 +1107,7 @@
     "effects": [
       [
         "Transport",
-        "Perform 3 Transport actions."
+        "Perform 4 Transport actions."
       ],
       [
         "Research",
