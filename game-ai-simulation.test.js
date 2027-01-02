@@ -1,7 +1,7 @@
 import test from "node:test";
 import {readFileSync} from "node:fs";
 import assert from "node:assert/strict";
-import {orderAIActions,orderAICardEffects,choosePlacement,chooseDice,chargeAI} from "./game-ai.js";
+import {orderAIActions,orderAICardEffects,choosePlacement,chooseDice,chargeAI,aiActionPriority} from "./game-ai.js";
 import {finishCharging,nextRound,produce,manufacture,grow,ACTIONS,findTransportRoute,createGame,initializeDecks,placementPlayer,placeCity,beginRoll,buildSegment,productionAt} from "./game-engine.js";
 import {chooseAIProductionCity,chooseAINewCityLocation,chooseAIGrowthDecision,chooseAIManufacturingOption,resolveAICardQueue,resolveAIBasicActions,resolveAIBuildAction,resolveAIHandLimit} from "./game-ai-resolver.js";
 
@@ -293,4 +293,22 @@ test("AI production favors a resource missing from a city's next upgrade",()=>{
  ]}]};
  const chosen=chooseAIProductionCity(g,0);
  assert.equal(chosen.col,1);
+});
+
+test("AI production priority falls sharply when a city is already overstocked",()=>{
+ const g={moon:"Titan",board:{rows:1,columns:1,terrain:[["plains"]],barriers:{horizontal_edges:[],vertical_edges:[]}},players:[{cities:[{moon:"Titan",row:1,col:1,level:1,goods:{food:20}}]}]};
+ const empty=structuredClone(g);empty.players[0].cities[0].goods={};
+ assert.ok(aiActionPriority(empty,0,"Produce")>aiActionPriority(g,0,"Produce"));
+});
+test("AI manufacturing priority falls when the manufactured good is already stockpiled",()=>{
+ const g={moon:"Titan",board,players:[{cities:[{moon:"Titan",row:1,col:1,level:2,goods:{metal:1,hydrocarbons:1}}]}]};
+ const stocked=structuredClone(g);stocked.players[0].cities[0].goods.industrial=8;
+ assert.ok(aiActionPriority(g,0,"Manufacture")>aiActionPriority(stocked,0,"Manufacture"));
+});
+test("AI prioritizes a ready city upgrade over manufacturing",()=>{
+ const g={moon:"Titan",board,players:[{cities:[{moon:"Titan",row:1,col:1,level:2,goods:{food:1,water:1,metal:1,hydrocarbons:1}}]}]};
+ assert.ok(aiActionPriority(g,0,"Grow")>aiActionPriority(g,0,"Manufacture"));
+});
+test("AI resolves transport before growth and growth before manufacturing",()=>{
+ assert.deepEqual(orderAIActions(["Manufacture","Grow","Transport","Produce"]),["Produce","Transport","Grow","Manufacture"]);
 });
