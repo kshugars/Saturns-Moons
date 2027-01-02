@@ -1026,30 +1026,48 @@
   "physical_board_groups": [
     {
       "id": "titan_face",
+      "mat_id": "quad_fold",
       "label": "Quad-Fold mat — Titan face",
       "moons": [
         "Titan"
       ]
     },
     {
-      "id": "rhea_iapetus_mat",
-      "label": "Big Mat A — Rhea / Iapetus opposite faces",
+      "id": "rhea_face",
+      "mat_id": "big_mat_a",
+      "label": "Big Mat A — Rhea face",
       "moons": [
-        "Rhea",
+        "Rhea"
+      ]
+    },
+    {
+      "id": "iapetus_face",
+      "mat_id": "big_mat_a",
+      "label": "Big Mat A — Iapetus reverse face",
+      "moons": [
         "Iapetus"
       ]
     },
     {
-      "id": "dione_tethys_mat",
-      "label": "Big Mat B — Dione / Tethys opposite faces",
+      "id": "dione_face",
+      "mat_id": "big_mat_b",
+      "label": "Big Mat B — Dione face",
       "moons": [
-        "Dione",
+        "Dione"
+      ]
+    },
+    {
+      "id": "tethys_face",
+      "mat_id": "big_mat_b",
+      "label": "Big Mat B — Tethys reverse face",
+      "moons": [
         "Tethys"
       ]
     },
     {
       "id": "mimas_enceladus_face",
-      "label": "Quad-Fold mat — Mimas + Enceladus together",
+      "mat_id": "quad_fold",
+      "label": "Quad-Fold mat — Mimas + Enceladus reverse face",
       "moons": [
         "Mimas",
         "Enceladus"
