@@ -227,13 +227,13 @@
           "crater",
           "wasteland",
           "ice_fields",
-          "wasteland",
+          "plains",
           "crater",
           "basin",
           "wasteland"
         ],
         [
-          "wasteland",
+          "plains",
           "crater",
           "wasteland",
           "wasteland",
@@ -247,14 +247,14 @@
           "crater",
           "wasteland",
           "wasteland",
-          "wasteland",
+          "plains",
           "crater"
         ],
         [
           "crater",
           "wasteland",
           "highlands",
-          "wasteland",
+          "plains",
           "wasteland",
           "basin",
           "ice_fields"
@@ -376,7 +376,8 @@
           }
         ]
       },
-      "special_spaces": []
+      "special_spaces": [],
+      "notes": "Plains added to diversify the resource landscape while retaining the crater-heavy terrain and chasms."
     },
     "Iapetus": {
       "rows": 4,
@@ -974,28 +975,41 @@
           "feature": "geothermal_zone",
           "cells": [
             [
-              2,
+              4,
+              1
+            ],
+            [
+              4,
               2
-            ],
-            [
-              2,
-              3
-            ],
-            [
-              3,
-              2
-            ],
-            [
-              3,
-              3
             ],
             [
               4,
               3
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              5,
+              2
+            ],
+            [
+              5,
+              3
+            ],
+            [
+              5,
+              4
             ]
           ]
         }
-      ]
+      ],
+      "notes": "Geothermal zone is an overlay across the southern/bottom portion of the moon and may overlap terrain spaces, geysers, and barriers."
     }
   },
   "shared_physical_boards": [
