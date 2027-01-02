@@ -190,7 +190,7 @@ test("AI keeps an acquired upgrade card in hand as a permanent upgrade",()=>{
  assert.equal(card.chargeSteps.length,0);
 });
 test("special effects downgrade cities, destroy segments, raid goods, and exchange upgrades",()=>{
- const g={players:[{name:"A",score:0,cities:[],upgrades:["Research Institute"]},{name:"B",score:0,cities:[],upgrades:["Gripper Tbm"]}],links:[],log:[]};
+ const g={players:[{name:"A",score:0,cities:[],upgrades:["Research Institute"],hand:[{name:"Research Institute",color:"White"}]},{name:"B",score:0,cities:[],upgrades:["Gripper Tbm"],hand:[{name:"Gripper Tbm",color:"Blue"}]}],links:[],log:[]};
  const low=city(g,1,1,1),target={row:2,col:2,level:3,goods:{food:5,water:2}};g.players[1].cities.push(target);
  assert.equal(downgradeCity(g,0,1,{row:2,col:2}).level,2);
  assert.equal(target.level,2);
@@ -867,12 +867,24 @@ test("basic actions use the weighted values from v2 action definitions",()=>{
  assignSymbol(g,0,0,"Produce");assert.equal(p.charge.Produce,2);
 });
 
-test("an upgrade can only be owned by one player at a time",()=>{
- const g={players:[{name:"A",upgrades:[]},{name:"B",upgrades:[]}],log:[]};
- assert.deepEqual(acquireUpgrade(g,0,"Military Patrols"),{acquired:true,alreadyOwned:false});
- assert.deepEqual(acquireUpgrade(g,1,"Military Patrols"),{acquired:false,ownerIndex:0});
- assert.deepEqual(g.players.map(p=>p.upgrades),[["Military Patrols"],[]]);
+test("a unique upgrade card leaves its deck while held and returns only when discarded",()=>{
+ const upgrade={name:"Military Patrols",color:"Red",effects:[["Upgrade","Permanent upgrade"]]};
+ const g={players:[{name:"A",upgrades:[],hand:[]},{name:"B",upgrades:[],hand:[]}],decks:{Red:[upgrade]},log:[]};
+ const drawn=research(g,0,"Red");
+ assert.equal(drawn.name,"Military Patrols");
+ assert.equal(g.decks.Red.length,0);
+ assert.throws(()=>research(g,1,"Red"),/deck is empty/);
+ acquireUpgrade(g,0,"Military Patrols");
+ assert.deepEqual(g.players[0].upgrades,["Military Patrols"]);
+ assert.throws(()=>acquireUpgrade(g,1,"Military Patrols"),/physical card is not in this player's hand/);
+ assert.equal(discardCard(g,0,0).name,"Military Patrols");
+ assert.equal(g.decks.Red.length,1);
+ const redrawn=research(g,1,"Red");
+ assert.equal(redrawn.name,"Military Patrols");
+ assert.deepEqual(g.players[0].upgrades,["Military Patrols"]);
+ assert.deepEqual(g.players[1].upgrades,[]);
 });
+
 test("an upgrade card stays in hand after activation and only returns when replaced",()=>{
  const card={name:"Research Institute",color:"White",effects:[["Upgrade","Permanent upgrade"]],chargeSteps:[{symbol:"Ideas",amount:1}],faceUp:true};
  const p={name:"AI",upgrades:[],hand:[card]};
