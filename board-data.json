@@ -1053,7 +1053,8 @@
       "moons": [
         "Mimas",
         "Enceladus"
-      ]
+      ],
+      "together": true
     }
   ]
 }
