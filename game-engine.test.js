@@ -413,14 +413,14 @@ test("city token limits remain player-wide across all selected moons",()=>{
 test("AI resolves resource-producing and transport actions before growth",()=>{assert.deepEqual(orderAIActions(["Grow","Build","Manufacture","Produce","Transport"]),["Produce","Transport","Grow","Manufacture","Build"])});
 test("AI prioritizes the city with the largest point gain when growing",()=>{assert.equal(growthPriority(5),13);assert.equal(growthPriority(4),8);assert.equal(growthPriority(2),3);assert.equal(growthPriority(1),2);assert.equal(growthPriority(6),0)});
 
-test("AI orders card effects so produced and manufactured goods can feed transport and growth",()=>{assert.deepEqual(orderAICardEffects([["Growth","grow"],["Transport","move"],["Manufacture","make"],["Produce","produce"],["Special","special"]]).map(x=>x[0]),["Produce","Transport","Growth","Manufacture","Special"])});
+test("card effects resolve in the exact order printed on the card",()=>{const effects=[["Growth","grow"],["Transport","move"],["Manufacture","make"],["Produce","produce"],["Special","special"]];assert.deepEqual(orderAICardEffects(effects),effects)});
 
 
-test("card integration: production, manufacturing, transport, then growth uses goods created earlier on the card",()=>{
+test("card integration preserves printed effect order rather than reordering for convenience",()=>{
  const b={rows:1,columns:2,terrain:[["highlands","plains"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
  const g={moon:"Titan",round:4,board:b,players:[{name:"AI",score:0,upgrades:[],cities:[{row:1,col:1,level:1,goods:{metal:1,hydrocarbons:1,industrial:1}},{row:1,col:2,level:1,goods:{}}]}],links:[],log:[]};
  const [produceType,transportType,growthType,manufactureType]=orderAICardEffects([["Growth","grow"],["Transport","move"],["Manufacture","make"],["Produce","produce"]]).map(x=>x[0]);
- assert.deepEqual([produceType,transportType,growthType,manufactureType],["Produce","Transport","Growth","Manufacture"]);
+ assert.deepEqual([produceType,transportType,growthType,manufactureType],["Growth","Transport","Manufacture","Produce"]);
  produce(g,0,{row:1,col:2});
  transportDirect(g,0,{row:1,col:1},{row:1,col:2},"industrial",{resolutionKey:"combo-card"});
  grow(g,0,{row:1,col:2},["food","industrial"]);
@@ -491,7 +491,7 @@ test("AI basic-action ordering leaves unknown actions last and stable",()=>{
 
 test("AI card-effect ordering is stable within each effect type",()=>{
  const effects=[["Research","first"],["Produce","p1"],["Research","second"],["Growth","g1"],["Produce","p2"]];
- assert.deepEqual(orderAICardEffects(effects),[["Produce","p1"],["Produce","p2"],["Growth","g1"],["Research","first"],["Research","second"]]);
+ assert.deepEqual(orderAICardEffects(effects),effects);
 });
 
 test("AI ordering helpers do not mutate the original action or effect arrays",()=>{
