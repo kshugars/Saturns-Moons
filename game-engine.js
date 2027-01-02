@@ -208,12 +208,24 @@ export function raidGoods(g,attackerIndex,ownerIndex,at,resource,moon=g.moon){
  g.log.push(`${g.players[attackerIndex].name} raids ${g.players[ownerIndex].name}'s ${moon} city at r${at.row}c${at.col}: ${resource} reduced from ${before} to ${city.goods[resource]} (${removed} removed); attacker scores ${removed} VP.`);
  return removed;
 }
+export function acquireUpgrade(g,playerIndex,upgradeName){
+ const player=g.players[playerIndex];
+ if(!player)throw Error("Choose a valid player.");
+ player.upgrades=player.upgrades||[];
+ const ownerIndex=g.players.findIndex((candidate,index)=>index!==playerIndex&&(candidate.upgrades||[]).includes(upgradeName));
+ if(ownerIndex>=0)return{acquired:false,ownerIndex};
+ if(player.upgrades.includes(upgradeName))return{acquired:true,alreadyOwned:true};
+ player.upgrades.push(upgradeName);
+ return{acquired:true,alreadyOwned:false};
+}
 export function exchangeUpgrade(g,playerIndex,opponentIndex,ownUpgrade,theirUpgrade){
  const p=g.players[playerIndex],op=g.players[opponentIndex];
  if(!op||opponentIndex===playerIndex)throw Error("Choose an opponent.");
  if((op.upgrades||[]).includes("Defensive Missiles"))throw Error("Defensive Missiles prevents red-card special effects from targeting this player.");
  const a=p.upgrades||[],b=op.upgrades||[],ai=a.indexOf(ownUpgrade),bi=b.indexOf(theirUpgrade);
  if(ai<0||bi<0)throw Error("Both players must hold the selected upgrades.");
+ if(ownUpgrade===theirUpgrade)throw Error("The two upgrades must be different.");
+ if(g.players.some((player,index)=>index!==playerIndex&&index!==opponentIndex&&(player.upgrades||[]).some(name=>name===ownUpgrade||name===theirUpgrade)))throw Error("An upgrade involved in this exchange is already owned by another player.");
  [a[ai],b[bi]]=[b[bi],a[ai]];
  const ownCardIndex=p.hand?.findIndex(card=>card.name===ownUpgrade)??-1,theirCardIndex=op.hand?.findIndex(card=>card.name===theirUpgrade)??-1;
  if(ownCardIndex>=0)p.completedCards=(p.completedCards||[]).filter(i=>i!==ownCardIndex).map(i=>i>ownCardIndex?i-1:i);
