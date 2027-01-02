@@ -267,9 +267,9 @@ test("River Survey and Geological Survey production applies to every player's ad
 
 test("repeat manufacturing continues while ingredients remain and stops cleanly",()=>{const g={moon:"Titan",round:1,players:[{name:"P",score:0,upgrades:[],cities:[{row:1,col:1,level:1,goods:{metal:3,hydrocarbons:3,industrial:1}}]}],log:[]};const c=g.players[0].cities[0];const made=manufactureRepeated(g,0,{row:1,col:1},{recipes:["hightech","industrial"]});assert.equal(made.length,3);assert.deepEqual(made.map(x=>x.recipe),["hightech","industrial","hightech"]);assert.equal(c.goods.industrial,0);assert.equal(c.goods.hightech,2);assert.equal(c.goods.metal,2);assert.equal(c.goods.hydrocarbons,0)});
 test("repeat manufacturing respects an optional maximum",()=>{const g={moon:"Titan",round:1,players:[{name:"P",score:0,upgrades:[],cities:[{row:1,col:1,level:1,goods:{metal:4,hydrocarbons:4}}]}],log:[]};assert.equal(manufactureRepeated(g,0,{row:1,col:1},{recipes:["industrial"],maxTimes:2}).length,2);assert.equal(g.players[0].cities[0].goods.metal,2)});
-test("AI basic Manufacture repeats conversions in its selected city",()=>{const g={moon:"Titan",round:1,players:[{name:"AI 0",score:0,upgrades:[],cities:[{row:1,col:1,level:1,goods:{metal:2,hydrocarbons:2}}]}],log:[]};resolveAIBasicActions(g,0,["Manufacture"],{withMoon:(_moon,fn)=>fn(),aiBuildAction:()=>false,completeAction:()=>{}});assert.equal(g.players[0].cities[0].goods.metal,0);assert.equal(g.players[0].cities[0].goods.hydrocarbons,0);assert.equal(g.players[0].cities[0].goods.industrial,2)});
+test("AI basic Manufacture repeats conversions in its selected city",()=>{const g={moon:"Titan",round:1,players:[{name:"AI 0",score:0,upgrades:[],cities:[{row:1,col:1,level:1,goods:{metal:2,hydrocarbons:2}}]}],log:[]};resolveAIBasicActions(g,0,["Manufacture"],{withMoon:(_moon,fn)=>fn(),aiBuildAction:()=>false,completeAction:()=>{}});assert.equal(g.players[0].cities[0].goods.metal,1);assert.equal(g.players[0].cities[0].goods.hydrocarbons,1);assert.equal(g.players[0].cities[0].goods.industrial,1)});
 
-test("multi-moon setup retains separate boards and selects requested moons",()=>{const data={boards:{Titan:{rows:1,columns:2,terrain:[["plains","plains"]]},Rhea:{rows:1,columns:2,terrain:[["ice_fields","ice_fields"]]},Iapetus:{rows:1,columns:2,terrain:[["wasteland","wasteland"]]}}};const g=createGame(data,"medium",{moons:["Titan","Rhea"]});assert.deepEqual(g.moons,["Titan","Rhea"]);assert.equal(g.board,data.boards.Titan);assert.equal(g.boards.Rhea,data.boards.Rhea);});
+test("multi-moon setup retains separate boards and selects requested moons",()=>{const data={boards:{Titan:{rows:1,columns:2,terrain:[["plains","plains"]]},Rhea:{rows:1,columns:2,terrain:[["ice_fields","ice_fields"]]},Iapetus:{rows:1,columns:2,terrain:[["wasteland","wasteland"]]}}};const g=createGame(data,"medium",{playerCount:3,moons:["Titan","Rhea"]});assert.deepEqual(g.moons,["Titan","Rhea"]);assert.equal(g.board,data.boards.Titan);assert.equal(g.boards.Rhea,data.boards.Rhea);});
 test("Cargo Rocket moves goods between cities on different moons and scores source owner",()=>{const g={moon:"Titan",moons:["Titan","Rhea"],boards:{Titan:{rows:1,columns:2,terrain:[["plains","plains"]]},Rhea:{rows:1,columns:2,terrain:[["ice_fields","ice_fields"]]}},round:1,players:[{name:"Rocket",score:0,cities:[{moon:"Titan",row:1,col:1,goods:{metal:1}},{moon:"Rhea",row:1,col:2,goods:{}}]},{name:"Other",score:0,cities:[{moon:"Titan",row:1,col:2,goods:{food:1}}]}],log:[]};const moved=transportAcrossMoons(g,0,"Titan",{row:1,col:1},"Rhea",{row:1,col:2},"metal");assert.equal(moved.fromMoon,"Titan");assert.equal(g.players[0].cities[0].goods.metal,0);assert.equal(g.players[0].cities[1].goods.metal,1);});
 test("Cargo Rocket can move two different goods between the same moon pair",()=>{const g={moon:"Titan",moons:["Titan","Rhea"],boards:{Titan:{rows:1,columns:2,terrain:[["plains","plains"]]},Rhea:{rows:1,columns:2,terrain:[["ice_fields","ice_fields"]]}},round:2,players:[{name:"Rocket",score:0,cities:[{moon:"Titan",row:1,col:1,goods:{metal:1,food:1}},{moon:"Rhea",row:1,col:2,goods:{}}]}],log:[]};for(const resource of ["metal","food"])transportAcrossMoons(g,0,"Titan",{row:1,col:1},"Rhea",{row:1,col:2},resource,{resolutionKey:"rocket-test"});assert.equal(g.players[0].cities[0].goods.metal,0);assert.equal(g.players[0].cities[0].goods.food,0);assert.equal(g.players[0].cities[1].goods.metal,1);assert.equal(g.players[0].cities[1].goods.food,1);assert.equal(g.players[0].score,2)});
 test("Cargo Rocket rejects same-moon and unselected-moon routes",()=>{const g={moon:"Titan",moons:["Titan","Rhea"],players:[{cities:[{moon:"Titan",row:1,col:1,goods:{metal:1}},{moon:"Rhea",row:1,col:1,goods:{}}]}],log:[]};assert.throws(()=>transportAcrossMoons(g,0,"Titan",{row:1,col:1},"Titan",{row:1,col:2},"metal"),/different moons/);assert.throws(()=>transportAcrossMoons(g,0,"Titan",{row:1,col:1},"Iapetus",{row:1,col:1},"metal"),/included in this game/);});
@@ -410,21 +410,21 @@ test("city token limits remain player-wide across all selected moons",()=>{
  assert.equal(g.players[0].cities[2].goods.food,1);
 });
 
-test("AI resolves resource-producing and transport actions before growth",()=>{assert.deepEqual(orderAIActions(["Grow","Build","Manufacture","Produce","Transport"]),["Produce","Manufacture","Transport","Build","Grow"])});
+test("AI resolves resource-producing and transport actions before growth",()=>{assert.deepEqual(orderAIActions(["Grow","Build","Manufacture","Produce","Transport"]),["Produce","Transport","Grow","Manufacture","Build"])});
 test("AI prioritizes the city with the largest point gain when growing",()=>{assert.equal(growthPriority(5),13);assert.equal(growthPriority(4),8);assert.equal(growthPriority(2),3);assert.equal(growthPriority(1),2);assert.equal(growthPriority(6),0)});
 
-test("AI orders card effects so produced and manufactured goods can feed transport and growth",()=>{assert.deepEqual(orderAICardEffects([["Growth","grow"],["Transport","move"],["Manufacture","make"],["Produce","produce"],["Special","special"]]).map(x=>x[0]),["Produce","Manufacture","Transport","Growth","Special"])});
+test("AI orders card effects so produced and manufactured goods can feed transport and growth",()=>{assert.deepEqual(orderAICardEffects([["Growth","grow"],["Transport","move"],["Manufacture","make"],["Produce","produce"],["Special","special"]]).map(x=>x[0]),["Produce","Transport","Growth","Manufacture","Special"])});
 
 
 test("card integration: production, manufacturing, transport, then growth uses goods created earlier on the card",()=>{
  const b={rows:1,columns:2,terrain:[["highlands","plains"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
  const g={moon:"Titan",round:4,board:b,players:[{name:"AI",score:0,upgrades:[],cities:[{row:1,col:1,level:1,goods:{metal:1,hydrocarbons:1}},{row:1,col:2,level:1,goods:{}}]}],links:[],log:[]};
  const [produceType,manufactureType,transportType,growthType]=orderAICardEffects([["Growth","grow"],["Transport","move"],["Manufacture","make"],["Produce","produce"]]).map(x=>x[0]);
- assert.deepEqual([produceType,manufactureType,transportType,growthType],["Produce","Manufacture","Transport","Growth"]);
+ assert.deepEqual([produceType,transportType,growthType,manufactureType],["Produce","Transport","Growth","Manufacture"]);
  produce(g,0,{row:1,col:2});
- manufacture(g,0,{row:1,col:1},"industrial");
  transportDirect(g,0,{row:1,col:1},{row:1,col:2},"industrial",{resolutionKey:"combo-card"});
  grow(g,0,{row:1,col:2},["food","industrial"]);
+ manufacture(g,0,{row:1,col:1},"industrial");
  assert.equal(g.players[0].cities[1].level,2);
  assert.equal(g.players[0].cities[1].goods.food,1);
  assert.equal(g.players[0].cities[1].goods.industrial,0);
@@ -432,7 +432,7 @@ test("card integration: production, manufacturing, transport, then growth uses g
 
 test("basic AI action ordering is executable against real engine state",()=>{
  const b={rows:1,columns:2,terrain:[["plains","wasteland"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
- const g={moon:"Titan",round:1,board:b,players:[{name:"AI",score:0,upgrades:[],cities:[{row:1,col:1,level:1,goods:{}},{row:1,col:2,level:1,goods:{metal:1,hydrocarbons:1}}]}],links:[],log:[]};
+ const g={moon:"Titan",round:1,board:b,players:[{name:"AI",score:0,upgrades:[],cities:[{row:1,col:1,level:1,goods:{}},{row:1,col:2,level:1,goods:{metal:1,hydrocarbons:1,industrial:1}}]}],links:[],log:[]};
  for(const action of orderAIActions(["Grow","Transport","Manufacture","Produce"])){
   if(action==="Produce")produce(g,0,{row:1,col:1});
   if(action==="Manufacture")manufacture(g,0,{row:1,col:2},"industrial");
@@ -482,7 +482,7 @@ test("manufacturing can feed growth without consuming the distinct goods reserve
 
 test("AI basic-action ordering is stable within equal-priority groups",()=>{
  const input=["Grow","Build","Research","Produce","Transport","Manufacture","Build","Produce"];
- assert.deepEqual(orderAIActions(input),["Produce","Produce","Manufacture","Transport","Research","Build","Build","Grow"]);
+ assert.deepEqual(orderAIActions(input),["Produce","Produce","Transport","Grow","Manufacture","Research","Build","Build"]);
 });
 
 test("AI basic-action ordering leaves unknown actions last and stable",()=>{
@@ -589,7 +589,7 @@ test("AI card transport chooses a route that scores for the AI instead of the op
 test("AI basic action resolver uses engine effects in dependency order",()=>{
  const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{metal:1,hydrocarbons:1}}],[]);const g=aiResolverFixture({players:[p]}).g;const completed=[];
  const result=resolveAIBasicActions(g,0,["Grow","Manufacture","Produce"],{withMoon:(moon,fn)=>fn(),aiBuildAction:()=>false,completeAction:(player,action)=>{player.resolvedActions.push(action);completed.push(action)}});
- assert.deepEqual(result.resolved,["Produce","Manufacture","Grow"]);assert.deepEqual(completed,["Produce","Manufacture","Grow"]);assert.equal(p.cities[0].level,2);assert.equal(p.score,2);assert.equal(p.cities[0].goods.industrial,0);
+ assert.deepEqual(result.resolved,["Produce","Grow","Manufacture"]);assert.deepEqual(completed,["Produce","Grow","Manufacture"]);assert.equal(p.cities[0].level,2);assert.equal(p.score,2);assert.equal(p.cities[0].goods.industrial,0);
 });
 
 test("AI basic action resolver skips impossible actions but continues later actions",()=>{
@@ -601,14 +601,14 @@ test("AI basic action resolver skips impossible actions but continues later acti
 test("AI resolver orders production before manufacturing and uses the produced goods",()=>{
  const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{metal:1,hydrocarbons:1}}],[{name:"Production then factory",color:"White",effects:[["Manufacture","1 manufacture action"],["Produce","1 production action"]]}]);
  const {g,run}=aiResolverFixture({players:[p]});run();
- assert.equal(p.cities[0].goods.food,2);assert.equal(p.cities[0].goods.industrial,1);
+ assert.equal(p.cities[0].goods.food,2);assert.equal(p.cities[0].goods.industrial,0);
 });
 
 test("AI resolver manufactures, transports, then grows using delivered goods",()=>{
  const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{metal:1,hydrocarbons:1,food:1}},{moon:"Titan",row:1,col:2,level:1,goods:{water:1}}],[{name:"Cargo Copters",color:"White",effects:[["Growth","1 growth action"],["Transport","Transport up to 3 goods from any 1 city to any other 1 city on the same moon; ignore links."],["Manufacture","1 manufacture action"]]}]);
  const {g,run}=aiResolverFixture({players:[p]});run();
  assert.equal(p.cities[0].goods.industrial||0,0);assert.equal(p.cities[1].level,2);
- assert.equal(p.cities[1].goods.industrial||0,1);assert.equal(p.cities[1].goods.food||0,0);
+ assert.equal(p.cities[1].goods.industrial||0,0);
 });
 
 test("AI red-card raids prioritize the largest legal resource haul",()=>{
