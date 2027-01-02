@@ -220,6 +220,21 @@ test("bonus charge can complete actions and cards, and charge reduction removes 
 test("symbol conversion upgrades enable their stated alternate charge symbols",()=>{const p={upgrades:["Research Institute","Environmental Studies","Mercenaries","Military Academy"]};assert.deepEqual(chargeSymbols(p,"Population"),["Population","Ideas"]);assert.deepEqual(chargeSymbols(p,"Ideas"),["Ideas","Nature","Command"]);assert.deepEqual(chargeSymbols(p,"Money"),["Money","Equipment","Weapons"]);assert.deepEqual(chargeSymbols({upgrades:["Technical Training Center","Employment Center"]},"Ideas"),["Ideas","Labor"]);assert.deepEqual(chargeSymbols({upgrades:["Business School","Immigration Center"]},"Money"),["Money","Leadership"]);assert.deepEqual(chargeSymbols({upgrades:["Labor Assistants"]},"Labor"),["Labor","Science"]);assert.deepEqual(chargeSymbols({upgrades:["Industrial Control Center"]},"Leadership"),["Leadership","Industry"])});
 test("converted symbols can charge a basic action and a card",()=>{const g={phase:"charge",players:[{upgrades:["Research Institute"],charge:Object.fromEntries(Object.keys(ACTIONS).map(k=>[k,0])),hand:[{name:"Research Computer",chargeSteps:[]}]}],rolled:[{symbol:"Population"}],log:[]};assert.equal(assignSymbol(g,0,0,"Manufacture").players[0].charge.Manufacture,1);const g2={phase:"charge",players:[{upgrades:["Research Institute"],charge:Object.fromEntries(Object.keys(ACTIONS).map(k=>[k,0])),hand:[{name:"Research Computer",chargeSteps:[]}]}],rolled:[{symbol:"Population"}],log:[]};const data=JSON.parse(readFileSync(new URL("./card-charge-data.json",import.meta.url),"utf8"));assert.equal(assignCardSymbol(g2,0,0,0,data),1)});
 
+test("exchanging permanent upgrades also exchanges their retained cards",()=>{
+ const ownCard={name:"Research Institute",color:"White",chargeSteps:[],faceUp:false,activated:true};
+ const theirCard={name:"Gripper Tbm",color:"Blue",chargeSteps:[],faceUp:false,activated:true};
+ const g={players:[
+  {name:"A",score:0,upgrades:["Research Institute"],hand:[{name:"Other"},ownCard],completedCards:[]},
+  {name:"B",score:0,upgrades:["Gripper Tbm"],hand:[theirCard],completedCards:[]}
+ ],log:[]};
+ exchangeUpgrade(g,0,1,"Research Institute","Gripper Tbm");
+ assert.deepEqual(g.players[0].upgrades,["Gripper Tbm"]);
+ assert.deepEqual(g.players[1].upgrades,["Research Institute"]);
+ assert.ok(g.players[0].hand.includes(theirCard));
+ assert.ok(g.players[1].hand.includes(ownCard));
+ assert.ok(!g.players[0].hand.includes(ownCard));
+ assert.ok(!g.players[1].hand.includes(theirCard));
+});
 test("Defensive Missiles blocks red-card city, link, raid and Espionage effects",()=>{const g={players:[{name:"Attacker",score:0,upgrades:[],cities:[]},{name:"Defender",score:0,upgrades:["Defensive Missiles"],cities:[{row:1,col:1,level:2,goods:{metal:4}}]}],links:[{owner:1,a:{row:1,col:1},b:{row:1,col:2}}]};assert.throws(()=>downgradeCity(g,0,1,{row:1,col:1}),/Defensive Missiles/);assert.throws(()=>raidGoods(g,0,1,{row:1,col:1},"metal"),/Defensive Missiles/);assert.throws(()=>destroySegment(g,0,0),/Defensive Missiles/);assert.throws(()=>exchangeUpgrade(g,0,1,"x","Defensive Missiles"),/Defensive Missiles/)});
 test("Smart Cargo Scanner scores when an opponent moves hightech from its city or across its link",()=>{const g={players:[{name:"Mover",score:0,upgrades:[],cities:[{row:1,col:1,level:1,goods:{hightech:1}}]},{name:"Scanner",score:0,upgrades:["Smart Cargo Scanner"],cities:[{row:1,col:2,level:1,goods:{}}]}],board:{rows:2,columns:2,barriers:{horizontal_edges:[],vertical_edges:[]}},links:[{owner:1,a:{row:1,col:1},b:{row:1,col:2}}],round:1,log:[]};const result=transport(g,0,{row:1,col:1},{row:1,col:2},"hightech");assert.equal(g.players[1].score,2);assert.equal(result.resource,"hightech")});
 
