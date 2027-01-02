@@ -174,7 +174,7 @@
       }
     },
     {
-      "name": "River Survey Drone",
+      "name": "River Mapping Drone",
       "color": "White",
       "charge": 4,
       "symbols": {
@@ -214,7 +214,7 @@
       }
     },
     {
-      "name": "Research Institute",
+      "name": "Research Laboratory",
       "color": "White",
       "charge": 5,
       "symbols": {
@@ -224,7 +224,7 @@
       }
     },
     {
-      "name": "Technical Training Center",
+      "name": "Technical Training Facility",
       "color": "White",
       "charge": 4,
       "symbols": {
@@ -234,7 +234,7 @@
       }
     },
     {
-      "name": "Employment Center",
+      "name": "Workforce Training Center",
       "color": "White",
       "charge": 4,
       "symbols": {
@@ -243,7 +243,7 @@
       }
     },
     {
-      "name": "Business School",
+      "name": "Commercial Training Center",
       "color": "White",
       "charge": 4,
       "symbols": {
@@ -252,7 +252,7 @@
       }
     },
     {
-      "name": "Immigration Center",
+      "name": "Population Processing Center",
       "color": "White",
       "charge": 4,
       "symbols": {
@@ -271,7 +271,7 @@
       }
     },
     {
-      "name": "Ultrasonic Purification",
+      "name": "Ultrasonic Water Purifier",
       "color": "Green",
       "charge": 5,
       "symbols": {
@@ -300,7 +300,7 @@
       }
     },
     {
-      "name": "Vertical Farming",
+      "name": "Vertical Farm",
       "color": "Green",
       "charge": 5,
       "symbols": {
@@ -406,7 +406,7 @@
       }
     },
     {
-      "name": "Advanced Agricultural Research",
+      "name": "Fertilizer Spreader",
       "color": "Green",
       "charge": 6,
       "symbols": {
@@ -416,7 +416,7 @@
       }
     },
     {
-      "name": "Fiber Composite Pipes",
+      "name": "Water Booster Pump",
       "color": "Green",
       "charge": 4,
       "symbols": {
@@ -425,7 +425,7 @@
       }
     },
     {
-      "name": "Advanced Metallurgy",
+      "name": "Metal Smelter",
       "color": "Green",
       "charge": 6,
       "symbols": {
@@ -435,7 +435,7 @@
       }
     },
     {
-      "name": "Advanced Geology",
+      "name": "Deep Drilling Rig",
       "color": "Green",
       "charge": 5,
       "symbols": {
@@ -445,7 +445,7 @@
       }
     },
     {
-      "name": "Environmental Studies",
+      "name": "Ecology Laboratory",
       "color": "Green",
       "charge": 3,
       "symbols": {
@@ -454,7 +454,7 @@
       }
     },
     {
-      "name": "Advanced Fabricator",
+      "name": "High-Tech Fabrication Machine",
       "color": "Blue",
       "charge": 5,
       "symbols": {
@@ -501,7 +501,7 @@
       }
     },
     {
-      "name": "Hightech Production Line",
+      "name": "High-Tech Assembly Line",
       "color": "Blue",
       "charge": 6,
       "symbols": {
@@ -522,7 +522,7 @@
       }
     },
     {
-      "name": "Mobile Research Lab",
+      "name": "Mobile Science Laboratory",
       "color": "Blue",
       "charge": 3,
       "symbols": {
@@ -570,7 +570,7 @@
       }
     },
     {
-      "name": "Single Shield Tbm",
+      "name": "Single-Shield Tunnel Boring Machine",
       "color": "Blue",
       "charge": 5,
       "symbols": {
@@ -590,7 +590,7 @@
       }
     },
     {
-      "name": "Smart Cargo Scanner",
+      "name": "Cargo Inspection Scanner",
       "color": "Blue",
       "charge": 3,
       "symbols": {
@@ -599,7 +599,7 @@
       }
     },
     {
-      "name": "Manufacturing Optimizer",
+      "name": "Factory Automation System",
       "color": "Blue",
       "charge": 4,
       "symbols": {
@@ -608,7 +608,7 @@
       }
     },
     {
-      "name": "Labor Assistants",
+      "name": "Robotic Labor Crew",
       "color": "Blue",
       "charge": 2,
       "symbols": {
@@ -625,7 +625,7 @@
       }
     },
     {
-      "name": "Gripper Tbm",
+      "name": "Gripper Tunnel Boring Machine",
       "color": "Blue",
       "charge": 4,
       "symbols": {
@@ -826,7 +826,7 @@
       }
     },
     {
-      "name": "Hydroshield Tbm",
+      "name": "Hydroshield Tunnel Boring Machine",
       "color": "Yellow",
       "charge": 3,
       "symbols": {
@@ -835,7 +835,7 @@
       }
     },
     {
-      "name": "Industrial Control Center",
+      "name": "Factory Control Station",
       "color": "Yellow",
       "charge": 3,
       "symbols": {
@@ -844,7 +844,7 @@
       }
     },
     {
-      "name": "Military Planning",
+      "name": "Command Center",
       "color": "Red",
       "charge": 4,
       "symbols": {
@@ -880,7 +880,7 @@
       }
     },
     {
-      "name": "Espionage",
+      "name": "Intelligence Satellite",
       "color": "Red",
       "charge": 4,
       "symbols": {
@@ -934,7 +934,7 @@
       }
     },
     {
-      "name": "Jetpack Soilders",
+      "name": "Jetpack Soldiers",
       "color": "Red",
       "charge": 2,
       "symbols": {
@@ -959,7 +959,7 @@
       }
     },
     {
-      "name": "Strategic Bombing",
+      "name": "Bomber Squadron",
       "color": "Red",
       "charge": 4,
       "symbols": {
@@ -987,7 +987,7 @@
       }
     },
     {
-      "name": "Defensive Missiles",
+      "name": "Missile Defense Battery",
       "color": "Red",
       "charge": 2,
       "symbols": {
@@ -1004,7 +1004,7 @@
       }
     },
     {
-      "name": "Military Academy",
+      "name": "Military Training Facility",
       "color": "Red",
       "charge": 3,
       "symbols": {
