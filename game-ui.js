@@ -31,7 +31,7 @@ function renderBoard(moon,board){
    let direction=null;
    if(a.row===r+1&&a.col===c+1)direction=dc===1?"right":dc===-1?"left":dr===1?"down":"up";
    else if(b.row===r+1&&b.col===c+1)direction=dc===1?"left":dc===-1?"right":dr===1?"up":"down";
-   if(direction){const line=document.createElement("span");line.className="built-link "+direction;line.style.setProperty("--link-color",playerColor(link.owner));line.title=game.players[link.owner].name+" link segment";cell.append(line)}
+   if(direction){const same=links.filter(other=>(other.a.row===a.row&&other.a.col===a.col&&other.b.row===b.row&&other.b.col===b.col)||(other.a.row===b.row&&other.a.col===b.col&&other.b.row===a.row&&other.b.col===a.col));const lane=same.indexOf(link),offset=(lane-(same.length-1)/2)*5;const line=document.createElement("span");line.className="built-link "+direction+(same.length>1?" overlapping":"");line.style.setProperty("--link-color",playerColor(link.owner));line.style.setProperty("--overlap-offset",offset+"px");line.title=game.players[link.owner].name+" link segment"+(same.length>1?" ("+(lane+1)+" of "+same.length+" overlapping segments)":"");cell.append(line)}
   }
   const found=cities.find(x=>x.city.row===r+1&&x.city.col===c+1);
   if(found){
