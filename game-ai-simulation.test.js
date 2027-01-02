@@ -261,7 +261,7 @@ test("full AI-only simulations maintain valid state across 60 rounds at every pl
   let seed=481516;
   Math.random=()=>{seed=(seed*48271)%2147483647;return seed/2147483647};
   try{
-    const cases=[[2,["Titan"]],[3,["Rhea","Titan"]],[4,["Dione","Titan"]],[5,["Enceladus","Mimas","Titan","Rhea"]],[6,["Rhea","Dione","Titan"]]];
+    const cases=[[2,["Titan"]],[3,["Rhea","Titan"]],[4,["Dione","Titan"]],[5,["Enceladus","Mimas","Rhea","Dione"]],[6,["Rhea","Dione","Titan"]]];
     for(const[count,moons]of cases){
       const game=runFullAIOnlyGame(count,moons,60);
       assert.ok(game.phase==="gameover"||(game.phase==="roll"&&game.round===61),`${count}-player AI simulation stalled at round ${game.round}: ${game.phase}; scores=${game.players.map(p=>p.score).join(", ")}; lastLog=${game.log.slice(-12).join(" || ")}`);
