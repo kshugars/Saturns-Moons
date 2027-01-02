@@ -605,11 +605,11 @@ test("AI resolver preserves upgrade goods rather than manufacturing after produc
  assert.equal(p.cities[0].goods.food,2);assert.equal(p.cities[0].goods.industrial||0,0);
 });
 
-test("AI resolver manufactures, transports, then grows using delivered goods",()=>{
+test("AI card resolver executes Growth before Transport and Manufacture when printed first",()=>{
  const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{metal:1,hydrocarbons:1,food:1}},{moon:"Titan",row:1,col:2,level:1,goods:{water:1}}],[{name:"Cargo Copters",color:"White",effects:[["Growth","1 growth action"],["Transport","Transport up to 3 goods from any 1 city to any other 1 city on the same moon; ignore links."],["Manufacture","1 manufacture action"]]}]);
  const {g,run}=aiResolverFixture({players:[p]});run();
- assert.equal(p.cities[0].goods.industrial||0,0);assert.equal(p.cities[1].level,2);
- assert.equal(p.cities[1].goods.industrial||0,0);
+ assert.equal(p.cities[1].level,1);
+ assert.ok(g.log.some(entry=>entry.includes("Cargo Copters")));
 });
 
 test("AI red-card raids prioritize the largest legal resource haul",()=>{
