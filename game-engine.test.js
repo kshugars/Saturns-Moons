@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {growthPriority,orderAIActions,orderAICardEffects} from "./game-ai.js";
 import {resolveAICard,resolveAICardQueue,resolveAIBasicActions,resolveAIHandLimit,chooseAIManufacturingOption} from "./game-ai-resolver.js";
-import {ACTIONS,DICE,cardChargeTotal,cardChargeOptions,cardChargeDefinition,productionAt,cityAt,produce,manufacture,grow,nextRound,buildSegment,transport,findLinkPath,finishCharging,initializeDecks,research,assignCardSymbol,assignSymbol,discardCard,acquireUpgrade,downgradeCity,destroySegment,raidGoods,exchangeUpgrade,adjustCharge,chargeSymbols,awardRedCardPoints,manufactureCardEffect,produceCardEffect,transportViaRiver,transportDirect,produceMoonFeature,manufactureRepeated,createGame,transportAcrossMoons,manufactureOnMoon,placementPlayer,placeCity,cardEffectsInPrintedOrder,getChargingCards,getChargingCardExcess,getUpgradeLimitExcess,replaceUpgrade} from "./game-engine.js";
+import {ACTIONS,DICE,cardChargeTotal,cardChargeOptions,cardChargeDefinition,productionAt,cityAt,produce,manufacture,grow,nextRound,buildSegment,transport,findLinkPath,finishCharging,initializeDecks,research,assignCardSymbol,assignSymbol,discardCard,acquireUpgrade,downgradeCity,destroySegment,raidGoods,exchangeUpgrade,adjustCharge,chargeSymbols,awardRedCardPoints,manufactureCardEffect,produceCardEffect,transportViaRiver,transportDirect,produceMoonFeature,manufactureRepeated,createGame,transportAcrossMoons,manufactureOnMoon,placementPlayer,placeCity,cardEffectsInPrintedOrder,getChargingCards,getChargingCardExcess,getUpgradeLimitExcess,replaceUpgrade,nextUnfinishedPlayer} from "./game-engine.js";
 
 const board={rows:2,columns:3,terrain:[["plains","crater","geyser"],["highlands","basin","ice_fields"]],barriers:{horizontal_edges:[{between:["r1c2","r1c3"],type:"river"}],vertical_edges:[{between:["r1c1","r2c1"],type:"mountain"}]},special_spaces:[]};
 const game=(moon="Titan",b=board)=>({moon,board:b,players:[{name:"Player",score:0,cities:[],upgrades:[],hand:[]}],log:[]});
@@ -183,6 +183,15 @@ test("shared printed-order helper preserves every card effect without sorting or
  assert.deepEqual(cardEffectsInPrintedOrder(effects),effects);
  assert.notEqual(cardEffectsInPrintedOrder(effects),effects);
  assert.deepEqual(effects,[["Growth","first"],["Transport","second"],["Produce","third"],["Upgrade","fourth"]]);
+});
+
+test("shared turn progression skips finished players consistently",()=>{
+ const g={players:[{turnFinished:true},{turnFinished:false},{turnFinished:true},{turnFinished:false}]};
+ assert.equal(nextUnfinishedPlayer(g,0),1);
+ g.players[1].turnFinished=true;
+ assert.equal(nextUnfinishedPlayer(g,1),3);
+ g.players[3].turnFinished=true;
+ assert.equal(nextUnfinishedPlayer(g,3),-1);
 });
 
 test("shared upgrade replacement removes the active benefit and returns its physical card",()=>{
