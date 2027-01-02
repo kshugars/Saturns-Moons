@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {growthPriority,orderAIActions,orderAICardEffects} from "./game-ai.js";
 import {resolveAICard,resolveAICardQueue,resolveAIBasicActions,resolveAIHandLimit,chooseAIManufacturingOption} from "./game-ai-resolver.js";
-import {ACTIONS,DICE,cardChargeTotal,cardChargeOptions,cardChargeDefinition,productionAt,cityAt,produce,manufacture,grow,nextRound,buildSegment,transport,findLinkPath,finishCharging,initializeDecks,research,assignCardSymbol,assignSymbol,discardCard,acquireUpgrade,downgradeCity,destroySegment,raidGoods,exchangeUpgrade,adjustCharge,chargeSymbols,awardRedCardPoints,manufactureCardEffect,produceCardEffect,transportViaRiver,transportDirect,produceMoonFeature,manufactureRepeated,createGame,transportAcrossMoons,manufactureOnMoon,placementPlayer,placeCity} from "./game-engine.js";
+import {ACTIONS,DICE,cardChargeTotal,cardChargeOptions,cardChargeDefinition,productionAt,cityAt,produce,manufacture,grow,nextRound,buildSegment,transport,findLinkPath,finishCharging,initializeDecks,research,assignCardSymbol,assignSymbol,discardCard,acquireUpgrade,downgradeCity,destroySegment,raidGoods,exchangeUpgrade,adjustCharge,chargeSymbols,awardRedCardPoints,manufactureCardEffect,produceCardEffect,transportViaRiver,transportDirect,produceMoonFeature,manufactureRepeated,createGame,transportAcrossMoons,manufactureOnMoon,placementPlayer,placeCity,cardEffectsInPrintedOrder,getChargingCards,getChargingCardExcess,getUpgradeLimitExcess,replaceUpgrade} from "./game-engine.js";
 
 const board={rows:2,columns:3,terrain:[["plains","crater","geyser"],["highlands","basin","ice_fields"]],barriers:{horizontal_edges:[{between:["r1c2","r1c3"],type:"river"}],vertical_edges:[{between:["r1c1","r2c1"],type:"mountain"}]},special_spaces:[]};
 const game=(moon="Titan",b=board)=>({moon,board:b,players:[{name:"Player",score:0,cities:[],upgrades:[],hand:[]}],log:[]});
@@ -168,6 +168,32 @@ test("owned upgrade cards stay in hand and cannot be charged again",()=>{
  assert.deepEqual(p.completedCards,[]);
  assert.equal(p.hand.length,1);
 });
+test("shared card-zone helpers enforce independent charging and upgrade limits",()=>{
+ const p={upgrades:["Permanent Upgrade"],hand:[{name:"Permanent Upgrade",chargeSteps:[]},...["A","B","C","D","E"].map(name=>({name,chargeSteps:[]}))]};
+ const chargeData={cards:["A","B","C","D","E"].map(name=>[name,2,"PI",[]])};
+ assert.equal(getChargingCards(p,chargeData).length,5);
+ assert.equal(getChargingCardExcess(p,chargeData),1);
+ assert.equal(getUpgradeLimitExcess(p),0);
+ p.upgrades.push("Another Upgrade","Third Upgrade","Fourth Upgrade","Fifth Upgrade");
+ assert.equal(getUpgradeLimitExcess(p),1);
+});
+
+test("shared printed-order helper preserves every card effect without sorting or mutation",()=>{
+ const effects=[["Growth","first"],["Transport","second"],["Produce","third"],["Upgrade","fourth"]];
+ assert.deepEqual(cardEffectsInPrintedOrder(effects),effects);
+ assert.notEqual(cardEffectsInPrintedOrder(effects),effects);
+ assert.deepEqual(effects,[["Growth","first"],["Transport","second"],["Produce","third"],["Upgrade","fourth"]]);
+});
+
+test("shared upgrade replacement removes the active benefit and returns its physical card",()=>{
+ const card={name:"Research Institute",color:"White",effects:[["Upgrade","Permanent upgrade"]]};
+ const g={players:[{name:"P",upgrades:["Research Institute"],hand:[card]}],decks:{White:[]},log:[]};
+ assert.equal(replaceUpgrade(g,0,"Research Institute"),card);
+ assert.deepEqual(g.players[0].upgrades,[]);
+ assert.equal(g.players[0].hand.length,0);
+ assert.equal(g.decks.White[0].name,"Research Institute");
+});
+
 test("AI hand limit protects owned upgrade cards without reducing the normal hand below four",()=>{
  const p={name:"AI",upgrades:["Research Institute"],hand:[
   {name:"Research Institute",chargeSteps:[]},
