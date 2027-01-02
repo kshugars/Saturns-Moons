@@ -598,10 +598,10 @@ test("AI basic action resolver skips impossible actions but continues later acti
  assert.deepEqual(completed,["Produce","Grow","Manufacture"]);assert.equal(p.cities[0].goods.food,2);assert.equal(p.cities[0].level,1);assert.ok(g.log.some(x=>x.includes("could not manufacture")));
 });
 
-test("AI resolver orders production before manufacturing and uses the produced goods",()=>{
+test("AI resolver preserves upgrade goods rather than manufacturing after production",()=>{
  const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{metal:1,hydrocarbons:1}}],[{name:"Production then factory",color:"White",effects:[["Manufacture","1 manufacture action"],["Produce","1 production action"]]}]);
  const {g,run}=aiResolverFixture({players:[p]});run();
- assert.equal(p.cities[0].goods.food,2);assert.equal(p.cities[0].goods.industrial,0);
+ assert.equal(p.cities[0].goods.food,2);assert.equal(p.cities[0].goods.industrial||0,0);
 });
 
 test("AI resolver manufactures, transports, then grows using delivered goods",()=>{
