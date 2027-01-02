@@ -115,7 +115,7 @@ export function chargeAI(g,playerIndex=1){
  for(const roll of rolls){
   const used=Object.values(p.charge).filter(n=>n>0).length+p.hand.filter(card=>cardChargeTotal(card)>0).length;
   const effective=chargeSymbols(p,roll.symbol),candidates=[];
-  if(data)for(let hi=0;hi<p.hand.length;hi++){const card=p.hand[hi],def=cardChargeDefinition(data,card.name),step=cardChargeTotal(card),threshold=cardChargeThreshold(def);if(!def||step>=threshold||(!step&&used>=10))continue;if(cardChargeOptions(p,roll,def).length)candidates.push({type:"card",index:hi,score:aiCardPriority(card,g,playerIndex)+step/threshold*4})}
+  if(data)for(let hi=0;hi<p.hand.length;hi++){const card=p.hand[hi],def=cardChargeDefinition(data,card.name),step=cardChargeTotal(card),threshold=cardChargeThreshold(def);if(!def||(p.upgrades||[]).includes(card.name)||step>=threshold||(!step&&used>=10))continue;if(cardChargeOptions(p,roll,def).length)candidates.push({type:"card",index:hi,score:aiCardPriority(card,g,playerIndex)+step/threshold*4})}
   for(const[name,def]of Object.entries(ACTIONS)){const threshold=Number(data?.actions?.[name]?.charge)||def.charge,have=p.charge[name]||0;if(have>=threshold||(!have&&used>=10)||!aiActionAvailable(g,playerIndex,name)||!effective.some(s=>def.symbols.includes(s)))continue;const base=({Grow:8,Produce:7,Build:6,Transport:5,Manufacture:5,Research:3}[name]||1);candidates.push({type:"action",index:name,score:base+have/threshold*5})}
   candidates.sort((a,b)=>b.score-a.score);
   const target=candidates[0];if(!target)continue;
@@ -125,4 +125,26 @@ export function chargeAI(g,playerIndex=1){
 export function growthPriority(level){const points=[0,1,2,3,5,8,13];return points[level+1]||0}
 export function orderAIActions(actions){const priority={Produce:0,Manufacture:1,Transport:2,Research:3,Build:4,Grow:5};return [...actions].sort((a,b)=>(priority[a]??6)-(priority[b]??6))}
 
+export function aiUpgradeRetentionValue(name,g,pi){
+ const p=g.players[pi],cities=p.cities||[],allCities=g.players.flatMap(player=>player.cities||[]),boards=Object.values(g.boards||{[g.moon]:g.board});
+ const edges=boards.flatMap(board=>[...(board?.barriers?.horizontal_edges||[]),...(board?.barriers?.vertical_edges||[])]);
+ const owns=(n)=>(p.upgrades||[]).includes(n);
+ const production=resource=>cities.some(city=>{try{return (productionAt(g.boards?.[city.moon||g.moon]||g.board,city.row,city.col)[resource]||0)>0}catch{return false}});
+ const values={
+  "Research Institute":6,"Technical Training Center":7,"Employment Center":7,"Business School":7,"Immigration Center":8,
+  "Advanced Agricultural Research":production("food")?9:1,"Fiber Composite Pipes":production("water")?9:1,"Advanced Metallurgy":production("metal")?9:1,"Advanced Geology":production("hydrocarbons")?9:1,
+  "Environmental Studies":7,"Androids":8,"Smart Cargo Scanner":g.players.some((op,i)=>i!==pi&&(op.cities||[]).some(c=>(c.goods?.hightech||0)>0))?7:2,
+  "Manufacturing Optimizer":cities.some(c=>(c.goods?.metal||0)>0&&(c.goods?.hydrocarbons||0)>0||(c.goods?.industrial||0)>0&&(c.goods?.hydrocarbons||0)>0)?9:4,
+  "Labor Assistants":7,"Engineering Lab":7,"Gripper Tbm":edges.some(edge=>edge.type==="mountain")?7:2,
+  "Bridge Building Drones":edges.some(edge=>["river","methane_river"].includes(edge.type))?7:2,
+  "High-Speed Cargo Vehicle":(g.links||[]).some(link=>link.owner===pi)?9:3,
+  "Construction Drone":8,"Bridge-Laying Vehicle":edges.some(edge=>["river","methane_river"].includes(edge.type))?7:2,
+  "Hydroshield Tbm":edges.some(edge=>edge.type==="mountain")?7:2,"Industrial Control Center":7,
+  "Military Patrols":edges.length?5:1,
+  "Defensive Missiles":g.players.reduce((n,op,i)=>n+(i!==pi?(op.hand||[]).filter(card=>card.color==="Red").length:0),0)>0?9:4,
+  "Salvage Bots":cities.some(c=>(g.boards?.[c.moon||g.moon]||g.board).terrain?.[c.row-1]?.[c.col-1]==="wasteland")?7:1,
+  "Military Academy":6,"Mercenaries":6
+ };
+ return values[name]??4;
+}
 export function orderAICardEffects(effects){const priority={Build:0,Produce:1,Transport:2,Manufacture:3,Growth:4,Grow:4,Special:5,Research:6,Upgrade:7};return effects.map((effect,index)=>({effect,index})).sort((a,b)=>(priority[a.effect[0]]??8)-(priority[b.effect[0]]??8)||a.index-b.index).map(x=>x.effect)}
