@@ -196,4 +196,4 @@ export function aiUpgradeRetentionValue(name,g,pi){
  };
  return values[name]??4;
 }
-export function orderAICardEffects(effects){const priority={Build:0,Produce:1,Transport:2,Manufacture:3,Growth:4,Grow:4,Special:5,Research:6,Upgrade:7};return effects.map((effect,index)=>({effect,index})).sort((a,b)=>(priority[a.effect[0]]??8)-(priority[b.effect[0]]??8)||a.index-b.index).map(x=>x.effect)}
+export function orderAICardEffects(effects){const priority={Build:0,Produce:1,Transport:2,Growth:3,Grow:3,Manufacture:4,Research:5,Special:6,Upgrade:7};return effects.map((effect,index)=>({effect,index})).sort((a,b)=>(priority[a.effect[0]]??8)-(priority[b.effect[0]]??8)||a.index-b.index).map(x=>x.effect)}
