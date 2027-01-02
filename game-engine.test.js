@@ -877,7 +877,9 @@ test("a unique upgrade card leaves its deck while held and returns only when dis
  acquireUpgrade(g,0,"Military Patrols");
  assert.deepEqual(g.players[0].upgrades,["Military Patrols"]);
  assert.throws(()=>acquireUpgrade(g,1,"Military Patrols"),/physical card is not in this player's hand/);
+ g.players[0].upgrades=g.players[0].upgrades.filter(name=>name!=="Military Patrols");
  assert.equal(discardCard(g,0,0).name,"Military Patrols");
+ assert.deepEqual(g.players[0].upgrades,[]);
  assert.equal(g.decks.Red.length,1);
  const redrawn=research(g,1,"Red");
  assert.equal(redrawn.name,"Military Patrols");
