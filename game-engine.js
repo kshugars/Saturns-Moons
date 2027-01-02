@@ -75,6 +75,7 @@ export const UPGRADE_LIMIT=4;
 export function cardEffectsInPrintedOrder(cardOrEffects){const effects=Array.isArray(cardOrEffects)?cardOrEffects:cardOrEffects?.effects||[];return effects.slice();}
 export function getChargingCards(player,chargeData){return (player?.hand||[]).map((card,index)=>({card,index})).filter(({card})=>{if((player?.upgrades||[]).includes(card.name))return false;const def=cardChargeDefinition(chargeData,card.name);return !def||cardChargeTotal(card)<cardChargeThreshold(def)});}
 export function getChargingCardExcess(player,chargeData){return Math.max(0,getChargingCards(player,chargeData).length-CHARGING_CARD_LIMIT);}
+export function getUpgradeLimitExcess(player){return Math.max(0,(player?.upgrades||[]).length-UPGRADE_LIMIT);}
 export function replaceUpgrade(g,playerIndex,upgradeName){const p=g.players[playerIndex];if(!p||(p.upgrades||[]).includes(upgradeName)===false)throw Error(`Cannot replace ${upgradeName}: this player does not own the active upgrade.`);const index=(p.hand||[]).findIndex(card=>card.name===upgradeName);if(index<0)throw Error(`Cannot replace ${upgradeName}: its physical upgrade card is missing.`);p.upgrades=p.upgrades.filter(name=>name!==upgradeName);const card=discardCard(g,playerIndex,index);g.log.push(`${p.name} replaces the ${upgradeName} upgrade; its permanent benefit ends.`);return card;}
 
 export function discardCard(g,playerIndex,handIndex){
