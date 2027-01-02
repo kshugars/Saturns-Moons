@@ -121,7 +121,7 @@ function aiCardPriority(card,g,pi){
   const d=String(description).toLowerCase();
   if(type==="Growth")return d.includes("new city")?(canFound?17:1):growthValue;
   if(type==="Produce")return Math.min(19,3+productionValue*0.65);
-  if(type==="Manufacture")return Math.min(19,3+manufactureValue);
+  if(type==="Manufacture"){const custom=/instead of the normal|create \\d+ goods|equal to the city level|any [234] goods|only for hightech|only for industrial|only create hightech|only create industrial|food \\+ metal|water \\+ metal|as many times as you want|in all of your cities/i.test(description);if(!custom&&!aiActionAvailable(g,pi,"Manufacture"))return 0;return Math.min(19,3+manufactureValue)}
   if(type==="Transport")return transportValue;
   if(type==="Build")return buildValue;
   if(type==="Research")return Object.values(g.decks||{}).some(deck=>deck?.length)?7:0;
