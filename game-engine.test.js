@@ -2,7 +2,7 @@ import {readFileSync} from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {growthPriority,orderAIActions,orderAICardEffects} from "./game-ai.js";
-import {resolveAICard,resolveAICardQueue,resolveAIBasicActions,resolveAIHandLimit} from "./game-ai-resolver.js";
+import {resolveAICard,resolveAICardQueue,resolveAIBasicActions,resolveAIHandLimit,chooseAIManufacturingOption} from "./game-ai-resolver.js";
 import {ACTIONS,DICE,cardChargeTotal,cardChargeOptions,cardChargeDefinition,productionAt,cityAt,produce,manufacture,grow,nextRound,buildSegment,transport,findLinkPath,finishCharging,initializeDecks,research,assignCardSymbol,assignSymbol,discardCard,acquireUpgrade,downgradeCity,destroySegment,raidGoods,exchangeUpgrade,adjustCharge,chargeSymbols,awardRedCardPoints,manufactureCardEffect,produceCardEffect,transportViaRiver,transportDirect,produceMoonFeature,manufactureRepeated,createGame,transportAcrossMoons,manufactureOnMoon,placementPlayer,placeCity} from "./game-engine.js";
 
 const board={rows:2,columns:3,terrain:[["plains","crater","geyser"],["highlands","basin","ice_fields"]],barriers:{horizontal_edges:[{between:["r1c2","r1c3"],type:"river"}],vertical_edges:[{between:["r1c1","r2c1"],type:"mountain"}]},special_spaces:[]};
@@ -941,4 +941,37 @@ test("an active upgrade card cannot be discarded before its upgrade is replaced"
  assert.throws(()=>discardCard(g,0,0),/permanent upgrade is still active/);
  assert.equal(g.players[0].hand[0],active);
  assert.equal(g.decks.Blue.length,0);
+});
+
+test("AI safely removes a stale duplicate upgrade card instead of repeatedly attempting acquisition",()=>{
+ const duplicate={name:"Business School",color:"White",effects:[["Upgrade","Permanent upgrade"]],chargeSteps:[{symbol:"Ideas",amount:1}]};
+ const owner=aiPlayer([],[]);
+ owner.upgrades.push("Business School");
+ const stale=aiPlayer([], [duplicate]);
+ const {g}=aiResolverFixture({players:[stale,owner],deckCards:{White:[]}});
+ assert.equal(resolveAICard(g,0,0,{cardChargeData:{},researchDraws:()=>[],cardActionCount:()=>1,withMoon:(_moon,fn)=>fn(),aiBuildAction:()=>false}),true);
+ assert.equal(stale.hand.length,0);
+ assert.deepEqual(owner.upgrades,["Business School"]);
+ assert.equal(g.decks.White.length,0);
+ assert.match(g.log.at(-1),/skips stale duplicate upgrade card Business School/);
+});
+test("AI manufacturing preserves the last upgrade ingredients when a city is close to upgrading",()=>{
+ const p=aiPlayer([{moon:"Titan",row:1,col:1,level:2,goods:{metal:1,hydrocarbons:1,food:1}}],[]);
+ const {g}=aiResolverFixture({players:[p]});
+ const choice=chooseAIManufacturingOption(g,0);
+ assert.equal(choice,null);
+ const completed=[];
+ resolveAIBasicActions(g,0,["Manufacture"],{withMoon:(_moon,fn)=>fn(),aiBuildAction:()=>false,completeAction:(_player,action)=>completed.push(action)});
+ assert.deepEqual(p.cities[0].goods,{metal:1,hydrocarbons:1,food:1});
+ assert.deepEqual(completed,["Manufacture"]);
+});
+test("AI manufacturing still converts genuine surplus inputs into high-tech goods",()=>{
+ const p=aiPlayer([{moon:"Titan",row:1,col:1,level:2,goods:{industrial:3,hydrocarbons:3,food:1}}],[]);
+ const {g}=aiResolverFixture({players:[p]});
+ const choice=chooseAIManufacturingOption(g,0);
+ assert.equal(choice.recipe,"hightech");
+ resolveAIBasicActions(g,0,["Manufacture"],{withMoon:(_moon,fn)=>fn(),aiBuildAction:()=>false,completeAction:()=>{}});
+ assert.ok(p.cities[0].goods.hightech>=1);
+ assert.ok(p.cities[0].goods.industrial>=1);
+ assert.ok(p.cities[0].goods.hydrocarbons>=1);
 });
