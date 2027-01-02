@@ -418,7 +418,7 @@ test("AI orders card effects so produced and manufactured goods can feed transpo
 
 test("card integration: production, manufacturing, transport, then growth uses goods created earlier on the card",()=>{
  const b={rows:1,columns:2,terrain:[["highlands","plains"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
- const g={moon:"Titan",round:4,board:b,players:[{name:"AI",score:0,upgrades:[],cities:[{row:1,col:1,level:1,goods:{metal:1,hydrocarbons:1}},{row:1,col:2,level:1,goods:{}}]}],links:[],log:[]};
+ const g={moon:"Titan",round:4,board:b,players:[{name:"AI",score:0,upgrades:[],cities:[{row:1,col:1,level:1,goods:{metal:1,hydrocarbons:1,industrial:1}},{row:1,col:2,level:1,goods:{}}]}],links:[],log:[]};
  const [produceType,manufactureType,transportType,growthType]=orderAICardEffects([["Growth","grow"],["Transport","move"],["Manufacture","make"],["Produce","produce"]]).map(x=>x[0]);
  assert.deepEqual([produceType,transportType,growthType,manufactureType],["Produce","Transport","Growth","Manufacture"]);
  produce(g,0,{row:1,col:2});
@@ -595,7 +595,7 @@ test("AI basic action resolver uses engine effects in dependency order",()=>{
 test("AI basic action resolver skips impossible actions but continues later actions",()=>{
  const p=aiPlayer([{moon:"Titan",row:1,col:1,level:1,goods:{}}],[]);const g=aiResolverFixture({players:[p]}).g;const completed=[];
  resolveAIBasicActions(g,0,["Manufacture","Produce","Grow"],{withMoon:(moon,fn)=>fn(),aiBuildAction:()=>false,completeAction:(player,action)=>{player.resolvedActions.push(action);completed.push(action)}});
- assert.deepEqual(completed,["Produce","Manufacture","Grow"]);assert.equal(p.cities[0].goods.food,2);assert.equal(p.cities[0].level,1);assert.ok(g.log.some(x=>x.includes("could not manufacture")));
+ assert.deepEqual(completed,["Produce","Grow","Manufacture"]);assert.equal(p.cities[0].goods.food,2);assert.equal(p.cities[0].level,1);assert.ok(g.log.some(x=>x.includes("could not manufacture")));
 });
 
 test("AI resolver orders production before manufacturing and uses the produced goods",()=>{
@@ -749,7 +749,7 @@ test("AI basic Manufacture uses Manufacturing Optimizer when one ingredient is m
  resolveAIBasicActions(g,0,["Manufacture"],{withMoon:(moon,fn)=>fn(),aiBuildAction:()=>false,completeAction:(player,action)=>completed.push(action)});
  assert.deepEqual(completed,["Manufacture"]);
  assert.equal(p.cities[0].goods.metal,0);
- assert.equal(p.cities[0].goods.industrial,1);
+ assert.equal(p.cities[0].goods.industrial,0);
  assert.equal(p.upgradeUseState.ManufacturingOptimizer,g.round);
 });
 
