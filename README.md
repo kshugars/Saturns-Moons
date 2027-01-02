@@ -19,7 +19,7 @@ Implemented in the current prototype:
 - Link geometry checks, chasm blocking, bridge/tunnel permissions, and Military Patrols same-edge overlap.
 - Card charging from the per-step definitions for the 100-card catalog.
 - Research draws, upgrade acquisition/storage, and AI resolution for a broad set of card effects.
-- Passive upgrades including symbol conversions, production bonuses, Manufacturing Optimizer, High-Speed Cargo Vehicle, construction bonuses, Androids, Salvage Bots, Smart Cargo Scanner, and Defensive Missiles.
+- Passive upgrades including symbol conversions, production bonuses, Factory Automation System, High-Speed Cargo Vehicle, construction bonuses, Androids, Salvage Bots, Cargo Inspection Scanner, and Missile Defense Battery.
 - Transport visit tracking within each card resolution, with the restriction resetting between cards.
 - AI charging and action resolution, including resource-aware production/manufacturing, growth prioritization, route-based link building, transport selection, and special-card targeting.
 
