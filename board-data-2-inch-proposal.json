@@ -634,37 +634,7 @@
           }
         ]
       },
-      "special_spaces": [
-        {
-          "feature": "geothermal_zone",
-          "cells": [
-            [
-              2,
-              3
-            ],
-            [
-              2,
-              4
-            ],
-            [
-              2,
-              5
-            ],
-            [
-              3,
-              3
-            ],
-            [
-              3,
-              4
-            ],
-            [
-              3,
-              5
-            ]
-          ]
-        }
-      ]
+      "special_spaces": []
     },
     "Tethys": {
       "rows": 4,
