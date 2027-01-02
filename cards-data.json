@@ -9,7 +9,7 @@
       ],
       [
         "Manufacture",
-        "Perform 1 Manufacture action."
+        "Perform 3 Manufacture actions."
       ],
       [
         "Research",
@@ -139,7 +139,7 @@
     "effects": [
       [
         "Manufacture",
-        "Perform 1 Manufacture action."
+        "Perform 2 Manufacture actions."
       ],
       [
         "Transport",
@@ -233,7 +233,7 @@
       ],
       [
         "Manufacture",
-        "Perform 1 Manufacture action."
+        "Perform 3 Manufacture actions."
       ],
       [
         "Research",
@@ -893,7 +893,7 @@
     "effects": [
       [
         "Manufacture",
-        "Perform 1 Manufacture action, but only to create Industrial goods."
+        "Perform 3 Manufacture actions, but only to create Industrial goods."
       ],
       [
         "Build",
@@ -975,7 +975,7 @@
     "effects": [
       [
         "Manufacture",
-        "Perform 1 Manufacture action."
+        "Perform 2 Manufacture actions."
       ],
       [
         "Build",
@@ -1237,7 +1237,7 @@
     "effects": [
       [
         "Manufacture",
-        "Perform 1 Manufacture action."
+        "Perform 2 Manufacture actions."
       ],
       [
         "Growth",
