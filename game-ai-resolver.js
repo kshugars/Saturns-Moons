@@ -57,7 +57,7 @@ export function chooseAIGrowthDecision(game,pi){
   if(!upgrade||value>upgrade.value)upgrade={kind:"upgrade",city,goods:goods.slice(0,next),value};
  }
  if(location){
-  const value=location.score*0.15+1+(3-lowCities)*0.5;
+  const value=location.score*0.35+1.5+(3-lowCities)*0.75;
   if(!upgrade||value>upgrade.value)return{kind:"found",location,value};
  }
  return upgrade;
