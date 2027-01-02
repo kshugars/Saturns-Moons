@@ -312,3 +312,21 @@ test("AI prioritizes a ready city upgrade over manufacturing",()=>{
 test("AI resolves transport before growth and growth before manufacturing",()=>{
  assert.deepEqual(orderAIActions(["Manufacture","Grow","Transport","Produce"]),["Produce","Transport","Grow","Manufacture"]);
 });
+
+test("AI prefers founding near its existing cities on the same moon instead of spreading to another moon",()=>{
+ const board={rows:1,columns:4,terrain:[["plains","highlands","basin","ice_fields"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
+ const g={moon:"Titan",moons:["Titan","Rhea"],board,boards:{Titan:board,Rhea:board},players:[{cities:[{moon:"Titan",row:1,col:1,level:1,goods:{food:1,water:1,metal:1,hydrocarbons:1}}]}],links:[]};
+ const choice=chooseAINewCityLocation(g,0);
+ assert.equal(choice.moon,"Titan");
+ assert.ok(choice.col>1);
+});
+test("AI new-city resource valuation uses stock on the candidate moon, not unrelated moon stockpiles",()=>{
+ const board={rows:1,columns:3,terrain:[["plains","highlands","basin"]],barriers:{horizontal_edges:[],vertical_edges:[]}};
+ const g={moon:"Titan",moons:["Titan","Rhea"],board,boards:{Titan:board,Rhea:board},players:[{cities:[
+  {moon:"Titan",row:1,col:1,level:1,goods:{food:50,water:0,metal:0,hydrocarbons:0}},
+  {moon:"Rhea",row:1,col:1,level:1,goods:{food:0,water:50,metal:50,hydrocarbons:50}}
+ ]}],links:[]};
+ const choice=chooseAINewCityLocation(g,0);
+ assert.ok(choice);
+ assert.equal(choice.moon,"Titan");
+});
