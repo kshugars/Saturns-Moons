@@ -884,3 +884,22 @@ test("an upgrade card stays in hand after activation and only returns when repla
  assert.equal(g.decks.White.length,0);
  assert.equal(card.chargeSteps.length,0);
 });
+
+test("AI Drone Swarm removes half the target food and awards matching points",()=>{
+ const card={name:"Drone Swarm",color:"Red",effects:[["Special","Remove half the Food, rounded down, from one plains city. Score 1 point for each Food removed."]]};
+ const target={row:1,col:1,level:2,goods:{food:8}};
+ const players=[{name:"AI",score:0,upgrades:[],cities:[],hand:[card]},{name:"Opponent",score:0,upgrades:[],cities:[target],hand:[]}];
+ const g={moon:"Titan",board,players,links:[],decks:{Red:[]},log:[]};
+ resolveAICard(g,0,0,{cardChargeData:{},researchDraws:()=>[],cardActionCount:()=>1,withMoon:(_moon,fn)=>fn(),aiBuildAction:()=>false});
+ assert.equal(target.goods.food,4);
+ assert.equal(players[0].score,4);
+});
+test("AI Carpet Bombing recognizes the card's written-out one and destroys a segment",()=>{
+ const card={name:"Carpet Bombing",color:"Red",effects:[["Special","Destroy one segment. It cannot be a bridge or tunnel. Score 1 point for each remaining segment in that link."]]};
+ const players=[{name:"AI",score:0,upgrades:[],cities:[],hand:[card]},{name:"Opponent",score:0,upgrades:[],cities:[],hand:[]}];
+ const links=[{owner:1,moon:"Titan",a:{row:1,col:1},b:{row:1,col:2},bridge:false,tunnel:false},{owner:1,moon:"Titan",a:{row:1,col:2},b:{row:1,col:3},bridge:false,tunnel:false}];
+ const g={moon:"Titan",board,players,links,decks:{Red:[]},log:[]};
+ resolveAICard(g,0,0,{cardChargeData:{},researchDraws:()=>[],cardActionCount:()=>1,withMoon:(_moon,fn)=>fn(),aiBuildAction:()=>false});
+ assert.equal(g.links.length,1);
+ assert.equal(players[0].score,1);
+});
