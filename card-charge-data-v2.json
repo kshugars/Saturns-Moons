@@ -296,7 +296,7 @@
       "charge": 4,
       "symbols": {
         "Nature": 2,
-        "Labor": 1
+        "Ideas": 1
       }
     },
     {
@@ -375,7 +375,7 @@
       "charge": 3,
       "symbols": {
         "Nature": 2,
-        "Labor": 1
+        "Leadership": 1
       }
     },
     {
@@ -384,7 +384,7 @@
       "charge": 4,
       "symbols": {
         "Nature": 2,
-        "Population": 1
+        "Money": 1
       }
     },
     {
@@ -535,8 +535,8 @@
       "color": "Blue",
       "charge": 4,
       "symbols": {
-        "Engineering": 1,
-        "Ideas": 1
+        "Ideas": 1,
+        "Leadership": 1
       }
     },
     {
@@ -630,7 +630,7 @@
       "charge": 4,
       "symbols": {
         "Engineering": 2,
-        "Money": 1
+        "Leadership": 1
       }
     },
     {
@@ -639,7 +639,7 @@
       "charge": 3,
       "symbols": {
         "Engineering": 2,
-        "Money": 1
+        "Population": 1
       }
     },
     {
@@ -669,7 +669,7 @@
       "charge": 3,
       "symbols": {
         "Industry": 2,
-        "Money": 1
+        "Leadership": 1
       }
     },
     {
@@ -744,7 +744,7 @@
       "charge": 3,
       "symbols": {
         "Industry": 2,
-        "Labor": 1
+        "Ideas": 1
       }
     },
     {
@@ -773,7 +773,7 @@
       "charge": 4,
       "symbols": {
         "Industry": 2,
-        "Population": 1
+        "Leadership": 1
       }
     },
     {
@@ -848,8 +848,8 @@
       "color": "Red",
       "charge": 4,
       "symbols": {
-        "Command": 1,
-        "Leadership": 2
+        "Leadership": 2,
+        "Money": 1
       }
     },
     {
@@ -1009,7 +1009,7 @@
       "charge": 3,
       "symbols": {
         "Command": 2,
-        "Leadership": 1
+        "Money": 1
       }
     },
     {
@@ -1017,8 +1017,8 @@
       "color": "Red",
       "charge": 3,
       "symbols": {
-        "Command": 1,
-        "Leadership": 2
+        "Leadership": 2,
+        "Ideas": 1
       }
     }
   ]
